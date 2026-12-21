@@ -1,2 +1,2 @@
-# joybit-arcade
-JOYBIT ARCADE – Tiny Games. Big Smiles.
+# joybit-games
+JOYBIT GAMES – Tiny Games. Big Smiles.
