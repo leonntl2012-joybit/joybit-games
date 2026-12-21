@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOYBIT GAMES - Tiny Games. Big Smiles.</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101629;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+header {
+  padding: 35px 15px;
+  background: linear-gradient(135deg,#263d70,#171d38);
+  border-bottom: 4px solid #f6d66b;
+}
+h1 {
+  margin: 0;
+  color: #f6d66b;
+  font-size: 42px;
+  letter-spacing: 4px;
+}
+header p { color: #c6d5f5; }
+main { max-width: 950px; margin: auto; padding: 30px 18px; }
+h2 { color: #75e4e9; }
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 20px;
+  margin-top: 25px;
+}
+.game {
+  background: #202c4b;
+  border: 2px solid #526b9c;
+  border-radius: 14px;
+  padding: 25px 15px;
+}
+.game .emoji { font-size: 55px; }
+button {
+  background: #f6d66b;
+  color: #17213a;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+}
+button:hover { background: #ffe99b; }
+#gameArea {
+  display: none;
+  background: #202c4b;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 14px;
+}
+#target { font-size: 65px; margin: 15px; }
+footer {
+  padding: 25px;
+  color: #aab8d5;
+  border-top: 1px solid #344365;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎮 JOYBIT GAMES</h1>
+  <p>TINY GAMES. BIG SMILES.</p>
+  <p>🕹️ Cute Games • Retro Vibes • Pure Fun</p>
+</header>
+
+<main>
+  <h2>WELCOME TO THE ARCADE!</h2>
+  <p>Pick a game and let the fun begin!</p>
+
+  <div class="games">
+    <div class="game">
+      <div class="emoji">⭐</div>
+      <h3>Joybit Star Tap</h3>
+      <p>Tap the star and collect points!</p>
+      <button onclick="startGame()">PLAY NOW</button>
+    </div>
+
+    <div class="game">
+      <div class="emoji">🧩</div>
+      <h3>Joybit Puzzle</h3>
+      <p>A little brain challenge.</p>
+      <p>Coming soon!</p>
+    </div>
+
+    <div class="game">
+      <div class="emoji">🐍</div>
+      <h3>Joybit Snake</h3>
+      <p>A retro arcade classic.</p>
+      <p>Coming soon!</p>
+    </div>
+  </div>
+
+  <div id="gameArea">
+    <h2>JOYBIT STAR TAP</h2>
+    <p>Score: <strong id="score">0</strong></p>
+    <div id="target">⭐</div>
+    <button onclick="tapStar()">TAP THE STAR!</button>
+    <p><button onclick="closeGame()">BACK TO ARCADE</button></p>
+  </div>
+</main>
+
+<footer>
+  © 2026 JOYBIT GAMES · Tiny Games. Big Smiles.
+</footer>
+
+<script>
+let score = 0;
+
+function startGame() {
+  score = 0;
+  document.getElementById("score").textContent = score;
+  document.getElementById("gameArea").style.display = "block";
+  document.getElementById("gameArea").scrollIntoView();
+}
+
+function tapStar() {
+  score++;
+  document.getElementById("score").textContent = score;
+  const stars = ["⭐","🌟","✨","💎"];
+  document.getElementById("target").textContent =
+    stars[Math.floor(Math.random() * stars.length)];
+}
+
+function closeGame() {
+  document.getElementById("gameArea").style.display = "none";
+}
+</script>
+
+</body>
+</html>
