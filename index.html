@@ -141,10 +141,6 @@ h2 {
   background: #fff;
 }
 
-.back-button {
-  margin-bottom: 20px;
-}
-
 /* ABOUT AND COUNTER */
 
 .about, .counter {
@@ -168,17 +164,15 @@ h2 {
   padding: 25px;
 }
 
-.counter-number {
-  color: #f6d66b;
-  font-size: 38px;
-  font-weight: bold;
-  margin: 10px;
-}
-
 .counter-note {
   color: #aab8d5;
   font-size: 13px;
   line-height: 1.6;
+}
+
+.counterapi {
+  min-height: 44px;
+  margin: 15px auto;
 }
 
 footer {
@@ -318,19 +312,22 @@ footer {
   </div>
 
 
-  <!-- VISITOR COUNTER -->
+  <!-- SHARED VISITOR COUNTER -->
 
   <div class="counter">
 
     <h2>👾 JOYBIT VISITOR COUNTER</h2>
 
-    <div class="counter-number" id="visitorCount">0</div>
-
-    <p>Visits on this browser</p>
+    <div
+      class="counterapi"
+      key="joybit-homepage"
+      style="min-height:44px">
+    </div>
 
     <p class="counter-note">
-      This counter is stored in your own browser.
-      It is not a shared website-wide visitor count.
+      Total homepage visits shared across devices.
+      Each page opening or refresh may count as another visit.
+      Counter provided by CounterAPI.
     </p>
 
   </div>
@@ -346,9 +343,9 @@ footer {
 </footer>
 
 
-<script>
+<!-- GAME CONTROLS -->
 
-// OPEN GAME IN MAIN SCREEN
+<script>
 
 function playGame(gameFile, gameTitle) {
 
@@ -365,9 +362,6 @@ function playGame(gameFile, gameTitle) {
 
 }
 
-
-// RETURN TO GAME SELECTION
-
 function backToGames() {
 
   document.getElementById("gameFrame").src = "about:blank";
@@ -380,32 +374,14 @@ function backToGames() {
 
 }
 
+</script>
 
-// LOCAL VISITOR COUNTER
 
-(function () {
+<!-- SHARED COUNTER SERVICE -->
 
-  const counterKey = "joybit_local_visits";
-
-  try {
-
-    let visits = Number(localStorage.getItem(counterKey)) || 0;
-
-    visits++;
-
-    localStorage.setItem(counterKey, visits);
-
-    document.getElementById("visitorCount").textContent =
-      visits.toLocaleString();
-
-  } catch (error) {
-
-    document.getElementById("visitorCount").textContent = "—";
-
-  }
-
-})();
-
+<script
+  src="https://counterapi.com/c.js?ns=leonntl2012-joybit.github.io"
+  async>
 </script>
 
 </body>
