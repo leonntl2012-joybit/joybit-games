@@ -141,38 +141,55 @@ h2 {
   background: #fff;
 }
 
-/* ABOUT AND COUNTER */
-
-.about, .counter {
-  background: #202c4b;
-  border: 2px solid #526b9c;
-  border-radius: 14px;
-  padding: 35px 20px;
-  margin-top: 35px;
-}
+/* SMALLER ABOUT SECTION */
 
 .about {
-  border-color: #f6d66b;
+  max-width: 700px;
+  margin: 30px auto 0;
+  background: #202c4b;
+  border: 1px solid #f6d66b;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.about h2 {
+  font-size: 20px;
+  margin: 5px 0 12px;
 }
 
 .about p {
   color: #c6d5f5;
-  line-height: 1.8;
+  line-height: 1.6;
+  font-size: 14px;
+  margin: 8px 0;
 }
 
+/* SMALLER VISITOR COUNTER */
+
 .counter {
-  padding: 25px;
+  max-width: 420px;
+  margin: 22px auto 0;
+  background: #202c4b;
+  border: 1px solid #526b9c;
+  border-radius: 12px;
+  padding: 14px 15px;
+}
+
+.counter h2 {
+  font-size: 19px;
+  margin: 3px 0 8px;
+}
+
+.counterapi {
+  min-height: 35px;
+  margin: 5px auto;
 }
 
 .counter-note {
   color: #aab8d5;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.counterapi {
-  min-height: 44px;
-  margin: 15px auto;
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 7px 0 0;
 }
 
 footer {
@@ -193,6 +210,10 @@ footer {
   .game-frame {
     height: 70vh;
     min-height: 450px;
+  }
+
+  .about {
+    padding: 15px;
   }
 }
 </style>
@@ -218,7 +239,7 @@ footer {
 
 <main>
 
-  <!-- GAME SELECTION SCREEN -->
+  <!-- GAME SELECTION -->
 
   <section id="gameSelection" class="games">
 
@@ -254,7 +275,7 @@ footer {
   </section>
 
 
-  <!-- MAIN GAME SCREEN -->
+  <!-- GAME PLAYER -->
 
   <section id="gameScreen">
 
@@ -282,9 +303,9 @@ footer {
   </section>
 
 
-  <!-- ABOUT JOYBIT -->
+  <!-- SMALL ABOUT SECTION -->
 
-  <div class="about">
+  <section class="about">
 
     <h2>💛 A LITTLE NOTE ABOUT JOYBIT</h2>
 
@@ -294,43 +315,40 @@ footer {
     </p>
 
     <p>
-      All games on this website are completely free to play.
-      There are no subscriptions, no payments and no commercial purpose.
+      All games are free to play.
+      No subscriptions or payments.
     </p>
 
     <p>
-      This is a non-profit passion project,
-      made to share a little joy with everyone.
+      Made to share a little joy with everyone.
     </p>
 
-    <p>
-      Just play, have fun and spread the smiles!
-    </p>
+    <p>⭐ TINY GAMES. BIG SMILES. ⭐</p>
 
-    <h2>⭐ TINY GAMES. BIG SMILES. ⭐</h2>
-
-  </div>
+  </section>
 
 
   <!-- SHARED VISITOR COUNTER -->
 
-  <div class="counter">
+  <section class="counter">
 
-    <h2>👾 JOYBIT VISITOR COUNTER</h2>
+    <h2>👾 VISITOR COUNT</h2>
 
     <div
       class="counterapi"
+      ns="leonntl2012-joybit.github.io"
       key="joybit-homepage"
-      style="min-height:44px">
+      action="view"
+      style="min-height:35px">
     </div>
 
     <p class="counter-note">
-      Total homepage visits shared across devices.
+      Shared total homepage visits across devices.
       Each page opening or refresh may count as another visit.
       Counter provided by CounterAPI.
     </p>
 
-  </div>
+  </section>
 
 </main>
 
@@ -377,12 +395,9 @@ function backToGames() {
 </script>
 
 
-<!-- SHARED COUNTER SERVICE -->
+<!-- COUNTER API -->
 
-<script
-  src="https://counterapi.com/c.js?ns=leonntl2012-joybit.github.io"
-  async>
-</script>
+<script src="https://counterapi.com/c.js?ns=leonntl2012-joybit.github.io" async></script>
 
 </body>
 </html>
