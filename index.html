@@ -20,6 +20,12 @@ body {
   text-align: center;
 }
 
+header {
+  padding: 35px 15px;
+  background: linear-gradient(135deg,#263d70,#171d38);
+  border-bottom: 4px solid #f6d66b;
+}
+
 .banner {
   display: block;
   width: 100%;
@@ -27,12 +33,6 @@ body {
   height: auto;
   margin: 0 auto 25px;
   border-radius: 12px;
-}
-
-header {
-  padding: 35px 15px;
-  background: linear-gradient(135deg,#263d70,#171d38);
-  border-bottom: 4px solid #f6d66b;
 }
 
 h1 {
@@ -49,7 +49,7 @@ header p {
 main {
   max-width: 950px;
   margin: auto;
-  padding: 50px 18px;
+  padding: 35px 18px 50px;
 }
 
 h2 {
@@ -57,29 +57,24 @@ h2 {
   font-size: 28px;
 }
 
-.welcome, .about, .counter {
-  background: #202c4b;
-  border: 2px solid #526b9c;
-  border-radius: 14px;
-  padding: 35px 20px;
+.games {
+  margin-top: 20px;
+}
+
+.game-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
   margin-top: 30px;
 }
 
-.welcome p, .about p {
-  color: #c6d5f5;
-  line-height: 1.8;
-}
-
-.games {
-  margin-top: 40px;
-}
-
 .game-card {
-  max-width: 520px;
-  margin: 25px auto;
+  width: 100%;
+  max-width: 300px;
   padding: 30px 20px;
   background: linear-gradient(145deg,#263d70,#202c4b);
-  border: 2px solid #f6d66b;
+  border: 2px solid #526b9c;
   border-radius: 16px;
   box-shadow: 0 8px 25px rgba(0,0,0,0.3);
 }
@@ -91,7 +86,7 @@ h2 {
 
 .game-card h3 {
   color: #f6d66b;
-  font-size: 25px;
+  font-size: 23px;
   margin: 10px 0;
 }
 
@@ -100,26 +95,73 @@ h2 {
   line-height: 1.6;
 }
 
-.play-button {
+.play-button, .back-button {
   display: inline-block;
   margin-top: 15px;
-  padding: 14px 35px;
+  padding: 14px 28px;
+  border: none;
   background: #f6d66b;
   color: #101629;
   font-weight: bold;
-  font-size: 17px;
-  text-decoration: none;
+  font-size: 16px;
   border-radius: 30px;
+  cursor: pointer;
   transition: 0.2s;
 }
 
-.play-button:hover {
+.play-button:hover, .back-button:hover {
   background: #75e4e9;
-  transform: scale(1.05);
+  transform: scale(1.04);
+}
+
+/* GAME SCREEN */
+
+#gameScreen {
+  display: none;
+}
+
+#gameScreen h2 {
+  color: #f6d66b;
+}
+
+.game-frame {
+  width: 100%;
+  height: 650px;
+  background: #fff;
+  border: 3px solid #526b9c;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.game-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #fff;
+}
+
+.back-button {
+  margin-bottom: 20px;
+}
+
+/* ABOUT AND COUNTER */
+
+.about, .counter {
+  background: #202c4b;
+  border: 2px solid #526b9c;
+  border-radius: 14px;
+  padding: 35px 20px;
+  margin-top: 35px;
 }
 
 .about {
   border-color: #f6d66b;
+}
+
+.about p {
+  color: #c6d5f5;
+  line-height: 1.8;
 }
 
 .counter {
@@ -153,6 +195,11 @@ footer {
   h2 {
     font-size: 23px;
   }
+
+  .game-frame {
+    height: 70vh;
+    min-height: 450px;
+  }
 }
 </style>
 </head>
@@ -177,33 +224,71 @@ footer {
 
 <main>
 
-  <section class="games">
+  <!-- GAME SELECTION SCREEN -->
 
-    <h2>🎮 PLAY OUR GAMES</h2>
+  <section id="gameSelection" class="games">
 
-    <div class="game-card">
+    <h2>🎮 CHOOSE YOUR GAME</h2>
 
-      <div class="game-icon">😱</div>
+    <div class="game-list">
 
-      <h3>PANIC OVER NOTHING</h3>
+      <div class="game-card">
 
-      <p>
-        Ready for a little panic?
-        Jump into our first JOYBIT game
-        and see what happens!
-      </p>
+        <div class="game-icon">😱</div>
 
-      <a
-        href="Panic%20Over%20Nothing.html"
-        class="play-button">
-        ▶ PLAY NOW
-      </a>
+        <h3>PANIC OVER NOTHING</h3>
 
-      <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
+        <p>
+          Ready for a little panic?
+          Jump into our first JOYBIT game
+          and see what happens!
+        </p>
+
+        <button class="play-button"
+          onclick="playGame('Panic%20Over%20Nothing.html', 'PANIC OVER NOTHING')">
+          ▶ PLAY NOW
+        </button>
+
+        <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
+
+      </div>
+
+      <!-- ADD MORE GAME CARDS HERE LATER -->
 
     </div>
 
   </section>
+
+
+  <!-- MAIN GAME SCREEN -->
+
+  <section id="gameScreen">
+
+    <button class="back-button" onclick="backToGames()">
+      ← BACK TO GAMES
+    </button>
+
+    <h2 id="currentGameTitle">NOW PLAYING</h2>
+
+    <div class="game-frame">
+
+      <iframe
+        id="gameFrame"
+        src="about:blank"
+        title="Joybit Game"
+        allowfullscreen>
+      </iframe>
+
+    </div>
+
+    <button class="back-button" onclick="backToGames()">
+      ← BACK TO GAMES
+    </button>
+
+  </section>
+
+
+  <!-- ABOUT JOYBIT -->
 
   <div class="about">
 
@@ -232,6 +317,9 @@ footer {
 
   </div>
 
+
+  <!-- VISITOR COUNTER -->
+
   <div class="counter">
 
     <h2>👾 JOYBIT VISITOR COUNTER</h2>
@@ -241,8 +329,7 @@ footer {
     <p>Visits on this browser</p>
 
     <p class="counter-note">
-      This counter is stored only in your own browser.
-      It does not send counter information to us.
+      This counter is stored in your own browser.
       It is not a shared website-wide visitor count.
     </p>
 
@@ -258,21 +345,67 @@ footer {
 
 </footer>
 
+
 <script>
+
+// OPEN GAME IN MAIN SCREEN
+
+function playGame(gameFile, gameTitle) {
+
+  document.getElementById("gameSelection").style.display = "none";
+
+  document.getElementById("gameScreen").style.display = "block";
+
+  document.getElementById("currentGameTitle").textContent =
+    "🎮 NOW PLAYING: " + gameTitle;
+
+  document.getElementById("gameFrame").src = gameFile;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+}
+
+
+// RETURN TO GAME SELECTION
+
+function backToGames() {
+
+  document.getElementById("gameFrame").src = "about:blank";
+
+  document.getElementById("gameScreen").style.display = "none";
+
+  document.getElementById("gameSelection").style.display = "block";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+}
+
+
+// LOCAL VISITOR COUNTER
+
 (function () {
+
   const counterKey = "joybit_local_visits";
 
   try {
+
     let visits = Number(localStorage.getItem(counterKey)) || 0;
+
     visits++;
+
     localStorage.setItem(counterKey, visits);
 
     document.getElementById("visitorCount").textContent =
       visits.toLocaleString();
+
   } catch (error) {
+
     document.getElementById("visitorCount").textContent = "—";
+
   }
+
 })();
+
 </script>
 
 </body>
