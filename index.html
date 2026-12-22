@@ -57,7 +57,7 @@ h2 {
   font-size: 28px;
 }
 
-.welcome {
+.welcome, .about, .counter {
   background: #202c4b;
   border: 2px solid #526b9c;
   border-radius: 14px;
@@ -65,9 +65,30 @@ h2 {
   margin-top: 30px;
 }
 
-.welcome p {
+.welcome p, .about p {
   color: #c6d5f5;
-  line-height: 1.7;
+  line-height: 1.8;
+}
+
+.about {
+  border-color: #f6d66b;
+}
+
+.counter {
+  padding: 25px;
+}
+
+.counter-number {
+  color: #f6d66b;
+  font-size: 38px;
+  font-weight: bold;
+  margin: 10px;
+}
+
+.counter-note {
+  color: #aab8d5;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 footer {
@@ -118,13 +139,75 @@ footer {
 
   </div>
 
+  <div class="about">
+
+    <h2>💛 A LITTLE NOTE ABOUT JOYBIT</h2>
+
+    <p>
+      JOYBIT GAMES is a small personal hobby project,
+      created purely for fun and the love of gaming.
+    </p>
+
+    <p>
+      All games on this website are completely free to play.
+      There are no subscriptions, no payments and no commercial purpose.
+    </p>
+
+    <p>
+      This is a non-profit passion project,
+      made to share a little joy with everyone.
+    </p>
+
+    <p>
+      Just play, have fun and spread the smiles!
+    </p>
+
+    <h2>⭐ TINY GAMES. BIG SMILES. ⭐</h2>
+
+  </div>
+
+  <div class="counter">
+
+    <h2>👾 JOYBIT VISITOR COUNTER</h2>
+
+    <div class="counter-number" id="visitorCount">0</div>
+
+    <p>Visits on this browser</p>
+
+    <p class="counter-note">
+      This counter is stored only in your own browser.
+      It does not send information to us or collect personal data.
+      It is not a shared website-wide visitor count.
+    </p>
+
+  </div>
+
 </main>
 
 <footer>
 
   © 2026 JOYBIT GAMES · Tiny Games. Big Smiles.
 
+  <p>Made with ❤️ for fun, not profit.</p>
+
 </footer>
+
+<script>
+(function () {
+  const counterKey = "joybit_local_visits";
+
+  try {
+    let visits = Number(localStorage.getItem(counterKey)) || 0;
+    visits++;
+    localStorage.setItem(counterKey, visits);
+
+    document.getElementById("visitorCount").textContent =
+      visits.toLocaleString();
+  } catch (error) {
+    document.getElementById("visitorCount").textContent = "—";
+  }
+})();
+</script>
 
 </body>
 </html>
