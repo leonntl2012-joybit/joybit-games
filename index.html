@@ -70,6 +70,54 @@ h2 {
   line-height: 1.8;
 }
 
+.games {
+  margin-top: 40px;
+}
+
+.game-card {
+  max-width: 520px;
+  margin: 25px auto;
+  padding: 30px 20px;
+  background: linear-gradient(145deg,#263d70,#202c4b);
+  border: 2px solid #f6d66b;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.game-icon {
+  font-size: 55px;
+  margin-bottom: 10px;
+}
+
+.game-card h3 {
+  color: #f6d66b;
+  font-size: 25px;
+  margin: 10px 0;
+}
+
+.game-card p {
+  color: #c6d5f5;
+  line-height: 1.6;
+}
+
+.play-button {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 14px 35px;
+  background: #f6d66b;
+  color: #101629;
+  font-weight: bold;
+  font-size: 17px;
+  text-decoration: none;
+  border-radius: 30px;
+  transition: 0.2s;
+}
+
+.play-button:hover {
+  background: #75e4e9;
+  transform: scale(1.05);
+}
+
 .about {
   border-color: #f6d66b;
 }
@@ -95,6 +143,16 @@ footer {
   padding: 25px;
   color: #aab8d5;
   border-top: 1px solid #344365;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 30px;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
 }
 </style>
 </head>
@@ -131,13 +189,41 @@ footer {
     </p>
 
     <p>
-      Our games are getting ready.
-      Stay tuned for the fun!
+      Discover our little games and enjoy some fun.
+      More games are coming soon!
     </p>
 
     <p>⭐ PLAY • HAVE FUN • REPEAT ⭐</p>
 
   </div>
+
+  <section class="games">
+
+    <h2>🎮 PLAY OUR GAMES</h2>
+
+    <div class="game-card">
+
+      <div class="game-icon">😱</div>
+
+      <h3>PANIC OVER NOTHING</h3>
+
+      <p>
+        Ready for a little panic?
+        Jump into our first JOYBIT game
+        and see what happens!
+      </p>
+
+      <a
+        href="Panic%20Over%20Nothing.html"
+        class="play-button">
+        ▶ PLAY NOW
+      </a>
+
+      <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
+
+    </div>
+
+  </section>
 
   <div class="about">
 
@@ -176,7 +262,7 @@ footer {
 
     <p class="counter-note">
       This counter is stored only in your own browser.
-      It does not send information to us or collect personal data.
+      It does not send counter information to us.
       It is not a shared website-wide visitor count.
     </p>
 
