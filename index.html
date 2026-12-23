@@ -18,100 +18,107 @@ body {
   color: #fff;
   font-family: Arial, sans-serif;
   text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 header {
-  padding: 35px 15px;
+  padding: 25px 15px;
   background: linear-gradient(135deg,#263d70,#171d38);
-  border-bottom: 4px solid #f6d66b;
+  border-bottom: 3px solid #f6d66b;
 }
 
 .banner {
   display: block;
   width: 100%;
-  max-width: 850px;
+  max-width: 760px;
   height: auto;
-  margin: 0 auto 25px;
-  border-radius: 12px;
+  margin: 0 auto 18px;
+  border-radius: 10px;
 }
 
 h1 {
   margin: 0;
   color: #f6d66b;
-  font-size: 42px;
-  letter-spacing: 4px;
+  font-size: 32px;
+  letter-spacing: 3px;
 }
 
 header p {
   color: #c6d5f5;
+  margin: 5px 0;
+  font-size: 14px;
 }
 
 main {
-  max-width: 950px;
+  max-width: 900px;
   margin: auto;
-  padding: 35px 18px 50px;
+  padding: 25px 16px 35px;
 }
 
 h2 {
   color: #75e4e9;
-  font-size: 28px;
+  font-size: 21px;
+  margin: 0 0 15px;
 }
 
 .games {
-  margin-top: 20px;
+  margin-top: 5px;
 }
 
 .game-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 25px;
-  margin-top: 30px;
+  gap: 18px;
+  margin-top: 20px;
 }
 
 .game-card {
   width: 100%;
-  max-width: 300px;
-  padding: 30px 20px;
+  max-width: 280px;
+  padding: 22px 18px;
   background: linear-gradient(145deg,#263d70,#202c4b);
-  border: 2px solid #526b9c;
-  border-radius: 16px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  border: 1px solid #526b9c;
+  border-radius: 13px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
 }
 
 .game-icon {
-  font-size: 55px;
-  margin-bottom: 10px;
+  font-size: 42px;
+  margin-bottom: 5px;
 }
 
 .game-card h3 {
   color: #f6d66b;
-  font-size: 23px;
-  margin: 10px 0;
+  font-size: 17px;
+  margin: 7px 0;
 }
 
 .game-card p {
   color: #c6d5f5;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0;
 }
 
 .play-button, .back-button {
   display: inline-block;
-  margin-top: 15px;
-  padding: 14px 28px;
+  margin-top: 10px;
+  padding: 10px 22px;
   border: none;
   background: #f6d66b;
   color: #101629;
   font-weight: bold;
-  font-size: 16px;
-  border-radius: 30px;
+  font-size: 13px;
+  border-radius: 25px;
   cursor: pointer;
   transition: 0.2s;
 }
 
 .play-button:hover, .back-button:hover {
   background: #75e4e9;
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 /* GAME SCREEN */
@@ -122,16 +129,17 @@ h2 {
 
 #gameScreen h2 {
   color: #f6d66b;
+  margin: 15px 0;
 }
 
 .game-frame {
   width: 100%;
   height: 650px;
   background: #fff;
-  border: 3px solid #526b9c;
-  border-radius: 14px;
+  border: 2px solid #526b9c;
+  border-radius: 12px;
   overflow: hidden;
-  margin-top: 20px;
+  margin-top: 15px;
 }
 
 .game-frame iframe {
@@ -141,43 +149,43 @@ h2 {
   background: #fff;
 }
 
-/* SMALLER ABOUT SECTION */
+/* ABOUT */
 
 .about {
-  max-width: 700px;
-  margin: 30px auto 0;
+  max-width: 650px;
+  margin: 28px auto 0;
   background: #202c4b;
   border: 1px solid #f6d66b;
-  border-radius: 12px;
-  padding: 18px 20px;
+  border-radius: 11px;
+  padding: 15px 18px;
 }
 
 .about h2 {
-  font-size: 20px;
-  margin: 5px 0 12px;
+  font-size: 17px;
+  margin: 3px 0 10px;
 }
 
 .about p {
   color: #c6d5f5;
-  line-height: 1.6;
-  font-size: 14px;
-  margin: 8px 0;
+  line-height: 1.5;
+  font-size: 13px;
+  margin: 6px 0;
 }
 
-/* SMALLER VISITOR COUNTER */
+/* VISITOR COUNTER */
 
 .counter {
-  max-width: 420px;
-  margin: 22px auto 0;
+  max-width: 380px;
+  margin: 18px auto 0;
   background: #202c4b;
   border: 1px solid #526b9c;
-  border-radius: 12px;
-  padding: 14px 15px;
+  border-radius: 11px;
+  padding: 12px 14px;
 }
 
 .counter h2 {
-  font-size: 19px;
-  margin: 3px 0 8px;
+  font-size: 16px;
+  margin: 2px 0 7px;
 }
 
 .counterapi {
@@ -188,23 +196,36 @@ h2 {
 .counter-note {
   color: #aab8d5;
   font-size: 11px;
-  line-height: 1.5;
-  margin: 7px 0 0;
+  line-height: 1.4;
+  margin: 5px 0 0;
 }
 
 footer {
-  padding: 25px;
+  padding: 18px;
   color: #aab8d5;
   border-top: 1px solid #344365;
+  font-size: 12px;
+}
+
+footer p {
+  margin: 5px 0 0;
 }
 
 @media (max-width: 600px) {
   h1 {
-    font-size: 30px;
+    font-size: 26px;
   }
 
   h2 {
-    font-size: 23px;
+    font-size: 19px;
+  }
+
+  header {
+    padding: 20px 12px;
+  }
+
+  .game-card {
+    max-width: 100%;
   }
 
   .game-frame {
@@ -213,7 +234,7 @@ footer {
   }
 
   .about {
-    padding: 15px;
+    padding: 13px;
   }
 }
 </style>
@@ -230,10 +251,8 @@ footer {
   <h1>🎮 JOYBIT GAMES 🎮</h1>
 
   <p>TINY GAMES. BIG SMILES.</p>
-
-  <p>🕹️ Cute / funny games • Retro vibes • Fun and more! 🕹️</p>
-
-  <p>✨ Free games for everyone. Just play and have fun! ✨</p>
+  <p>🕹️ Cute & funny games • Retro vibes • Fun for everyone</p>
+  <p>✨ Free games. Just play and have fun! ✨</p>
 
 </header>
 
@@ -247,7 +266,7 @@ footer {
 
     <div class="game-list">
 
-      <!-- GAME 1: PANIC OVER NOTHING -->
+      <!-- GAME 1 -->
 
       <div class="game-card">
 
@@ -270,8 +289,7 @@ footer {
 
       </div>
 
-
-      <!-- GAME 2: CLEAN EASTWOOD -->
+      <!-- GAME 2 -->
 
       <div class="game-card">
 
@@ -292,8 +310,6 @@ footer {
         <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
 
       </div>
-
-      <!-- ADD MORE GAME CARDS HERE LATER -->
 
     </div>
 
@@ -328,7 +344,7 @@ footer {
   </section>
 
 
-  <!-- SMALL ABOUT SECTION -->
+  <!-- ABOUT JOYBIT -->
 
   <section class="about">
 
@@ -353,7 +369,7 @@ footer {
   </section>
 
 
-  <!-- SHARED VISITOR COUNTER -->
+  <!-- VISITOR COUNTER -->
 
   <section class="counter">
 
@@ -363,12 +379,11 @@ footer {
       class="counterapi"
       key="joybit-homepage"
       action="view"
-      style="min-height:44px">
+      style="min-height:35px">
     </div>
 
     <p class="counter-note">
-      Total JOYBIT homepage visits.
-      Shared across devices.
+      Total JOYBIT homepage visits. Shared across devices.
     </p>
 
   </section>
