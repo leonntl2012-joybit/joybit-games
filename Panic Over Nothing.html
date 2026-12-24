@@ -192,7 +192,28 @@ async function loadVotes(){
 async function saveVote(change){
   if(VOTE_API.includes('PASTE_YOUR')){$('feedback-status').textContent='Voting setup needed';return}
   $('feedback-status').textContent='Saving…';
-  try{const r=await fetch(VOTE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:GAME_ID,voterId:getVoterId(),...change})});if(!r.ok)throw Error('Could not save vote');const d=await r.json();voteData={...voteData,...d};renderVotes();$('feedback-status').textContent='Saved'}catch(e){$('feedback-status').textContent='Could not save'}
+  try{
+    const r=await fetch(VOTE_API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({game:GAME_ID,voterId:getVoterId(),...change})
+    });
+    if(!r.ok)throw Error('Vote request failed: '+r.status);
+    const d=await r.json();
+    voteData={...voteData,...d};
+    renderVotes();
+    $('feedback-status').textContent='Saved';
+  }catch(e){
+    // A POST can reach and save in D1 even if the browser cannot read its response.
+    // Re-fetch the visitor's saved vote before showing an error.
+    await loadVotes();
+    const confirmed =
+      (Object.prototype.hasOwnProperty.call(change,'liked') &&
+       voteData.myLiked === change.liked) ||
+      (Object.prototype.hasOwnProperty.call(change,'rating') &&
+       voteData.myRating === change.rating);
+    $('feedback-status').textContent=confirmed?'Saved':'Could not save';
+  }
 }
 $('likeBtn').addEventListener('click',()=>saveVote({liked:!voteData.myLiked}));
 $('ratingStars').addEventListener('click',e=>{const b=e.target.closest('button[data-rating]');if(b)saveVote({rating:+b.dataset.rating})});
