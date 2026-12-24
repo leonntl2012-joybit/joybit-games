@@ -185,37 +185,73 @@ function renderVotes(){
   $('ratingSummary').textContent=voteData.ratingCount?`${voteData.averageRating.toFixed(1)} (${voteData.ratingCount})`:'No ratings yet';
   for(const b of $('ratingStars').children){const n=+b.dataset.rating;b.classList.toggle('selected',n<=voteData.myRating);b.setAttribute('aria-pressed',String(n===voteData.myRating))}
 }
+async function fetchVoteState(){
+  const r = await fetch(
+    `${VOTE_API}?game=${encodeURIComponent(GAME_ID)}&voterId=${encodeURIComponent(getVoterId())}`,
+    {cache:'no-store'}
+  );
+  if(!r.ok) throw Error('Could not load votes');
+  const d = await r.json();
+  voteData = {...voteData,...d};
+  renderVotes();
+  return d;
+}
 async function loadVotes(){
-  if(VOTE_API.includes('PASTE_YOUR')){$('feedback-status').textContent='';return}
-  try{const r=await fetch(`${VOTE_API}?game=${encodeURIComponent(GAME_ID)}&voterId=${encodeURIComponent(getVoterId())}`,{cache:'no-store'});if(!r.ok)throw Error('Could not load votes');const d=await r.json();voteData={...voteData,...d};renderVotes();$('feedback-status').textContent=''}catch(e){$('feedback-status').textContent='Votes unavailable'}
+  if(VOTE_API.includes('PASTE_YOUR')) return;
+  try {
+    await fetchVoteState();
+    $('feedback-status').textContent='';
+  } catch(e) {
+    $('feedback-status').textContent='Votes unavailable';
+  }
 }
 async function saveVote(change){
-  if(VOTE_API.includes('PASTE_YOUR')){$('feedback-status').textContent='Voting setup needed';return}
+  if(VOTE_API.includes('PASTE_YOUR')){
+    $('feedback-status').textContent='Voting setup needed';
+    return;
+  }
   $('feedback-status').textContent='Saving…';
-  try{
-    const r=await fetch(VOTE_API,{
+  try {
+    const r = await fetch(VOTE_API,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({game:GAME_ID,voterId:getVoterId(),...change})
     });
-    if(!r.ok)throw Error('Vote request failed: '+r.status);
-    const d=await r.json();
-    voteData={...voteData,...d};
+    if(!r.ok) throw Error('Vote request failed: '+r.status);
+    const d = await r.json();
+    voteData = {...voteData,...d};
     renderVotes();
     $('feedback-status').textContent='Saved';
-  }catch(e){
-    // A POST can reach and save in D1 even if the browser cannot read its response.
-    // Re-fetch the visitor's saved vote before showing an error.
-    await loadVotes();
-    const confirmed =
-      (Object.prototype.hasOwnProperty.call(change,'liked') &&
-       voteData.myLiked === change.liked) ||
-      (Object.prototype.hasOwnProperty.call(change,'rating') &&
-       voteData.myRating === change.rating);
-    $('feedback-status').textContent=confirmed?'Saved':'Could not save';
+  } catch(e) {
+    // If the POST response cannot be read by the browser, verify the saved
+    // state with a fresh GET before showing an error.
+    try {
+      const d = await fetchVoteState();
+      const confirmed =
+        (Object.prototype.hasOwnProperty.call(change,'liked') && d.myLiked === change.liked) ||
+        (Object.prototype.hasOwnProperty.call(change,'rating') && d.myRating === change.rating);
+      $('feedback-status').textContent = confirmed ? 'Saved' : 'Could not save';
+    } catch(readError) {
+      $('feedback-status').textContent='Could not save';
+    }
   }
 }
-$('likeBtn').addEventListener('click',()=>saveVote({liked:!voteData.myLiked}));
+$('likeBtn').addEventListener('click',()=>{
+  // Likes are one-way: once this browser has liked the game, clicking again
+  // must not remove that like.
+  if (voteData.myLiked) {
+    $('feedback-status').textContent = 'You already liked this game';
+    return;
+  }
+  saveVote({liked:true});
+});rowser has liked the game, clicking again
+  // must not remove that like.
+  if (voteData.myLiked) {
+    $('feedback-status').textContent = 'You already liked this game';
+    return;
+  }
+  saveVote({liked:true});
+});
 $('ratingStars').addEventListener('click',e=>{const b=e.target.closest('button[data-rating]');if(b)saveVote({rating:+b.dataset.rating})});
 loadVotes();
 
