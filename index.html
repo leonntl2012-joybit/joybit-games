@@ -188,9 +188,11 @@ h2 {
   margin: 2px 0 7px;
 }
 
-.counterapi {
-  min-height: 35px;
-  margin: 5px auto;
+#visitorCount {
+  color: #f6d66b;
+  font-size: 27px;
+  font-weight: bold;
+  min-height: 40px;
 }
 
 .counter-note {
@@ -266,8 +268,6 @@ footer p {
 
     <div class="game-list">
 
-      <!-- GAME 1 -->
-
       <div class="game-card">
 
         <div class="game-icon">😱</div>
@@ -288,8 +288,6 @@ footer p {
         <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
 
       </div>
-
-      <!-- GAME 2 -->
 
       <div class="game-card">
 
@@ -375,11 +373,8 @@ footer p {
 
     <h2>👾 VISITOR COUNT</h2>
 
-    <div
-      class="counterapi"
-      key="joybit-homepage"
-      action="view"
-      style="min-height:35px">
+    <div id="visitorCount" aria-live="polite">
+      Loading...
     </div>
 
     <p class="counter-note">
@@ -397,6 +392,11 @@ footer p {
   <p>Made with ❤️ for fun, not profit.</p>
 
 </footer>
+
+
+<!-- COUNTER API LIBRARY -->
+
+<script src="https://cdn.jsdelivr.net/npm/counterapi/dist/counter.browser.min.js"></script>
 
 
 <!-- GAME CONTROLS -->
@@ -430,12 +430,43 @@ function backToGames() {
 
 }
 
+
+/* SHARED JOYBIT VISITOR COUNTER */
+
+document.addEventListener("DOMContentLoaded", async function() {
+
+  const countDisplay = document.getElementById("visitorCount");
+
+  try {
+
+    const counter = new Counter({
+      workspace: "joybit-team-6625"
+    });
+
+    const result = await counter.up("first-counter-6625");
+
+    const total =
+      result?.value ??
+      result?.data?.up_count ??
+      result?.up_count;
+
+    if (total !== undefined) {
+      countDisplay.textContent = Number(total).toLocaleString("en-US");
+    } else {
+      countDisplay.textContent = "Count unavailable";
+      console.error("Unexpected CounterAPI response:", result);
+    }
+
+  } catch (error) {
+
+    countDisplay.textContent = "Unable to load";
+    console.error("JOYBIT CounterAPI error:", error);
+
+  }
+
+});
+
 </script>
-
-
-<!-- COUNTER API -->
-
-<script src="https://counterapi.com/c.js?ns=leonntl2012-joybit.github.io" async></script>
 
 </body>
 </html>
