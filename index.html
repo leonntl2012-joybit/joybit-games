@@ -6,18 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>JOYBIT GAMES - Tiny Games. Big Smiles.</title>
-<meta name="description" content="Welcome to JOYBIT GAMES! Cute, funny and retro-inspired free games for everyone.">
+<meta name="description" content="Cute, funny and retro-inspired free games for everyone.">
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 :root {
   --gold: #ffda70;
   --cyan: #70e7e8;
-  --panel: rgba(35, 54, 91, 0.88);
-  --border: rgba(151, 180, 226, 0.5);
+  --panel: rgba(35,54,91,.9);
+  --border: rgba(151,180,226,.5);
 }
 
 body {
@@ -27,37 +25,28 @@ body {
   font-size: 14px;
   color: #f4f5ff;
   text-align: center;
-  background: #101629;
-  overflow-x: hidden;
+  background: linear-gradient(135deg,#1d345d,#263c68,#101629);
   transition: background 1.5s ease;
+  overflow-x: hidden;
 }
 
-body.theme-christmas {
-  background: linear-gradient(135deg, #10243a, #173b45, #101629);
+body.christmas {
+  background: linear-gradient(135deg,#10243a,#174b48,#101629);
 }
-
-body.theme-halloween {
-  background: linear-gradient(135deg, #24152f, #592b20, #101629);
+body.halloween {
+  background: linear-gradient(135deg,#28152e,#69351d,#101629);
 }
-
-body.theme-valentine {
-  background: linear-gradient(135deg, #321b38, #642c50, #172039);
+body.valentine {
+  background: linear-gradient(135deg,#321b38,#642c50,#172039);
 }
-
-body.theme-spring {
-  background: linear-gradient(135deg, #183d42, #315c50, #172039);
+body.spring {
+  background: linear-gradient(135deg,#183d42,#315c50,#172039);
 }
-
-body.theme-summer {
-  background: linear-gradient(135deg, #173b62, #365d82, #172039);
+body.summer {
+  background: linear-gradient(135deg,#173b62,#365d82,#172039);
 }
-
-body.theme-newyear {
-  background: linear-gradient(135deg, #171b42, #382a65, #101629);
-}
-
-body.theme-default {
-  background: linear-gradient(135deg, #1d345d, #263c68, #101629);
+body.newyear {
+  background: linear-gradient(135deg,#171b42,#382a65,#101629);
 }
 
 #particles {
@@ -71,22 +60,14 @@ body.theme-default {
 .particle {
   position: absolute;
   top: -40px;
-  opacity: 0.8;
   animation: fall linear infinite;
-  user-select: none;
+  opacity: .8;
 }
 
 @keyframes fall {
-  0% {
-    transform: translateY(-30px) rotate(0deg);
-    opacity: 0;
-  }
-  10% { opacity: 0.85; }
-  90% { opacity: 0.75; }
-  100% {
-    transform: translateY(110vh) rotate(360deg);
-    opacity: 0;
-  }
+  from { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+  10% { opacity: .85; }
+  to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
 }
 
 .page {
@@ -97,7 +78,7 @@ body.theme-default {
 /* HEADER */
 
 header {
-  padding: 10px 12px 15px;
+  padding: 9px 12px 14px;
   border-bottom: 2px solid var(--gold);
   position: relative;
 }
@@ -111,42 +92,45 @@ header {
 .banner {
   display: block;
   width: 100%;
-  height: auto;
   max-height: 245px;
   object-fit: contain;
   border: 2px solid white;
   border-radius: 11px;
-  box-shadow: 0 7px 22px rgba(0,0,0,0.3);
+  box-shadow: 0 7px 22px rgba(0,0,0,.3);
 }
 
-/* FLYING ROBOT */
+/* FULL BODY ROBOT MASCOT */
 
-.mascot {
+.robot {
   position: absolute;
-  z-index: 3;
-  left: 18%;
-  top: 8%;
-  font-size: 35px;
-  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.35));
+  width: clamp(95px, 15vw, 155px);
+  height: auto;
+  left: 3%;
+  top: 5%;
+  z-index: 5;
   pointer-events: none;
-  animation: robotFly 8s ease-in-out infinite;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.3));
+  animation: robotFlight 9s ease-in-out infinite;
 }
 
-@keyframes robotFly {
+@keyframes robotFlight {
   0% {
-    transform: translate(0, 0) rotate(-8deg) scale(1);
+    transform: translate(0,0) rotate(-8deg) scale(1);
   }
-  20% {
-    transform: translate(110px, -28px) rotate(12deg) scale(1.08);
+  18% {
+    transform: translate(100px,-35px) rotate(8deg) scale(1.05);
   }
-  45% {
-    transform: translate(250px, 12px) rotate(-10deg) scale(0.95);
+  38% {
+    transform: translate(260px,15px) rotate(-10deg) scale(.95);
   }
-  70% {
-    transform: translate(120px, 35px) rotate(10deg) scale(1.05);
+  58% {
+    transform: translate(420px,-25px) rotate(8deg) scale(1.03);
+  }
+  78% {
+    transform: translate(230px,35px) rotate(-8deg) scale(.97);
   }
   100% {
-    transform: translate(0, 0) rotate(-8deg) scale(1);
+    transform: translate(0,0) rotate(-8deg) scale(1);
   }
 }
 
@@ -178,12 +162,11 @@ h2 {
   margin: 0 0 15px;
 }
 
-/* GAME CARDS */
+/* GAMES */
 
 .game-list {
   display: flex;
   justify-content: center;
-  align-items: stretch;
   flex-wrap: wrap;
   gap: 18px;
 }
@@ -195,13 +178,12 @@ h2 {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 15px;
-  box-shadow: 0 5px 16px rgba(0,0,0,0.18);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 5px 16px rgba(0,0,0,.18);
+  transition: transform .25s ease;
 }
 
 .game-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 9px 22px rgba(0,0,0,0.28);
 }
 
 .game-icon {
@@ -224,7 +206,6 @@ h2 {
 }
 
 .play-button {
-  display: inline-block;
   background: var(--gold);
   color: #172039;
   border: none;
@@ -233,12 +214,11 @@ h2 {
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
 }
 
 .play-button:hover {
   background: #ffe69a;
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .original-label {
@@ -258,8 +238,8 @@ h2 {
 
 .game-topbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 10px;
@@ -278,11 +258,6 @@ h2 {
   padding: 9px 17px;
   border-radius: 25px;
   cursor: pointer;
-  font-size: 13px;
-}
-
-.back-button:hover {
-  background: #365582;
 }
 
 #gameFrame {
@@ -306,7 +281,7 @@ h2 {
 
 .about h2 {
   font-size: 19px;
-  margin: 0 0 10px;
+  margin-bottom: 10px;
 }
 
 .about p {
@@ -345,11 +320,9 @@ h2 {
   margin-top: 5px;
 }
 
-/* FOOTER */
-
 footer {
   padding: 13px 10px;
-  border-top: 1px solid rgba(151,180,226,0.25);
+  border-top: 1px solid rgba(151,180,226,.25);
   color: #c4cce0;
   font-size: 13px;
 }
@@ -357,52 +330,21 @@ footer {
 /* MOBILE */
 
 @media (max-width: 600px) {
-  header {
-    padding: 8px 9px 12px;
-  }
-
-  .banner {
-    max-height: 170px;
-  }
-
-  .mascot {
-    font-size: 25px;
-  }
-
-  .brand-title {
-    font-size: 22px;
-  }
-
-  header p {
-    font-size: 12px;
-  }
-
-  main {
-    padding: 15px 12px 20px;
-  }
-
-  h2 {
-    font-size: 19px;
-  }
-
-  .game-card {
-    width: 100%;
-    max-width: 340px;
-  }
-
-  #gameFrame {
-    height: 70vh;
-    min-height: 400px;
-  }
+  header { padding: 8px 9px 12px; }
+  .banner { max-height: 170px; }
+  .robot { width: 95px; }
+  .brand-title { font-size: 22px; }
+  header p { font-size: 12px; }
+  main { padding: 15px 12px 20px; }
+  h2 { font-size: 19px; }
+  .game-card { width: 100%; max-width: 340px; }
+  #gameFrame { height: 70vh; min-height: 400px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
 </style>
@@ -416,7 +358,11 @@ footer {
 <header>
   <div class="banner-area">
     <img class="banner" src="joybit-banner.webp" alt="JOYBIT Games banner">
-    <div class="mascot" aria-hidden="true">🤖</div>
+
+    <!-- Full-body flying robot mascot -->
+    <img class="robot"
+         src="joybit-mascot.png"
+         alt="JOYBIT flying robot mascot">
   </div>
 
   <h1 class="brand-title">🎮 JOYBIT GAMES 🎮</h1>
@@ -437,7 +383,7 @@ footer {
         <h3>PANIC OVER NOTHING</h3>
         <p>Ready for a little panic? Jump into our first JOYBIT game and see what happens!</p>
         <button class="play-button"
-          onclick="playGame('Panic%20Over%20Nothing.html', 'PANIC OVER NOTHING')">
+          onclick="playGame('Panic%20Over%20Nothing.html','PANIC OVER NOTHING')">
           ▶ PLAY NOW
         </button>
         <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
@@ -448,7 +394,7 @@ footer {
         <h3>CLEAN EASTWOOD</h3>
         <p>Ready for another JOYBIT adventure? Jump in and give our second game a try!</p>
         <button class="play-button"
-          onclick="playGame('Clean%20Eastwood.html', 'CLEAN EASTWOOD')">
+          onclick="playGame('Clean%20Eastwood.html','CLEAN EASTWOOD')">
           ▶ PLAY NOW
         </button>
         <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
@@ -462,7 +408,9 @@ footer {
       <span id="currentGameTitle"></span>
       <button class="back-button" onclick="backToGames()">← BACK TO GAMES</button>
     </div>
+
     <iframe id="gameFrame" title="JOYBIT Game" allowfullscreen></iframe>
+
     <button class="back-button" onclick="backToGames()" style="margin-top:10px">
       ← BACK TO GAMES
     </button>
@@ -504,7 +452,7 @@ function playGame(file, title) {
   document.getElementById("currentGameTitle").textContent = title;
   document.getElementById("gameFrame").src = file;
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
 
 function backToGames() {
@@ -514,67 +462,42 @@ function backToGames() {
   document.querySelector(".about").style.display = "block";
   document.querySelector(".counter-box").style.display = "block";
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({top: 0, behavior: "smooth"});
 }
 
-/* SEASONAL THEMES */
+/* AUTOMATIC FESTIVAL THEMES */
 
 function getSeason() {
   const month = new Date().getMonth();
   const day = new Date().getDate();
 
-  if (month === 11 && day >= 26 || month === 0 && day <= 5) {
-    return {
-      theme: "newyear",
-      particles: ["✨", "⭐", "🎆", "🎇", "💫"]
-    };
+  if ((month === 11 && day >= 26) || (month === 0 && day <= 5)) {
+    return {theme:"newyear", items:["✨","⭐","🎆","🎇","💫"]};
   }
-
   if (month === 11) {
-    return {
-      theme: "christmas",
-      particles: ["❄️", "❄", "✨", "🎄", "⭐"]
-    };
+    return {theme:"christmas", items:["❄️","✨","🎄","⭐","☃️"]};
   }
-
   if (month === 9) {
-    return {
-      theme: "halloween",
-      particles: ["🎃", "👻", "🦇", "✨", "🕸️"]
-    };
+    return {theme:"halloween", items:["🎃","👻","🦇","✨","🕸️"]};
   }
-
   if (month === 1) {
-    return {
-      theme: "valentine",
-      particles: ["💗", "💕", "💖", "❤️", "✨"]
-    };
+    return {theme:"valentine", items:["💗","💕","💖","❤️","✨"]};
   }
-
   if (month >= 2 && month <= 4) {
-    return {
-      theme: "spring",
-      particles: ["🌸", "🌼", "🦋", "🌷", "✨"]
-    };
+    return {theme:"spring", items:["🌸","🌼","🦋","🌷","✨"]};
   }
-
   if (month >= 5 && month <= 7) {
-    return {
-      theme: "summer",
-      particles: ["☀️", "🌻", "⭐", "🌴", "✨"]
-    };
+    return {theme:"summer", items:["☀️","🌻","⭐","🌴","✨"]};
   }
-
-  return {
-    theme: "default",
-    particles: ["⭐", "✨", "💫", "🎮", "🌟"]
-  };
+  return {theme:"", items:["⭐","✨","💫","🎮","🌟"]};
 }
 
 function createFestivalEffects() {
   const season = getSeason();
 
-  document.body.classList.add("theme-" + season.theme);
+  if (season.theme) {
+    document.body.classList.add(season.theme);
+  }
 
   const container = document.getElementById("particles");
   container.innerHTML = "";
@@ -582,11 +505,8 @@ function createFestivalEffects() {
   for (let i = 0; i < 22; i++) {
     const particle = document.createElement("div");
     particle.className = "particle";
-
     particle.textContent =
-      season.particles[
-        Math.floor(Math.random() * season.particles.length)
-      ];
+      season.items[Math.floor(Math.random() * season.items.length)];
 
     particle.style.left = Math.random() * 100 + "%";
     particle.style.animationDuration = (9 + Math.random() * 13) + "s";
@@ -607,10 +527,7 @@ async function loadVisitorCount() {
   try {
     const response = await fetch(
       "https://joybit-counter.leonntl2012.workers.dev/",
-      {
-        method: "GET",
-        cache: "no-store"
-      }
+      {method:"GET", cache:"no-store"}
     );
 
     if (!response.ok) {
