@@ -18,8 +18,44 @@ button{cursor:pointer;pointer-events:auto}button.on,button.go{background:var(--b
 h1{font-size:2.2rem;text-align:center}.row{display:flex;flex-wrap:wrap;gap:6px}.row>*{flex:1}
 #prev{display:block;margin:auto;background:#a9c7d6;border-radius:14px}
 li{margin-bottom:6px}ul,ol{padding-left:20px}
+
+#vote-panel{
+  position:fixed;z-index:20;top:calc(10px + env(safe-area-inset-top,0px));
+  left:50%;transform:translateX(-50%);display:flex;align-items:center;
+  justify-content:center;flex-wrap:wrap;gap:8px;
+  max-width:calc(100% - 20px);padding:8px 12px;
+  background:var(--card);border:2px solid var(--line);border-radius:14px;
+  box-shadow:0 3px 12px #0003;color:var(--ink);font: bold 14px Arial,sans-serif;
+}
+#vote-panel button{padding:6px 10px;border-radius:9px;font:inherit}
+#vote-panel #likeBtn{background:#ffcf42}
+#vote-panel #likeBtn[aria-pressed="true"]{background:#83d65b}
+#ratingStars{display:flex;gap:2px}
+#ratingStars button{border:0;background:transparent;padding:0 2px;color:#a49a83;font-size:23px;line-height:1}
+#ratingStars button.selected{color:#e0a000}
+#feedback-status{font:12px Arial,sans-serif;min-width:50px}
+@media(max-width:480px){
+  #vote-panel{gap:6px;padding:6px 8px;font-size:12px}
+  #ratingStars button{font-size:20px}
+}
+
 </style></head><body>
 <canvas id="g"></canvas>
+
+<div id="vote-panel" aria-label="Game likes and ratings">
+  <button id="likeBtn" type="button" aria-pressed="false">👍 Like 0</button>
+  <span>Rate:</span>
+  <div id="ratingStars" aria-label="Rate this game">
+    <button type="button" data-rating="1" aria-label="1 star">★</button>
+    <button type="button" data-rating="2" aria-label="2 stars">★</button>
+    <button type="button" data-rating="3" aria-label="3 stars">★</button>
+    <button type="button" data-rating="4" aria-label="4 stars">★</button>
+    <button type="button" data-rating="5" aria-label="5 stars">★</button>
+  </div>
+  <strong id="ratingSummary">No ratings yet</strong>
+  <span id="feedback-status" role="status" aria-live="polite"></span>
+</div>
+
 <div id="hud"><span class="pill" id="score"></span><span class="pill" id="time"></span><span><button id="mute">🔊</button> <button id="pause">⏸ Pause</button></span></div>
 <div id="ov"><div id="box"></div></div>
 <script>
@@ -205,5 +241,94 @@ $('pause').onclick=e=>{e.target.blur();pause()};
 $('mute').onclick=e=>{muted=!muted;if(master)master.gain.value=muted?0:1;e.target.textContent=muted?'🔇':'🔊'};
 document.onvisibilitychange=()=>{if(document.hidden&&state=='play')pause()};
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state=='play')update(dt);draw();requestAnimationFrame(loop)}
+
+// JOYBIT shared likes and ratings (Cloudflare D1 Worker)
+const VOTE_API = 'https://joybit-game-votes.leonntl2012.workers.dev/';
+const GAME_ID = 'clean-eastwood';
+let voteData = {likes:0, averageRating:0, ratingCount:0, myLiked:false, myRating:0};
+
+function getVoterId(){
+  let id = localStorage.getItem('joybit-voter-id');
+  if(!id){
+    id = (crypto.randomUUID ? crypto.randomUUID() :
+      ('v-' + Date.now() + '-' + Math.random().toString(36).slice(2)));
+    localStorage.setItem('joybit-voter-id', id);
+  }
+  return id;
+}
+function renderVotes(){
+  $('likeBtn').textContent = (voteData.myLiked ? '💚 Liked ' : '👍 Like ') + voteData.likes;
+  $('likeBtn').setAttribute('aria-pressed', String(!!voteData.myLiked));
+  $('ratingSummary').textContent = voteData.ratingCount
+    ? `${Number(voteData.averageRating).toFixed(1)} (${voteData.ratingCount})`
+    : 'No ratings yet';
+  for(const b of $('ratingStars').children){
+    const n = Number(b.dataset.rating);
+    b.classList.toggle('selected', n <= Number(voteData.myRating || 0));
+    b.setAttribute('aria-pressed', String(n === Number(voteData.myRating || 0)));
+  }
+}
+async function fetchVoteState(){
+  const r = await fetch(
+    `${VOTE_API}?game=${encodeURIComponent(GAME_ID)}&voterId=${encodeURIComponent(getVoterId())}`,
+    {cache:'no-store'}
+  );
+  if(!r.ok) throw Error('Could not load votes');
+  const d = await r.json();
+  voteData = {...voteData, ...d};
+  renderVotes();
+  return d;
+}
+async function loadVotes(){
+  try{
+    await fetchVoteState();
+    $('feedback-status').textContent = '';
+  }catch(e){
+    $('feedback-status').textContent = 'Votes unavailable';
+  }
+}
+async function saveVote(change){
+  $('feedback-status').textContent = 'Saving…';
+  try{
+    const r = await fetch(VOTE_API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({game:GAME_ID, voterId:getVoterId(), ...change})
+    });
+    if(!r.ok) throw Error('Vote request failed: ' + r.status);
+    $('feedback-status').textContent = 'Saved';
+    try{
+      const d = await r.json();
+      voteData = {...voteData, ...d};
+      renderVotes();
+    }catch(parseError){
+      try{ await fetchVoteState(); }catch(refreshError){}
+      $('feedback-status').textContent = 'Saved';
+    }
+  }catch(e){
+    // Confirm the aggregate state is still reachable; avoid a false error
+    // when the Worker committed the vote but the browser could not read POST.
+    try{
+      await fetchVoteState();
+      $('feedback-status').textContent = 'Vote sent';
+    }catch(readError){
+      $('feedback-status').textContent = 'Check connection';
+    }
+  }
+}
+$('likeBtn').addEventListener('click', () => {
+  if(voteData.myLiked){
+    $('feedback-status').textContent = 'Already liked';
+    return;
+  }
+  saveVote({liked:true});
+});
+$('ratingStars').addEventListener('click', e => {
+  const b = e.target.closest('button[data-rating]');
+  if(!b) return;
+  saveVote({rating:Number(b.dataset.rating)});
+});
+loadVotes();
+
 menu();requestAnimationFrame(loop);
 </script></body></html>
