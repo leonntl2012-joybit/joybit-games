@@ -4,222 +4,335 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="description" content="JOYBIT GAMES - Tiny Games. Big Smiles. Play cute and funny free games with retro vibes.">
 <title>JOYBIT GAMES - Tiny Games. Big Smiles.</title>
-<meta name="description" content="Play free, fun and cute retro games at JOYBIT GAMES. Tiny Games. Big Smiles.">
 
 <style>
-* {
-  box-sizing: border-box;
+* { box-sizing: border-box; }
+
+:root {
+  --gold: #f6d66b;
+  --cyan: #75e4e9;
+  --navy: #101629;
+  --card: #202c4b;
 }
 
 body {
   margin: 0;
-  background: #101629;
+  background: var(--navy);
   color: #fff;
   font-family: Arial, sans-serif;
   text-align: center;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
   overflow-x: hidden;
 }
 
-/* FULL PAGE BACKGROUND EFFECTS */
-
-#backgroundEffects {
+body::before {
+  content: "";
   position: fixed;
   inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 20%, #263d70 0, transparent 35%),
+    radial-gradient(circle at 85% 70%, #172b50 0, transparent 35%);
+}
+
+#effects {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
   overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
+  z-index: 5;
 }
 
-.background-particle {
+.particle {
   position: absolute;
-  top: -40px;
-  left: 0;
-  pointer-events: none;
-  user-select: none;
-  line-height: 1;
-  animation: background-fall linear infinite;
-  will-change: transform;
+  top: -30px;
+  animation: fall linear infinite;
+  opacity: .8;
 }
 
-@keyframes background-fall {
-  0% {
-    transform: translate3d(0, -5vh, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(35px, 50vh, 0) rotate(180deg);
-  }
-  100% {
-    transform: translate3d(-20px, 110vh, 0) rotate(360deg);
-  }
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg); }
 }
 
-/* KEEP WEBSITE ABOVE BACKGROUND EFFECTS */
-
-header, main, footer {
-  position: relative;
-  z-index: 1;
-}
+/* HEADER */
 
 header {
-  padding: 17px 12px;
+  position: relative;
+  padding: 22px 15px 25px;
   background: linear-gradient(135deg,#263d70,#171d38);
-  border-bottom: 3px solid #f6d66b;
+  border-bottom: 3px solid var(--gold);
+  overflow: hidden;
 }
-
-/* BANNER AND SEASONAL EFFECTS */
 
 .banner-wrap {
   position: relative;
-  width: 100%;
   max-width: 850px;
-  margin: 0 auto 10px;
-  overflow: hidden;
-  border-radius: 9px;
+  margin: auto;
 }
 
 .banner {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 9px;
+  border-radius: 10px;
+  border: 2px solid #fff;
 }
-
-.season-effects {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  border-radius: 9px;
-  z-index: 2;
-}
-
-.season-particle {
-  position: absolute;
-  top: -35px;
-  left: 0;
-  line-height: 1;
-  user-select: none;
-  pointer-events: none;
-  animation: banner-fall linear infinite;
-  will-change: transform;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
-}
-
-@keyframes banner-fall {
-  0% {
-    transform: translate3d(0, -30px, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(30px, 180px, 0) rotate(180deg);
-  }
-  100% {
-    transform: translate3d(-15px, 430px, 0) rotate(360deg);
-  }
-}
-
-/* HEADER */
 
 h1 {
-  margin: 5px 0;
-  color: #f6d66b;
-  font-size: 27px;
-  letter-spacing: 2px;
+  margin: 12px 0 2px;
+  color: var(--gold);
+  font-size: 32px;
+  letter-spacing: 3px;
 }
 
 header p {
   color: #c6d5f5;
   margin: 4px 0;
-  font-size: 14px;
+  font-size: 15px;
+}
+
+/* ROBOT MASCOT */
+
+.robot-area {
+  position: absolute;
+  width: 125px;
+  height: 145px;
+  left: -85px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  animation: robotFly 7s ease-in-out infinite;
+}
+
+.robot {
+  position: absolute;
+  left: 20px;
+  top: 25px;
+  width: 82px;
+  height: 78px;
+  border-radius: 42% 42% 38% 38%;
+  background: linear-gradient(145deg,#fff,#b9c9dc);
+  border: 4px solid #8296b4;
+  box-shadow: 0 7px 15px #0006, inset 0 4px 7px #fff;
+}
+
+.robot::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 15px;
+  height: 43px;
+  border-radius: 18px;
+  background: #101629;
+  box-shadow: inset 0 0 9px #294b75;
+}
+
+.robot::after {
+  content: "⌣";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  color: #75f4ff;
+  font-size: 32px;
+  font-weight: bold;
+  line-height: 40px;
+  z-index: 2;
+}
+
+.robot-eye {
+  position: absolute;
+  z-index: 3;
+  top: 29px;
+  width: 9px;
+  height: 12px;
+  border-radius: 50%;
+  background: #75f4ff;
+  box-shadow: 0 0 8px #75f4ff;
+}
+
+.robot-eye.left { left: 24px; }
+.robot-eye.right { right: 24px; }
+
+.robot-antenna {
+  position: absolute;
+  left: 37px;
+  top: -17px;
+  width: 4px;
+  height: 17px;
+  background: #e5b83f;
+}
+
+.robot-antenna::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffca43;
+  box-shadow: 0 0 12px #ffca43;
+}
+
+.robot-ear {
+  position: absolute;
+  top: 20px;
+  width: 15px;
+  height: 34px;
+  border-radius: 10px;
+  background: #f5b52e;
+  border: 3px solid #9a7a48;
+}
+
+.robot-ear.left { left: -13px; }
+.robot-ear.right { right: -13px; }
+
+.robot-body {
+  position: absolute;
+  width: 43px;
+  height: 32px;
+  left: 40px;
+  top: 94px;
+  border-radius: 15px;
+  background: linear-gradient(#e9f1fb,#9eb1ca);
+  border: 3px solid #8296b4;
+}
+
+.robot-arm {
+  position: absolute;
+  top: 97px;
+  width: 15px;
+  height: 29px;
+  border-radius: 12px;
+  background: #dce8f7;
+  border: 2px solid #8296b4;
+}
+
+.robot-arm.left { left: 25px; transform: rotate(30deg); }
+.robot-arm.right { right: 15px; transform: rotate(-30deg); }
+
+.robot-emote {
+  position: absolute;
+  right: -20px;
+  top: 0;
+  font-size: 23px;
+  animation: emote 4s infinite;
+}
+
+@keyframes robotFly {
+  0%,100% { transform: translateY(-50%) translate(0,0) rotate(-5deg); }
+  25% { transform: translateY(-58%) translate(20px,-12px) rotate(5deg); }
+  50% { transform: translateY(-45%) translate(38px,5px) rotate(-3deg); }
+  75% { transform: translateY(-55%) translate(18px,-8px) rotate(5deg); }
+}
+
+@keyframes emote {
+  0%,100% { opacity: 0; transform: scale(.5) translateY(10px); }
+  15%,75% { opacity: 1; transform: scale(1) translateY(-5px); }
+}
+
+/* SEASONAL ACCESSORIES */
+
+body[data-season="christmas"] .robot-antenna::after {
+  background: #e73535;
+  box-shadow: 0 0 12px #e73535;
+}
+
+body[data-season="halloween"] .robot-emote {
+  filter: hue-rotate(35deg);
+}
+
+body[data-season="spring"] .robot-emote {
+  color: #ff9acb;
 }
 
 /* MAIN */
 
 main {
-  max-width: 850px;
+  max-width: 900px;
   margin: auto;
-  padding: 18px 14px 25px;
+  padding: 25px 16px 35px;
 }
 
 h2 {
-  color: #75e4e9;
-  font-size: 18px;
-  margin: 0 0 12px;
-}
-
-/* GAME CARDS */
-
-.games {
-  margin-top: 0;
+  color: var(--cyan);
+  font-size: 22px;
+  margin: 0 0 15px;
 }
 
 .game-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
-  margin-top: 14px;
+  gap: 18px;
+  margin-top: 20px;
 }
 
 .game-card {
   width: 100%;
-  max-width: 250px;
-  padding: 15px 14px;
+  max-width: 280px;
+  padding: 17px 15px;
   background: linear-gradient(145deg,#263d70,#202c4b);
   border: 1px solid #526b9c;
-  border-radius: 11px;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  border-radius: 13px;
+  box-shadow: 0 6px 18px #0004;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.game-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px #0006;
 }
 
 .game-icon {
-  font-size: 34px;
+  font-size: 38px;
   margin-bottom: 3px;
 }
 
 .game-card h3 {
-  color: #f6d66b;
-  font-size: 15px;
+  color: var(--gold);
+  font-size: 17px;
   margin: 6px 0;
 }
 
 .game-card p {
   color: #c6d5f5;
-  font-size: 13px;
-  line-height: 1.4;
-  margin: 6px 0;
+  font-size: 14px;
+  margin: 7px 0;
 }
 
 .play-button, .back-button {
   display: inline-block;
-  margin-top: 8px;
-  padding: 9px 19px;
+  margin-top: 9px;
+  padding: 10px 21px;
   border: none;
-  background: #f6d66b;
-  color: #101629;
+  background: var(--gold);
+  color: var(--navy);
   font-weight: bold;
-  font-size: 13px;
-  border-radius: 22px;
+  font-size: 14px;
+  border-radius: 25px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: .2s;
 }
 
 .play-button:hover, .back-button:hover {
-  background: #75e4e9;
-  transform: scale(1.03);
+  background: var(--cyan);
+  transform: scale(1.04);
 }
 
-/* GAME SCREEN */
+/* GAME PLAYER */
 
-#gameScreen {
-  display: none;
-}
+#gameScreen { display: none; }
 
 #gameScreen h2 {
-  color: #f6d66b;
-  margin: 12px 0;
+  color: var(--gold);
+  margin: 15px 0;
 }
 
 .game-frame {
@@ -227,126 +340,88 @@ h2 {
   height: 650px;
   background: #fff;
   border: 2px solid #526b9c;
-  border-radius: 11px;
+  border-radius: 12px;
   overflow: hidden;
-  margin-top: 12px;
+  margin-top: 15px;
 }
 
 .game-frame iframe {
   width: 100%;
   height: 100%;
   border: none;
-  background: #fff;
 }
 
 /* ABOUT */
 
 .about {
-  max-width: 620px;
-  margin: 22px auto 0;
-  background: #202c4b;
-  border: 1px solid #f6d66b;
-  border-radius: 10px;
-  padding: 12px 15px;
+  max-width: 700px;
+  margin: 28px auto 0;
+  background: var(--card);
+  border: 1px solid var(--gold);
+  border-radius: 11px;
+  padding: 15px 18px;
 }
 
 .about h2 {
-  font-size: 16px;
-  margin: 3px 0 7px;
+  font-size: 18px;
+  margin: 3px 0 10px;
 }
 
 .about p {
   color: #c6d5f5;
-  line-height: 1.4;
-  font-size: 13px;
-  margin: 5px 0;
+  font-size: 14px;
+  margin: 6px 0;
 }
 
-/* VISITOR COUNTER */
+/* COUNTER PLACEHOLDER */
 
 .counter {
-  max-width: 350px;
-  margin: 15px auto 0;
-  background: #202c4b;
+  max-width: 380px;
+  margin: 18px auto 0;
+  background: var(--card);
   border: 1px solid #526b9c;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: 11px;
+  padding: 12px 14px;
 }
 
 .counter h2 {
-  font-size: 15px;
-  margin: 2px 0 6px;
-}
-
-.counterapi {
-  min-height: 35px;
-  margin: 5px auto;
+  font-size: 17px;
+  margin: 2px 0 7px;
 }
 
 .counter-note {
   color: #aab8d5;
-  font-size: 11px;
-  line-height: 1.4;
-  margin: 4px 0 0;
+  font-size: 12px;
+  margin: 5px 0 0;
 }
-
-/* FOOTER */
 
 footer {
-  padding: 14px;
+  padding: 18px;
   color: #aab8d5;
   border-top: 1px solid #344365;
-  font-size: 12px;
+  font-size: 13px;
 }
 
-footer p {
-  margin: 4px 0 0;
+footer p { margin: 5px 0 0; }
+
+@media (max-width: 700px) {
+  h1 { font-size: 26px; }
+  header { padding: 18px 12px; }
+  .robot-area {
+    left: -5px;
+    top: 10px;
+    transform: scale(.7);
+    transform-origin: top left;
+  }
+  .game-card { max-width: 100%; }
+  .game-frame { height: 70vh; min-height: 450px; }
 }
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-  h1 {
-    font-size: 23px;
-  }
-
-  h2 {
-    font-size: 17px;
-  }
-
-  header {
-    padding: 14px 10px;
-  }
-
-  .game-card {
-    max-width: 100%;
-  }
-
-  .game-frame {
-    height: 70vh;
-    min-height: 450px;
-  }
-
-  .about {
-    padding: 11px;
-  }
-
-  .season-particle {
-    font-size: 17px !important;
-  }
-}
-
-/* REDUCE MOTION FOR ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
-  .season-particle,
-  .background-particle {
-    animation: none !important;
-    display: none;
-  }
-
-  .play-button, .back-button {
-    transition: none;
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -354,433 +429,172 @@ footer p {
 
 <body>
 
-<!-- FULL PAGE SEASONAL BACKGROUND -->
-
-<div id="backgroundEffects" aria-hidden="true"></div>
+<div id="effects"></div>
 
 <header>
-
-  <!-- ORIGINAL BANNER WITH SEASONAL EFFECTS -->
-
   <div class="banner-wrap">
 
     <img src="joybit-banner.webp"
-         alt="Joybit Games Banner"
+         alt="JOYBIT Games Banner"
          class="banner">
 
-    <div class="season-effects"
-         id="seasonEffects"
-         aria-hidden="true">
+    <div class="robot-area" aria-label="Animated Joybit robot mascot">
+      <div class="robot">
+        <div class="robot-antenna"></div>
+        <div class="robot-ear left"></div>
+        <div class="robot-ear right"></div>
+        <div class="robot-eye left"></div>
+        <div class="robot-eye right"></div>
+      </div>
+      <div class="robot-body"></div>
+      <div class="robot-arm left"></div>
+      <div class="robot-arm right"></div>
+      <div class="robot-emote" id="robotEmote">👋</div>
     </div>
 
   </div>
 
   <h1>🎮 JOYBIT GAMES 🎮</h1>
-
   <p>TINY GAMES. BIG SMILES.</p>
   <p>🕹️ Cute & funny games • Retro vibes • Fun for everyone</p>
   <p>✨ Free games. Just play and have fun! ✨</p>
-
 </header>
 
 <main>
 
-  <!-- GAME SELECTION -->
-
-  <section id="gameSelection" class="games">
-
+  <section id="gameSelection">
     <h2>🎮 CHOOSE YOUR GAME</h2>
 
     <div class="game-list">
 
       <div class="game-card">
-
         <div class="game-icon">😱</div>
-
         <h3>PANIC OVER NOTHING</h3>
-
-        <p>
-          Ready for a little panic?
-          Jump into our first JOYBIT game
-          and see what happens!
-        </p>
-
+        <p>Ready for a little panic? Jump into our first JOYBIT game and see what happens!</p>
         <button class="play-button"
-          onclick="playGame('Panic%20Over%20Nothing.html', 'PANIC OVER NOTHING')">
+          onclick="playGame('Panic%20Over%20Nothing.html','PANIC OVER NOTHING')">
           ▶ PLAY NOW
         </button>
-
         <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
-
       </div>
 
       <div class="game-card">
-
         <div class="game-icon">🤠</div>
-
         <h3>CLEAN EASTWOOD</h3>
-
-        <p>
-          Ready for another JOYBIT adventure?
-          Jump in and give our second game a try!
-        </p>
-
+        <p>Ready for another JOYBIT adventure? Jump in and give our second game a try!</p>
         <button class="play-button"
-          onclick="playGame('Clean%20Eastwood.html', 'CLEAN EASTWOOD')">
+          onclick="playGame('Clean%20Eastwood.html','CLEAN EASTWOOD')">
           ▶ PLAY NOW
         </button>
-
         <p>⭐ JOYBIT ORIGINAL GAME ⭐</p>
-
       </div>
 
     </div>
-
   </section>
-
-  <!-- GAME PLAYER -->
 
   <section id="gameScreen">
-
-    <button class="back-button" onclick="backToGames()">
-      ← BACK TO GAMES
-    </button>
-
+    <button class="back-button" onclick="backToGames()">← BACK TO GAMES</button>
     <h2 id="currentGameTitle">NOW PLAYING</h2>
-
     <div class="game-frame">
-
-      <iframe
-        id="gameFrame"
-        src="about:blank"
-        title="Joybit Game"
-        allowfullscreen>
-      </iframe>
-
+      <iframe id="gameFrame" src="about:blank" title="Joybit Game" allowfullscreen></iframe>
     </div>
-
-    <button class="back-button" onclick="backToGames()">
-      ← BACK TO GAMES
-    </button>
-
+    <button class="back-button" onclick="backToGames()">← BACK TO GAMES</button>
   </section>
-
-  <!-- ABOUT JOYBIT -->
 
   <section class="about">
-
     <h2>💛 A LITTLE NOTE ABOUT JOYBIT</h2>
-
-    <p>
-      JOYBIT GAMES is a small personal hobby project,
-      created purely for fun and the love of gaming.
-    </p>
-
-    <p>
-      All games are free to play.
-      No subscriptions or payments.
-    </p>
-
-    <p>
-      Made to share a little joy with everyone.
-    </p>
-
+    <p>JOYBIT GAMES is a small personal hobby project, created purely for fun and the love of gaming.</p>
+    <p>All games are free to play. No subscriptions or payments.</p>
+    <p>Made to share a little joy with everyone.</p>
     <p>⭐ TINY GAMES. BIG SMILES. ⭐</p>
-
   </section>
 
-  <!-- VISITOR COUNTER -->
-
   <section class="counter">
-
     <h2>👾 VISITOR COUNT</h2>
-
-    <div
-      class="counterapi"
-      key="joybit-homepage"
-      action="view"
-      style="min-height:35px">
-    </div>
-
-    <p class="counter-note">
-      Total JOYBIT homepage visits. Shared across devices.
-    </p>
-
+    <div id="visitorCount">Counter setup pending</div>
+    <p class="counter-note">Shared visitor counter will appear here once securely connected.</p>
   </section>
 
 </main>
 
 <footer>
-
   © 2026 JOYBIT GAMES · Tiny Games. Big Smiles.
-
   <p>Made with ❤️ for fun, not profit.</p>
-
 </footer>
 
-<!-- GAME CONTROLS -->
-
 <script>
-
 function playGame(gameFile, gameTitle) {
-
   document.getElementById("gameSelection").style.display = "none";
-
   document.getElementById("gameScreen").style.display = "block";
-
   document.getElementById("currentGameTitle").textContent =
     "🎮 NOW PLAYING: " + gameTitle;
-
   document.getElementById("gameFrame").src = gameFile;
-
   window.scrollTo({ top: 0, behavior: "smooth" });
-
 }
 
 function backToGames() {
-
   document.getElementById("gameFrame").src = "about:blank";
-
   document.getElementById("gameScreen").style.display = "none";
-
   document.getElementById("gameSelection").style.display = "block";
-
   window.scrollTo({ top: 0, behavior: "smooth" });
-
 }
 
+/* ROBOT EMOTES */
+
+const emotes = ["👋", "❤️", "😂", "✨", "😎", "💃", "🚀", "😴", "🎮"];
+let emoteIndex = 0;
+
+setInterval(() => {
+  emoteIndex = (emoteIndex + 1) % emotes.length;
+  document.getElementById("robotEmote").textContent = emotes[emoteIndex];
+}, 3500);
+
+/* AUTOMATIC SEASONAL EFFECTS */
+
+function getSeason() {
+  const date = new Date();
+  const month = date.getMonth();
+  const day = date.getDate();
+
+  if (month === 11 && day <= 26) return "christmas";
+  if ((month === 9 && day >= 15) || (month === 10 && day <= 1)) return "halloween";
+  if ((month === 11 && day >= 27) || (month === 0 && day <= 5)) return "newyear";
+  if (month >= 2 && month <= 4) return "spring";
+  if (month >= 5 && month <= 7) return "summer";
+  return "normal";
+}
+
+const season = getSeason();
+document.body.dataset.season = season;
+
+const seasonalParticles = {
+  christmas: ["❄️", "❄️", "✨", "🎄"],
+  halloween: ["🎃", "🦇", "✨", "👻"],
+  newyear: ["🎆", "✨", "⭐", "🎉"],
+  spring: ["🌸", "🌼", "🦋", "✨"],
+  summer: ["☀️", "✨", "🌈", "⭐"],
+  normal: ["⭐", "✨", "🌟"]
+};
+
+function createParticle() {
+  const particle = document.createElement("span");
+  particle.className = "particle";
+  particle.textContent =
+    seasonalParticles[season][Math.floor(Math.random() * seasonalParticles[season].length)];
+
+  particle.style.left = Math.random() * 100 + "vw";
+  particle.style.fontSize = (12 + Math.random() * 13) + "px";
+  particle.style.animationDuration = (7 + Math.random() * 9) + "s";
+  particle.style.animationDelay = Math.random() * 3 + "s";
+
+  document.getElementById("effects").appendChild(particle);
+
+  setTimeout(() => particle.remove(), 18000);
+}
+
+for (let i = 0; i < 18; i++) createParticle();
+setInterval(createParticle, 900);
 </script>
-
-<!-- AUTOMATIC SEASONAL EFFECTS -->
-
-<script>
-
-(function () {
-
-  const bannerContainer = document.getElementById("seasonEffects");
-  const backgroundContainer = document.getElementById("backgroundEffects");
-
-  if (!bannerContainer || !backgroundContainer) return;
-
-  // Calculate Easter Sunday.
-  function getEasterDate(year) {
-
-    const a = year % 19;
-    const b = Math.floor(year / 100);
-    const c = year % 100;
-    const d = Math.floor(b / 4);
-    const e = b % 4;
-    const f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4);
-    const k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451);
-
-    const month = Math.floor((h + l - 7 * m + 114) / 31);
-    const day = ((h + l - 7 * m + 114) % 31) + 1;
-
-    return new Date(year, month - 1, day);
-
-  }
-
-  function getSeason() {
-
-    const now = new Date();
-    const month = now.getMonth();
-    const day = now.getDate();
-    const year = now.getFullYear();
-
-    // Christmas: December 1–26
-    if (month === 11 && day <= 26) {
-      return {
-        name: "Christmas",
-        banner: ["❄️", "❄", "✨", "⭐"],
-        background: ["❄️", "❄", "✨"],
-        bannerCount: 20,
-        backgroundCount: 22,
-        bannerSpeed: [6, 12],
-        backgroundSpeed: [12, 24]
-      };
-    }
-
-    // Valentine's Day: February 10–15
-    if (month === 1 && day >= 10 && day <= 15) {
-      return {
-        name: "Valentines",
-        banner: ["💗", "💕", "❤️", "✨"],
-        background: ["💗", "💕", "✨"],
-        bannerCount: 12,
-        backgroundCount: 14,
-        bannerSpeed: [7, 13],
-        backgroundSpeed: [14, 25]
-      };
-    }
-
-    // Halloween: October 15 – November 1
-    if ((month === 9 && day >= 15) ||
-        (month === 10 && day === 1)) {
-      return {
-        name: "Halloween",
-        banner: ["👻", "🦇", "🎃", "✨"],
-        background: ["👻", "🦇", "✨"],
-        bannerCount: 12,
-        backgroundCount: 15,
-        bannerSpeed: [8, 15],
-        backgroundSpeed: [14, 26]
-      };
-    }
-
-    // Easter: four days before through two days after Easter Sunday
-    const easter = getEasterDate(year);
-    const easterStart = new Date(easter);
-    const easterEnd = new Date(easter);
-
-    easterStart.setDate(easter.getDate() - 4);
-    easterEnd.setDate(easter.getDate() + 2);
-
-    const today = new Date(year, month, day);
-
-    if (today >= easterStart && today <= easterEnd) {
-      return {
-        name: "Easter",
-        banner: ["🐰", "🥚", "🌸", "🌼"],
-        background: ["🌸", "🌼", "✨"],
-        bannerCount: 12,
-        backgroundCount: 14,
-        bannerSpeed: [7, 14],
-        backgroundSpeed: [14, 26]
-      };
-    }
-
-    // Summer: June, July and August
-    if (month >= 5 && month <= 7) {
-      return {
-        name: "Summer",
-        banner: ["☀️", "✨", "🫧", "🌟"],
-        background: ["✨", "🫧", "☀️"],
-        bannerCount: 10,
-        backgroundCount: 12,
-        bannerSpeed: [8, 15],
-        backgroundSpeed: [15, 27]
-      };
-    }
-
-    // Autumn: September and October before Halloween
-    if (month === 8 || (month === 9 && day < 15)) {
-      return {
-        name: "Autumn",
-        banner: ["🍂", "🍁", "✨", "🍃"],
-        background: ["🍂", "🍁", "✨"],
-        bannerCount: 12,
-        backgroundCount: 16,
-        bannerSpeed: [7, 14],
-        backgroundSpeed: [13, 25]
-      };
-    }
-
-    // Default: gentle JOYBIT sparkles
-    return {
-      name: "JOYBIT",
-      banner: ["✨", "⭐", "🌟"],
-      background: ["✨", "⭐"],
-      bannerCount: 8,
-      backgroundCount: 10,
-      bannerSpeed: [9, 16],
-      backgroundSpeed: [16, 28]
-    };
-
-  }
-
-  function randomBetween(min, max) {
-    return Math.random() * (max - min) + min;
-  }
-
-  function createParticles(container, symbols, count, speed, className, sizeMin, sizeMax) {
-
-    container.innerHTML = "";
-
-    for (let i = 0; i < count; i++) {
-
-      const particle = document.createElement("span");
-
-      particle.className = className;
-
-      particle.textContent =
-        symbols[Math.floor(Math.random() * symbols.length)];
-
-      particle.style.left = randomBetween(0, 100) + "%";
-
-      particle.style.fontSize =
-        randomBetween(sizeMin, sizeMax) + "px";
-
-      particle.style.opacity =
-        className === "background-particle"
-          ? randomBetween(0.12, 0.35)
-          : randomBetween(0.55, 0.9);
-
-      particle.style.animationDuration =
-        randomBetween(speed[0], speed[1]) + "s";
-
-      particle.style.animationDelay =
-        randomBetween(-20, 0) + "s";
-
-      container.appendChild(particle);
-
-    }
-
-  }
-
-  function updateSeasonalEffects() {
-
-    const season = getSeason();
-
-    const reducedMotion =
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    bannerContainer.innerHTML = "";
-    backgroundContainer.innerHTML = "";
-
-    if (reducedMotion) return;
-
-    createParticles(
-      bannerContainer,
-      season.banner,
-      season.bannerCount,
-      season.bannerSpeed,
-      "season-particle",
-      13,
-      23
-    );
-
-    createParticles(
-      backgroundContainer,
-      season.background,
-      season.backgroundCount,
-      season.backgroundSpeed,
-      "background-particle",
-      13,
-      25
-    );
-
-    console.log("JOYBIT seasonal theme:", season.name);
-
-  }
-
-  updateSeasonalEffects();
-
-  // Refresh effects if the visitor keeps the website open.
-  setInterval(updateSeasonalEffects, 60 * 60 * 1000);
-
-})();
-
-</script>
-
-<!-- EXISTING COUNTER SCRIPT -->
-
-<script src="https://counterapi.com/c.js?ns=leonntl2012-joybit.github.io" async></script>
 
 </body>
 </html>
