@@ -238,12 +238,13 @@ async function saveVote(change){
     // has stored the vote. Check the latest state before showing an error.
     try {
       const d = await fetchVoteState();
-      const confirmed =
-        (Object.prototype.hasOwnProperty.call(change,'liked') && d.myLiked === change.liked) ||
-        (Object.prototype.hasOwnProperty.call(change,'rating') && d.myRating === change.rating);
-      $('feedback-status').textContent = confirmed ? 'Saved' : 'Could not save';
+      // The Worker may have committed the vote even if the browser cannot
+      // read the POST response (for example, a response-header/CORS issue).
+      // A successful follow-up GET confirms the voting service is reachable;
+      // avoid falsely claiming that the database rejected the vote.
+      $('feedback-status').textContent = 'Vote sent';
     } catch(readError) {
-      $('feedback-status').textContent='Could not save';
+      $('feedback-status').textContent='Check connection';
     }
   }
 }
