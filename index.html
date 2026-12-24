@@ -205,33 +205,6 @@ h2 {
  margin-bottom: 5px;
 }
 
-.game-art {
- display: block;
- width: 100%;
- height: 150px;
- object-fit: cover;
- object-position: center;
- border-radius: 10px;
- border: 1px solid rgba(151,180,226,.45);
- margin: 0 auto 10px;
-}
-.coming-soon-label {
- display: inline-block;
- margin-top: 8px;
- padding: 5px 12px;
- border-radius: 20px;
- background: var(--gold);
- color: #172039;
- font-size: 11px;
- font-weight: bold;
- letter-spacing: .5px;
-}
-.game-card.goldhaven-card {
- border-color: rgba(255,218,112,.8);
- box-shadow: 0 5px 18px rgba(255,218,112,.12);
-}
-
-
 
 .game-card h3 {
  color: var(--gold);
@@ -382,6 +355,40 @@ h2 {
 }
 
 
+.instagram-follow {
+  max-width: 520px;
+  margin: 18px auto 16px;
+  padding: 18px 16px;
+  background: linear-gradient(135deg, rgba(35,54,91,.96), rgba(24,43,76,.96));
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18);
+}
+.instagram-follow h2 {
+  margin: 0 0 7px;
+  color: var(--cyan);
+  font-size: 19px;
+}
+.instagram-follow p {
+  margin: 0 0 13px;
+  color: #f4f5ff;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.instagram-follow a {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 24px;
+  background: var(--gold);
+  color: #172039;
+  font-weight: bold;
+  text-decoration: none;
+  transition: transform .2s ease, filter .2s ease;
+}
+.instagram-follow a:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
 footer {
  padding: 11px 10px;
  border-top: 1px solid rgba(151,180,226,.25);
@@ -463,31 +470,34 @@ footer {
 
 
  <div class="game-list">
-<div class="game-card">
-<img class="game-art" src="clean-eastwood-art.jpg" alt="Clean Eastwood cowboy sweeping a city sidewalk">
-<h3>CLEAN EASTWOOD</h3>
-<p>Ready for another JOYBIT adventure? Jump in and give our second game a try!</p>
-<button class="play-button" onclick="playGame('Clean%20Eastwood.html','CLEAN EASTWOOD')">▶ PLAY NOW</button>
-<span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
-</div>
 
-<div class="game-card">
-<img class="game-art" src="panic-monkey-art.jpg" alt="A cheerful monkey jumping in a moonlit forest">
-<h3>PANIC OVER NOTHING</h3>
-<p>Ready for a little panic? Jump into our first JOYBIT game and see what happens!</p>
-<button class="play-button" onclick="playGame('Panic%20Over%20Nothing.html','PANIC OVER NOTHING')">▶ PLAY NOW</button>
-<span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
-</div>
 
-<div class="game-card goldhaven-card">
-<img class="game-art" src="goldhaven-coming-soon.jpg" alt="Goldhaven classic-style adventure game coming soon">
-<h3>GOLDHAVEN</h3>
-<p>A classic-style adventure with skills and more!</p>
-<span class="coming-soon-label">✨ COMING SOON ✨</span>
-<span class="original-label">A new JOYBIT adventure is on the way.</span>
-</div>
-</div>
-</section>
+ <div class="game-card">
+ <div class="game-icon">😱</div>
+ <h3>PANIC OVER NOTHING</h3>
+ <p>Ready for a little panic? Jump into our first JOYBIT game and see what happens!</p>
+ <button class="play-button"
+ onclick="playGame('Panic%20Over%20Nothing.html','PANIC OVER NOTHING')">
+          ▶ PLAY NOW
+ </button>
+ <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
+ </div>
+
+
+ <div class="game-card">
+ <div class="game-icon">🤠</div>
+ <h3>CLEAN EASTWOOD</h3>
+ <p>Ready for another JOYBIT adventure? Jump in and give our second game a try!</p>
+ <button class="play-button"
+ onclick="playGame('Clean%20Eastwood.html','CLEAN EASTWOOD')">
+          ▶ PLAY NOW
+ </button>
+ <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
+ </div>
+
+
+ </div>
+ </section>
 
 
  <section id="gameScreen">
@@ -525,6 +535,17 @@ footer {
 
 
 </main>
+
+<section class="instagram-follow" aria-label="Follow JOYBIT GAMES on Instagram">
+  <h2>📸 FOLLOW JOYBIT GAMES</h2>
+  <p>New games, updates and behind-the-scenes fun!</p>
+  <a href="https://www.instagram.com/joybit.games/"
+     target="_blank" rel="noopener noreferrer">
+    FOLLOW @joybit.games
+  </a>
+  <p style="margin:12px 0 0;font-size:12px;">Tiny Games. Big Smiles.</p>
+</section>
+
 
 
 <footer>
