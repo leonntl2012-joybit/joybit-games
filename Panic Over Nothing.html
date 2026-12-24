@@ -21,8 +21,32 @@ ol{max-height:150px;overflow:auto;text-align:left;padding-left:2.4em;margin:6px 
 #ctl{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
 #ctl button,#mute{font-size:.85rem;padding:8px}
 [hidden]{display:none!important}
+
+#feedback{position:fixed;z-index:5;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);padding:7px 10px;background:rgba(255,248,220,.94);border:2px solid #8a5a2b;border-radius:16px;color:#2f4a22;box-shadow:0 2px 8px #17351f55;white-space:nowrap;font-size:13px}
+#feedback button{font-size:13px;padding:5px 8px;border-width:2px;border-radius:10px}
+#feedback .stars{display:flex;gap:1px}
+#feedback .stars button{padding:3px 4px;font-size:18px;line-height:1;border:0;background:transparent;color:#9b8b65}
+#feedback .stars button.selected{color:#e6a900}
+#feedback-status{font-size:11px;max-width:90px;white-space:normal}
+@media(max-width:420px){#feedback{gap:4px;padding:5px 6px;font-size:11px}#feedback button{font-size:11px;padding:4px 6px}#feedback .stars button{font-size:16px;padding:2px}}
+
 </style></head><body>
 <canvas id="c"></canvas>
+
+<div id="feedback" aria-label="Game feedback">
+  <button id="likeBtn" type="button" aria-pressed="false">👍 Like <span id="likeCount">0</span></button>
+  <span>Rate:</span>
+  <div class="stars" id="ratingStars" role="group" aria-label="Rate this game from 1 to 5 stars">
+    <button type="button" data-rating="1" aria-label="1 star">★</button>
+    <button type="button" data-rating="2" aria-label="2 stars">★</button>
+    <button type="button" data-rating="3" aria-label="3 stars">★</button>
+    <button type="button" data-rating="4" aria-label="4 stars">★</button>
+    <button type="button" data-rating="5" aria-label="5 stars">★</button>
+  </div>
+  <span id="ratingSummary">No ratings yet</span>
+  <span id="feedback-status" aria-live="polite"></span>
+</div>
+
 <div id="menu"><div id="card">
 <h1>Panic Over Nothing</h1>
 <p id="msg">Tap a monkey to throw a banana skin and calm it down.</p>
@@ -143,6 +167,36 @@ x.font=`700 ${22*S}px Fredoka,system-ui`;for(const f of fx)write(f.s,f.x,f.y-(1-
 if(state==='paused'){x.font=`700 ${40*S}px Fredoka,system-ui`;write('Paused',W/2,H*.3)}
 if(state==='play'||state==='paused'){const s=Math.ceil(left);write(`${s/60|0}:${String(s%60).padStart(2,'0')}`,W*.25,34*S);write('Score '+score,W*.72,34*S);peel(W/2,H-28*S,1.6*S,0)}}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(state!=='paused')update(dt);draw();requestAnimationFrame(loop)}
+
+
+/* shared likes and ratings */
+const VOTE_API = 'https://joybit-game-votes.leonntl2012.workers.dev/';
+const GAME_ID = 'panic-over-nothing';
+let voteData = {likes:0, averageRating:0, ratingCount:0, myLiked:false, myRating:0};
+function getVoterId(){
+  let id=localStorage.getItem('joybit-voter-id');
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():('v-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem('joybit-voter-id',id)}
+  return id;
+}
+function renderVotes(){
+  $('likeCount').textContent=voteData.likes;
+  $('likeBtn').setAttribute('aria-pressed',String(!!voteData.myLiked));
+  $('likeBtn').textContent=(voteData.myLiked?'💚 Liked ':'👍 Like ')+voteData.likes;
+  $('ratingSummary').textContent=voteData.ratingCount?`${voteData.averageRating.toFixed(1)} (${voteData.ratingCount})`:'No ratings yet';
+  for(const b of $('ratingStars').children){const n=+b.dataset.rating;b.classList.toggle('selected',n<=voteData.myRating);b.setAttribute('aria-pressed',String(n===voteData.myRating))}
+}
+async function loadVotes(){
+  if(VOTE_API.includes('PASTE_YOUR')){$('feedback-status').textContent='';return}
+  try{const r=await fetch(`${VOTE_API}?game=${encodeURIComponent(GAME_ID)}&voterId=${encodeURIComponent(getVoterId())}`,{cache:'no-store'});if(!r.ok)throw Error('Could not load votes');const d=await r.json();voteData={...voteData,...d};renderVotes();$('feedback-status').textContent=''}catch(e){$('feedback-status').textContent='Votes unavailable'}
+}
+async function saveVote(change){
+  if(VOTE_API.includes('PASTE_YOUR')){$('feedback-status').textContent='Voting setup needed';return}
+  $('feedback-status').textContent='Saving…';
+  try{const r=await fetch(VOTE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:GAME_ID,voterId:getVoterId(),...change})});if(!r.ok)throw Error('Could not save vote');const d=await r.json();voteData={...voteData,...d};renderVotes();$('feedback-status').textContent='Saved'}catch(e){$('feedback-status').textContent='Could not save'}
+}
+$('likeBtn').addEventListener('click',()=>saveVote({liked:!voteData.myLiked}));
+$('ratingStars').addEventListener('click',e=>{const b=e.target.closest('button[data-rating]');if(b)saveVote({rating:+b.dataset.rating})});
+loadVotes();
 
 /* scores and menu */
 let scores=[];try{scores=JSON.parse(localStorage.getItem('pon2'))||[]}catch(e){}
