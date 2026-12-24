@@ -13,7 +13,7 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .pill{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:6px 10px}
 button,input{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:8px 12px}
 button{cursor:pointer;pointer-events:auto}button.on,button.go{background:var(--btn);color:#2b2118}
-#ov{position:fixed;inset:0;overflow:auto;background:#0007;display:flex;padding:calc(82px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#ov{position:fixed;inset:0;overflow:auto;background:#0007;display:flex;align-items:flex-start;padding:calc(126px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
 #box{margin:auto;width:min(440px,100%);background:var(--card);border:4px double var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
 h1{font-size:2.2rem;text-align:center}.row{display:flex;flex-wrap:wrap;gap:6px}.row>*{flex:1}
 #prev{display:block;margin:auto;background:#a9c7d6;border-radius:14px}
@@ -46,6 +46,7 @@ li{margin-bottom:6px}ul,ol{padding-left:20px}
   padding:12px;
   gap:8px;
   border-width:3px;
+  margin:0 auto;
 }
 #box h1{font-size:1.8rem;line-height:1.15}
 #box input{padding:7px 10px}
@@ -53,6 +54,7 @@ li{margin-bottom:6px}ul,ol{padding-left:20px}
 #box .row{gap:5px}
 #prev{width:112px;height:160px}
 @media(max-width:480px){
+  #ov{padding-top:calc(112px + env(safe-area-inset-top,0px))}
   #box{width:min(390px,100%);padding:11px;gap:7px}
   #box h1{font-size:1.65rem}
   #prev{width:105px;height:150px}
