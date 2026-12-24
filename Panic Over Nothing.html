@@ -218,13 +218,24 @@ async function saveVote(change){
       body:JSON.stringify({game:GAME_ID,voterId:getVoterId(),...change})
     });
     if(!r.ok) throw Error('Vote request failed: '+r.status);
-    const d = await r.json();
-    voteData = {...voteData,...d};
-    renderVotes();
+
+    // A successful HTTP response means the Worker accepted the vote.
+    // Some responses may not be readable as JSON in the browser, so do not
+    // turn a successful save into a misleading "Could not save" message.
     $('feedback-status').textContent='Saved';
+
+    try {
+      const d = await r.json();
+      voteData = {...voteData,...d};
+      renderVotes();
+    } catch(parseError) {
+      // Refresh aggregate counts separately; keep the successful save status.
+      try { await fetchVoteState(); } catch(refreshError) {}
+      $('feedback-status').textContent='Saved';
+    }
   } catch(e) {
-    // If the POST response cannot be read by the browser, verify the saved
-    // state with a fresh GET before showing an error.
+    // The browser may fail to read a POST response even after the Worker
+    // has stored the vote. Check the latest state before showing an error.
     try {
       const d = await fetchVoteState();
       const confirmed =
