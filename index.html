@@ -440,7 +440,8 @@ document.addEventListener("DOMContentLoaded", async function() {
   try {
 
     const counter = new Counter({
-      workspace: "joybit-team-6625"
+      workspace: "joybit-team-6625",
+      timeout: 10000
     });
 
     const result = await counter.up("first-counter-6625");
@@ -448,13 +449,19 @@ document.addEventListener("DOMContentLoaded", async function() {
     const total =
       result?.value ??
       result?.data?.up_count ??
+      result?.data?.value ??
       result?.up_count;
 
-    if (total !== undefined) {
-      countDisplay.textContent = Number(total).toLocaleString("en-US");
+    if (total !== undefined && total !== null) {
+
+      countDisplay.textContent =
+        Number(total).toLocaleString("en-US");
+
     } else {
+
       countDisplay.textContent = "Count unavailable";
       console.error("Unexpected CounterAPI response:", result);
+
     }
 
   } catch (error) {
