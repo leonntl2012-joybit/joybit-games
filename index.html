@@ -21,6 +21,47 @@ body {
   text-align: center;
   font-size: 14px;
   line-height: 1.4;
+  overflow-x: hidden;
+}
+
+/* FULL PAGE BACKGROUND EFFECTS */
+
+#backgroundEffects {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.background-particle {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  animation: background-fall linear infinite;
+  will-change: transform;
+}
+
+@keyframes background-fall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(35px, 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(-20px, 110vh, 0) rotate(360deg);
+  }
+}
+
+/* KEEP WEBSITE ABOVE BACKGROUND EFFECTS */
+
+header, main, footer {
+  position: relative;
+  z-index: 1;
 }
 
 header {
@@ -63,24 +104,24 @@ header {
   line-height: 1;
   user-select: none;
   pointer-events: none;
-  animation-name: seasonal-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  animation: banner-fall linear infinite;
   will-change: transform;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
 }
 
-@keyframes seasonal-fall {
+@keyframes banner-fall {
   0% {
     transform: translate3d(0, -30px, 0) rotate(0deg);
   }
   50% {
-    transform: translate3d(35px, 180px, 0) rotate(180deg);
+    transform: translate3d(30px, 180px, 0) rotate(180deg);
   }
   100% {
     transform: translate3d(-15px, 430px, 0) rotate(360deg);
   }
 }
+
+/* HEADER */
 
 h1 {
   margin: 5px 0;
@@ -95,6 +136,8 @@ header p {
   font-size: 14px;
 }
 
+/* MAIN */
+
 main {
   max-width: 850px;
   margin: auto;
@@ -106,6 +149,8 @@ h2 {
   font-size: 18px;
   margin: 0 0 12px;
 }
+
+/* GAME CARDS */
 
 .games {
   margin-top: 0;
@@ -291,10 +336,11 @@ footer p {
   }
 }
 
-/* ACCESSIBILITY: REDUCE MOTION */
+/* REDUCE MOTION FOR ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
-  .season-particle {
+  .season-particle,
+  .background-particle {
     animation: none !important;
     display: none;
   }
@@ -308,9 +354,13 @@ footer p {
 
 <body>
 
+<!-- FULL PAGE SEASONAL BACKGROUND -->
+
+<div id="backgroundEffects" aria-hidden="true"></div>
+
 <header>
 
-  <!-- ORIGINAL JOYBIT BANNER WITH SEASONAL ANIMATIONS -->
+  <!-- ORIGINAL BANNER WITH SEASONAL EFFECTS -->
 
   <div class="banner-wrap">
 
@@ -501,17 +551,18 @@ function backToGames() {
 
 </script>
 
-<!-- AUTOMATIC SEASONAL ANIMATIONS -->
+<!-- AUTOMATIC SEASONAL EFFECTS -->
 
 <script>
 
 (function () {
 
-  const effectsContainer = document.getElementById("seasonEffects");
+  const bannerContainer = document.getElementById("seasonEffects");
+  const backgroundContainer = document.getElementById("backgroundEffects");
 
-  if (!effectsContainer) return;
+  if (!bannerContainer || !backgroundContainer) return;
 
-  // Calculate Easter Sunday for the current year.
+  // Calculate Easter Sunday.
   function getEasterDate(year) {
 
     const a = year % 19;
@@ -531,6 +582,7 @@ function backToGames() {
     const day = ((h + l - 7 * m + 114) % 31) + 1;
 
     return new Date(year, month - 1, day);
+
   }
 
   function getSeason() {
@@ -544,9 +596,12 @@ function backToGames() {
     if (month === 11 && day <= 26) {
       return {
         name: "Christmas",
-        symbols: ["❄️", "❄", "✨", "⭐"],
-        count: 24,
-        speed: [6, 12]
+        banner: ["❄️", "❄", "✨", "⭐"],
+        background: ["❄️", "❄", "✨"],
+        bannerCount: 20,
+        backgroundCount: 22,
+        bannerSpeed: [6, 12],
+        backgroundSpeed: [12, 24]
       };
     }
 
@@ -554,9 +609,12 @@ function backToGames() {
     if (month === 1 && day >= 10 && day <= 15) {
       return {
         name: "Valentines",
-        symbols: ["💗", "💕", "❤️", "✨"],
-        count: 12,
-        speed: [7, 13]
+        banner: ["💗", "💕", "❤️", "✨"],
+        background: ["💗", "💕", "✨"],
+        bannerCount: 12,
+        backgroundCount: 14,
+        bannerSpeed: [7, 13],
+        backgroundSpeed: [14, 25]
       };
     }
 
@@ -565,9 +623,12 @@ function backToGames() {
         (month === 10 && day === 1)) {
       return {
         name: "Halloween",
-        symbols: ["👻", "🦇", "🎃", "✨"],
-        count: 12,
-        speed: [8, 15]
+        banner: ["👻", "🦇", "🎃", "✨"],
+        background: ["👻", "🦇", "✨"],
+        bannerCount: 12,
+        backgroundCount: 15,
+        bannerSpeed: [8, 15],
+        backgroundSpeed: [14, 26]
       };
     }
 
@@ -584,9 +645,12 @@ function backToGames() {
     if (today >= easterStart && today <= easterEnd) {
       return {
         name: "Easter",
-        symbols: ["🐰", "🥚", "🌸", "🌼"],
-        count: 12,
-        speed: [7, 14]
+        banner: ["🐰", "🥚", "🌸", "🌼"],
+        background: ["🌸", "🌼", "✨"],
+        bannerCount: 12,
+        backgroundCount: 14,
+        bannerSpeed: [7, 14],
+        backgroundSpeed: [14, 26]
       };
     }
 
@@ -594,28 +658,37 @@ function backToGames() {
     if (month >= 5 && month <= 7) {
       return {
         name: "Summer",
-        symbols: ["☀️", "✨", "🫧", "🌟"],
-        count: 10,
-        speed: [8, 15]
+        banner: ["☀️", "✨", "🫧", "🌟"],
+        background: ["✨", "🫧", "☀️"],
+        bannerCount: 10,
+        backgroundCount: 12,
+        bannerSpeed: [8, 15],
+        backgroundSpeed: [15, 27]
       };
     }
 
-    // Autumn: September and October
-    if (month === 8 || month === 9) {
+    // Autumn: September and October before Halloween
+    if (month === 8 || (month === 9 && day < 15)) {
       return {
         name: "Autumn",
-        symbols: ["🍂", "🍁", "✨", "🍃"],
-        count: 12,
-        speed: [7, 14]
+        banner: ["🍂", "🍁", "✨", "🍃"],
+        background: ["🍂", "🍁", "✨"],
+        bannerCount: 12,
+        backgroundCount: 16,
+        bannerSpeed: [7, 14],
+        backgroundSpeed: [13, 25]
       };
     }
 
-    // Default spring / winter sparkle
+    // Default: gentle JOYBIT sparkles
     return {
       name: "JOYBIT",
-      symbols: ["✨", "⭐", "🌟"],
-      count: 8,
-      speed: [9, 16]
+      banner: ["✨", "⭐", "🌟"],
+      background: ["✨", "⭐"],
+      bannerCount: 8,
+      backgroundCount: 10,
+      bannerSpeed: [9, 16],
+      backgroundSpeed: [16, 28]
     };
 
   }
@@ -624,51 +697,82 @@ function backToGames() {
     return Math.random() * (max - min) + min;
   }
 
-  function createSeasonalEffects() {
+  function createParticles(container, symbols, count, speed, className, sizeMin, sizeMax) {
+
+    container.innerHTML = "";
+
+    for (let i = 0; i < count; i++) {
+
+      const particle = document.createElement("span");
+
+      particle.className = className;
+
+      particle.textContent =
+        symbols[Math.floor(Math.random() * symbols.length)];
+
+      particle.style.left = randomBetween(0, 100) + "%";
+
+      particle.style.fontSize =
+        randomBetween(sizeMin, sizeMax) + "px";
+
+      particle.style.opacity =
+        className === "background-particle"
+          ? randomBetween(0.12, 0.35)
+          : randomBetween(0.55, 0.9);
+
+      particle.style.animationDuration =
+        randomBetween(speed[0], speed[1]) + "s";
+
+      particle.style.animationDelay =
+        randomBetween(-20, 0) + "s";
+
+      container.appendChild(particle);
+
+    }
+
+  }
+
+  function updateSeasonalEffects() {
 
     const season = getSeason();
-
-    effectsContainer.innerHTML = "";
 
     const reducedMotion =
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    bannerContainer.innerHTML = "";
+    backgroundContainer.innerHTML = "";
+
     if (reducedMotion) return;
 
-    for (let i = 0; i < season.count; i++) {
+    createParticles(
+      bannerContainer,
+      season.banner,
+      season.bannerCount,
+      season.bannerSpeed,
+      "season-particle",
+      13,
+      23
+    );
 
-      const particle = document.createElement("span");
-
-      particle.className = "season-particle";
-
-      particle.textContent =
-        season.symbols[Math.floor(Math.random() * season.symbols.length)];
-
-      particle.style.left = randomBetween(0, 100) + "%";
-
-      particle.style.fontSize = randomBetween(13, 23) + "px";
-
-      particle.style.opacity = randomBetween(0.55, 0.95);
-
-      particle.style.animationDuration =
-        randomBetween(season.speed[0], season.speed[1]) + "s";
-
-      particle.style.animationDelay =
-        randomBetween(-15, 0) + "s";
-
-      effectsContainer.appendChild(particle);
-
-    }
+    createParticles(
+      backgroundContainer,
+      season.background,
+      season.backgroundCount,
+      season.backgroundSpeed,
+      "background-particle",
+      13,
+      25
+    );
 
     console.log("JOYBIT seasonal theme:", season.name);
 
   }
 
-  createSeasonalEffects();
+  updateSeasonalEffects();
 
-  // Refresh the theme if the page stays open across midnight.
-  setInterval(createSeasonalEffects, 60 * 60 * 1000);
+  // Refresh effects if the visitor keeps the website open.
+  setInterval(updateSeasonalEffects, 60 * 60 * 1000);
 
 })();
 
