@@ -39,6 +39,26 @@ li{margin-bottom:6px}ul,ol{padding-left:20px}
   #ratingStars button{font-size:20px}
 }
 
+
+/* Compact start/menu panel */
+#box{
+  width:min(390px,100%);
+  padding:12px;
+  gap:8px;
+  border-width:3px;
+}
+#box h1{font-size:1.8rem;line-height:1.15}
+#box input{padding:7px 10px}
+#box button{padding:6px 9px}
+#box .row{gap:5px}
+#prev{width:112px;height:160px}
+@media(max-width:480px){
+  #box{width:min(390px,100%);padding:11px;gap:7px}
+  #box h1{font-size:1.65rem}
+  #prev{width:105px;height:150px}
+  #box button{padding:6px 7px}
+}
+
 </style></head><body>
 <canvas id="g"></canvas>
 
