@@ -53,15 +53,83 @@ ol{max-height:150px;overflow:auto;text-align:left;padding-left:2.4em;margin:6px 
 <input id="name" maxlength="14" placeholder="Your name" aria-label="Your name">
 <div class="row" id="times"><button data-m="1">1 min</button><button data-m="3">3 min</button><button data-m="5">5 min</button></div>
 <button id="go">Play</button>
-<p><b id="ht"></b></p><ol id="hs"></ol>
+<p><b id="ht"></b></p><ol id="hs"></ol><section id="globalBoard" aria-live="polite" style="margin-top:12px;padding-top:8px;border-top:2px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center;font-size:.85rem">Loading worldwide scores…</p></section>
 </div></div>
 <button id="mute">Sound on</button>
 <div id="ctl" hidden><button id="pause">Pause</button><button id="restart">Restart</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),R=Math.random,TAU=Math.PI*2;
 let W,H,S,bg;
 let mins=1,state='menu',left=0,score=0,streak=0,player='',monkeys=[],peels=[],fx=[],clock=0,last=0;
 let kong={laugh:0,think:0,next:3},finale=false;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAtKkU6-AT0i2jVoF232CyRTWhCVJOI1fI",
+  authDomain: "joybit-starfire.firebaseapp.com",
+  projectId: "joybit-starfire",
+  storageBucket: "joybit-starfire.firebasestorage.app",
+  messagingSenderId: "1052774584634",
+  appId: "1:1052774584634:web:29ab059467540b875bc003"
+};
+let joybitDb=null, joybitAuthReady=false;
+try {
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  joybitDb=firebase.firestore();
+  firebase.auth().signInAnonymously().then(()=>{
+    joybitAuthReady=true;
+    loadPanicGlobalScores();
+  }).catch(e=>console.warn('JOYBIT global scores sign-in:',e));
+} catch(e) { console.warn('JOYBIT Firebase setup:',e); }
+
+function panicScoreCollection(){
+  return `panic_over_nothing_${mins}m_scores`;
+}
+function renderPanicGlobalScores(rows){
+  const box=$('globalBoard');
+  if(!box)return;
+  box.replaceChildren();
+  const heading=document.createElement('b');
+  heading.textContent=`🌍 GLOBAL TOP 10 — ${mins} MIN`;
+  heading.style.display='block'; heading.style.textAlign='center';
+  box.appendChild(heading);
+  if(!rows.length){
+    const p=document.createElement('p'); p.textContent='No worldwide scores yet. Be the first!';
+    p.style.textAlign='center'; p.style.fontSize='.85rem'; box.appendChild(p); return;
+  }
+  const ol=document.createElement('ol'); ol.style.maxHeight='130px';
+  rows.forEach((r,i)=>{
+    const li=document.createElement('li');
+    li.textContent=`${i+1}. ${String(r.name||'Pilot').slice(0,14)}: ${Number(r.score||0).toLocaleString()}`;
+    ol.appendChild(li);
+  });
+  box.appendChild(ol);
+}
+async function loadPanicGlobalScores(){
+  if(!joybitDb)return;
+  try{
+    const snap=await joybitDb.collection(panicScoreCollection())
+      .orderBy('score','desc').limit(10).get();
+    renderPanicGlobalScores(snap.docs.map(d=>d.data()));
+  }catch(e){console.warn('JOYBIT global scores load:',e);}
+}
+async function submitPanicGlobalScore(){
+  if(!joybitDb||!joybitAuthReady)return;
+  try{
+    await joybitDb.collection(panicScoreCollection()).add({
+      gameId:'panic-over-nothing',
+      modeMinutes:mins,
+      name:String(player||'Pilot').trim().slice(0,14)||'Pilot',
+      score:Math.max(0,Math.floor(Number(score)||0)),
+      uid:firebase.auth().currentUser.uid,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await loadPanicGlobalScores();
+  }catch(e){console.warn('JOYBIT global score save:',e);}
+}
+
 
 /* sound */
 let ac,out,muted=false,beat=0,nextNote=0,tune=[];
@@ -266,10 +334,10 @@ function board(){$('ht').textContent=`High scores, ${mins} min`;const list=score
 $('hs').replaceChildren(...list.map(s=>{const li=document.createElement('li');li.textContent=`${s.n}: ${s.s}`;return li}));
 if(!list.length)$('ht').textContent+=': none yet';
 for(const b of $('times').children)b.setAttribute('aria-pressed',+b.dataset.m===mins)}
-$('times').onclick=e=>{if(e.target.dataset.m){mins=+e.target.dataset.m;board()}};
+$('times').onclick=e=>{if(e.target.dataset.m){mins=+e.target.dataset.m;board();loadPanicGlobalScores()}};
 function start(){player=$('name').value.trim();if(!player){$('msg').textContent='Type your name first.';$('name').focus();return}
 audio();state='play';$('ctl').hidden=false;$('pause').textContent='Pause';left=mins*60;score=streak=0;finale=false;peels=[];fx=[];kong={laugh:0,think:0,next:3};monkeys=[0,1,2,3].map(()=>{const m=monkey();m.x=R()*W;m.y=H*(.45+R()*.35);return m});$('menu').hidden=true}
-function end(){state='over';$('ctl').hidden=true;scores.push({n:player,s:score,m:mins});try{localStorage.setItem('pon2',JSON.stringify(scores))}catch(e){}
+function end(){state='over';$('ctl').hidden=true;scores.push({n:player,s:score,m:mins});try{localStorage.setItem('pon2',JSON.stringify(scores))}catch(e){}submitPanicGlobalScore();
 $('msg').textContent=`${player}, you scored ${score}. Everybody is calm!`;$('go').textContent='Play again';board();$('menu').hidden=false;kong.laugh=3}
 $('go').onclick=start;
 $('restart').onclick=start;
