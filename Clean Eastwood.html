@@ -380,6 +380,21 @@ const VOTE_API = 'https://joybit-game-votes.leonntl2012.workers.dev/';
 const GAME_ID = 'clean-eastwood';
 let voteData = {likes:0, averageRating:0, ratingCount:0, myLiked:false, myRating:0};
 let votePending={like:false,rating:false};
+const VOTE_LOCK_KEY='joybit-vote-lock-'+GAME_ID;
+function readVoteLocks(){
+  try{return JSON.parse(localStorage.getItem(VOTE_LOCK_KEY)||'{}')||{};}catch(e){return {};}
+}
+function applyVoteLocks(){
+  const locks=readVoteLocks();
+  if(locks.liked) voteData.myLiked=true;
+  if(Number(locks.rating)>0) voteData.myRating=Number(locks.rating);
+}
+function storeVoteLock(change){
+  const locks=readVoteLocks();
+  if(Object.prototype.hasOwnProperty.call(change,'liked')&&change.liked===true) locks.liked=true;
+  if(Object.prototype.hasOwnProperty.call(change,'rating')) locks.rating=Number(change.rating);
+  try{localStorage.setItem(VOTE_LOCK_KEY,JSON.stringify(locks));}catch(e){}
+}
 
 function getVoterId(){
   let id = localStorage.getItem('joybit-voter-id');
@@ -414,6 +429,7 @@ async function fetchVoteState(){
   if(!r.ok) throw Error('Could not load votes');
   const d = await r.json();
   voteData = {...voteData, ...d};
+  applyVoteLocks();
   renderVotes();
   return d;
 }
@@ -438,9 +454,12 @@ async function saveVote(change){
     });
     if(!r.ok) throw Error('Vote request failed: ' + r.status);
     $('feedback-status').textContent = 'Saved';
+    storeVoteLock(change);
+    applyVoteLocks();
     try{
       const d = await r.json();
       voteData = {...voteData, ...d};
+      applyVoteLocks();
       renderVotes();
     }catch(parseError){
       try{ await fetchVoteState(); }catch(refreshError){}
@@ -451,6 +470,8 @@ async function saveVote(change){
     // when the Worker committed the vote but the browser could not read POST.
     try{
       await fetchVoteState();
+      if((kind==='like'&&voteData.myLiked)||(kind==='rating'&&Number(voteData.myRating)>0)) storeVoteLock(change);
+      applyVoteLocks();
       $('feedback-status').textContent = 'Vote sent';
     }catch(readError){
       $('feedback-status').textContent = 'Check connection';
@@ -461,7 +482,8 @@ async function saveVote(change){
   }
 }
 $('likeBtn').addEventListener('click', () => {
-  if(voteData.myLiked){
+  applyVoteLocks();
+  if(voteData.myLiked||votePending.like){
     $('feedback-status').textContent = 'Already liked';
     return;
   }
@@ -469,9 +491,11 @@ $('likeBtn').addEventListener('click', () => {
 });
 $('ratingStars').addEventListener('click', e => {
   const b = e.target.closest('button[data-rating]');
+  applyVoteLocks();
   if(!b || Number(voteData.myRating)>0 || votePending.rating) return;
   saveVote({rating:Number(b.dataset.rating)});
 });
+applyVoteLocks();renderVotes();
 loadVotes();
 
 menu();requestAnimationFrame(loop);
