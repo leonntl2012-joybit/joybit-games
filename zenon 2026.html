@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080e20;color:#fff;font-family:system-ui,sans-serif}
-#zenon{max-width:620px;margin:auto;display:flex;flex-direction:column;gap:9px}
+#zenon{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
 .hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#c9dcff}
 .meter{height:12px;background:#26344d;border:1px solid #607493;border-radius:20px;overflow:hidden;flex:1}
 .fill{height:100%;width:100%;transition:width .12s}
@@ -40,6 +40,16 @@ button:active{background:#3267a0}
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
+
+@media (max-width: 700px) {
+  body { padding: 8px !important; }
+  #zenon { width: calc(100vw - 16px) !important; max-width: none !important; }
+  .status-panel, .game-wrap { width: 100% !important; max-width: none !important; }
+  canvas { width: 100% !important; max-width: none !important; }
+  .game-controls { left: 5px; right: 5px; gap: 4px; }
+  .game-controls button { padding: 6px 7px; }
+}
+
 </style>
 </head>
 <body>
