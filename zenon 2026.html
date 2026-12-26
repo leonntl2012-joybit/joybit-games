@@ -13,13 +13,13 @@ body{margin:0;padding:14px;background:#080e20;color:#fff;font-family:system-ui,s
 .fill{height:100%;width:100%;transition:width .12s}
 .bar{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold}
 .bar span:first-child{width:58px}
-.game-wrap{position:relative;width:59.62%;margin:0 auto}
-.status-panel{position:relative;width:59.62%;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
+.game-wrap{position:relative;width:100%;margin:0 auto}
+.status-panel{position:relative;width:100%;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
 .status-panel .hud{font-size:clamp(8px,1.2vw,10px);line-height:1.15}
 .status-panel .bar{font-size:clamp(8px,1.15vw,10px);gap:5px;line-height:1.1}
 .status-panel .bar span:first-child{width:42px}
 .status-panel .meter{height:7px}
-canvas{width:100%;margin:0 auto;aspect-ratio:390/620;display:block;background:#05091a;border:1px solid #344d75;border-radius:10px;touch-action:none}
+canvas{width:100%;max-width:100%;margin:0 auto;aspect-ratio:390/620;display:block;background:#05091a;border:1px solid #344d75;border-radius:10px;touch-action:none}
 .game-controls{position:absolute;left:8px;right:8px;bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .game-controls button{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:7px 10px;font-size:clamp(10px,1.5vw,13px);white-space:nowrap;background:rgba(13,34,65,.9);border:1px solid rgba(135,180,235,.8);box-shadow:0 2px 10px #0009}
 .game-controls .control-icon{font-size:clamp(15px,2.1vw,20px);line-height:1}
