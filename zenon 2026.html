@@ -37,14 +37,16 @@ button:active{background:#3267a0}
 .leaderboard ol{margin:0;padding-left:25px;font-size:11px;color:#d9e8ff}
 .leaderboard li{padding:2px 0;display:flex;justify-content:space-between;gap:8px}
 .leaderboard .empty{margin:4px 0;text-align:center;color:#91a5c5;font-size:11px}
-.vote-panel{margin-top:11px;padding-top:9px;border-top:1px solid #365477;text-align:center}
-.vote-panel h2{margin:0 0 7px;font-size:12px;letter-spacing:1.2px;color:#a8eaff}
-.vote-stats{font-size:11px;color:#d9e8ff;margin:4px 0 7px}
-.vote-actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.vote-actions button{width:auto;min-width:34px;padding:6px 9px;margin:0;font-size:12px}
-.vote-actions .like-btn{min-width:88px}
-.vote-actions button.selected{outline:2px solid #ffe48a;background:#59451d}
-.vote-note{font-size:10px;color:#91a5c5;margin:6px 0 0}
+.vote-panel{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap;width:max-content;max-width:calc(100vw - 24px);padding:8px 13px;background:#fff2cf;color:#342b20;border:2px solid #6f5127;border-radius:15px;box-shadow:0 3px 12px #0007;text-align:center;white-space:nowrap}
+.vote-panel h2,.vote-note{display:none}
+.vote-stats{order:3;font-size:13px;font-weight:800;color:#342b20;margin:0;white-space:nowrap}
+.vote-actions{order:1;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap}
+.vote-actions button{width:auto;min-width:0;padding:5px 8px;margin:0;font-size:13px;line-height:1.1;border-radius:9px;background:transparent;border:0;color:#342b20}
+.vote-actions .like-btn{min-width:74px;background:#ffdc75;border:2px solid #a77a25;font-weight:800}
+.vote-actions button[data-zenon-rating]{font-size:20px;padding:1px 0;color:#d3a01d;text-shadow:0 1px 0 #9c7016}
+.vote-actions button.selected{outline:none;background:transparent;color:#e3a900}
+.vote-actions .like-btn.selected{background:#ffcf55}
+@media(max-width:520px){.vote-panel{top:64px;gap:5px;padding:6px 7px}.vote-stats{font-size:10px}.vote-actions .like-btn{min-width:58px;padding:5px 5px;font-size:11px}.vote-actions button[data-zenon-rating]{font-size:16px}}
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
@@ -116,11 +118,11 @@ function getVoterId(){
 const voterId=getVoterId();
 function voteWidgetHTML(){
  const avg=Number(voteState.averageRating)||0;
- const stars=[1,2,3,4,5].map(n=>`<button type="button" data-zenon-rating="${n}" class="${Number(voteState.myRating)===n?'selected':''}" aria-label="Rate ${n} stars">${n}★</button>`).join('');
- return `<div class="vote-panel"><h2>❤️ PILOT COMMUNITY</h2>
- <div class="vote-stats">❤️ ${Number(voteState.likes)||0} likes &nbsp; · &nbsp; ⭐ ${avg?avg.toFixed(1):'—'} / 5 (${Number(voteState.ratingCount)||0} ratings)</div>
- <div class="vote-actions"><button type="button" class="like-btn ${voteState.myLiked?'selected':''}" data-zenon-like="1">${voteState.myLiked?'♥ LIKED':'♡ LIKE'}</button>${stars}</div>
- <p class="vote-note">Your like and rating are shared with all JOYBIT players.</p></div>`;
+ const stars=[1,2,3,4,5].map(n=>`<button type="button" data-zenon-rating="${n}" class="${Number(voteState.myRating)>=n?'selected':''}" aria-label="Rate ${n} stars">${n<=Math.round(avg)?'★':'★'}</button>`).join('');
+ return `<div class="vote-panel">
+ <div class="vote-actions"><button type="button" class="like-btn ${voteState.myLiked?'selected':''}" data-zenon-like="1">${voteState.myLiked?'👍 Liked':'👍 Like'} ${Number(voteState.likes)||0}</button><strong style="font-size:13px;color:#342b20">Rate:</strong>${stars}</div>
+ <div class="vote-stats">${avg?avg.toFixed(1):'—'} (${Number(voteState.ratingCount)||0})</div>
+ </div>`;
 }
 function refreshVoteWidget(){
  const el=$('gameVotes');if(el)el.innerHTML=voteWidgetHTML();
