@@ -48,6 +48,14 @@ button:active{background:#3267a0}
 .vote-actions .like-btn.selected{background:#ffcf55}
 @media(max-width:520px){.vote-panel{top:64px;gap:5px;padding:6px 7px}.vote-stats{font-size:10px}.vote-actions .like-btn{min-width:58px;padding:5px 5px;font-size:11px}.vote-actions button[data-zenon-rating]{font-size:16px}}
 @media(max-width:700px){body{padding:8px}#zenon{width:100%;max-width:none}.game-wrap,.status-panel{width:100%;max-width:none}}
+/* Desktop pointer override: the game may be embedded in a narrow iframe,
+   so viewport-width media queries alone can incorrectly apply mobile sizing. */
+@media (hover:hover) and (pointer:fine){
+  #zenon{width:100%;max-width:none}
+  .game-wrap,.status-panel{width:520px!important;max-width:calc(100vw - 32px)!important}
+  canvas{width:100%}
+}
+
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
