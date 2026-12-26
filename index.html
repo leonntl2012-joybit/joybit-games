@@ -287,7 +287,9 @@ h2 {
 
 #gameFrame {
  width: 100%;
- height: 980px;
+ height: 90vh;
+ min-height: 700px;
+ max-height: 900px;
  border: 2px solid var(--border);
  border-radius: 12px;
  background: white;
@@ -706,11 +708,12 @@ function playGame(file, title) {
  document.getElementById("currentGameTitle").textContent = title;
  const gameFrame = document.getElementById("gameFrame");
  gameFrame.onload = function () {
-  // Scale only ZENON 2026 to 92% so more of its play area fits inside the game window.
+  // Scale only ZENON 2026: desktop 85%, mobile 92% (mobile layout remains as tested).
   if (file.toLowerCase().includes("zenon")) {
    try {
-    gameFrame.contentDocument.documentElement.style.zoom = "0.92";
-    gameFrame.contentDocument.body.style.zoom = "0.92";
+    const gameScale = window.matchMedia("(max-width: 700px)").matches ? "0.92" : "0.85";
+    gameFrame.contentDocument.documentElement.style.zoom = gameScale;
+    gameFrame.contentDocument.body.style.zoom = gameScale;
    } catch (e) {
     // Leave the game untouched if the browser blocks access to the frame.
    }
