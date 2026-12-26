@@ -706,11 +706,11 @@ function playGame(file, title) {
  document.getElementById("currentGameTitle").textContent = title;
  const gameFrame = document.getElementById("gameFrame");
  gameFrame.onload = function () {
-  // Show ZENON 2026 at its original size inside the game window.
+  // Scale only ZENON 2026 to 92% so more of its play area fits inside the game window.
   if (file.toLowerCase().includes("zenon")) {
    try {
-    gameFrame.contentDocument.documentElement.style.zoom = "1";
-    gameFrame.contentDocument.body.style.zoom = "1";
+    gameFrame.contentDocument.documentElement.style.zoom = "0.92";
+    gameFrame.contentDocument.body.style.zoom = "0.92";
    } catch (e) {
     // Leave the game untouched if the browser blocks access to the frame.
    }
