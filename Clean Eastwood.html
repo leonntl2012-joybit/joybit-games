@@ -328,7 +328,11 @@ async function loadCleanGlobalScores(){
     const snap=await joybitDb.collection(cleanScoreCollection())
       .orderBy('score','desc').limit(10).get();
     renderCleanGlobalScores(snap.docs.map(d=>d.data()));
-  }catch(e){console.warn('JOYBIT Clean Eastwood scores load:',e);}
+  }catch(e){
+    console.warn('JOYBIT Clean Eastwood scores load:',e);
+    const box=$('globalBoard');
+    if(box)box.innerHTML='<b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center">Could not load worldwide scores. Please check your connection.</p>';
+  }
 }
 async function submitCleanGlobalScore(){
   if(!joybitDb||!joybitAuthReady)return;
@@ -342,7 +346,11 @@ async function submitCleanGlobalScore(){
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
     await loadCleanGlobalScores();
-  }catch(e){console.warn('JOYBIT Clean Eastwood score save:',e);}
+  }catch(e){
+    console.warn('JOYBIT Clean Eastwood score save:',e);
+    const box=$('globalBoard');
+    if(box)box.innerHTML='<b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center">Score could not be saved. Please try again.</p>';
+  }
 }
 
 const load=()=>{try{return JSON.parse(localStorage.getItem('cleaneastwood'))||mem}catch(e){return mem}};
@@ -354,9 +362,9 @@ function menu(){state='menu';joy=null;$('hud').style.display='none';
  const g=$('prev').getContext('2d');figure(g,cfg.sex,cfg.type);
  $('nm').oninput=e=>cfg.name=e.target.value}
 function help(){show(`<h2>How to play</h2><ul><li>Drag anywhere on the screen, or use arrows / WASD, to run.</li><li>A litterbug gets a coloured number. Run into them to give the ticket.</li><li>🟨 Pedestrian: yellow ticket, 5 coins. You have 12 seconds.</li><li>🟩 Bike: green ticket, 10 coins.</li><li>🟦 Car: blue ticket, 15 coins.</li><li>Bikes and cars only litter at red lights. After 5 seconds they drive off.</li><li>Arrows at the screen edge point to litterbugs.</li><li>Press Pause, P or Esc to take a break.</li></ul><button class="go" data-a="menu">Back</button>`)}
-function best(){const s=load();show(`<h2>High scores</h2>${[1,3,5].map(n=>`<h3>${n} minute${n>1?'s':''}</h3>${s[n]?`<ol>${s[n].map(([a,b])=>`<li>${esc(a)}: ${b} coins</li>`).join('')}</ol>`:'<p>No scores yet. Play a round to set one.</p>'}`).join('')}<div id="globalBoard" style="padding-top:7px;border-top:1px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10 — ${cfg.min} MIN</b><p style="text-align:center">Loading worldwide scores…</p></div><button class="go" data-a="menu">Back</button>`);loadCleanGlobalScores()}
-function end(){state='over';joy=null;const s=load(),n=cfg.min;s[n]=[...(s[n]||[]),[cfg.name,score]].sort((a,b)=>b[1]-a[1]).slice(0,5);mem=s;try{localStorage.setItem('cleaneastwood',JSON.stringify(s))}catch(e){}submitCleanGlobalScore();
- show(`<h2>Shift over, ${esc(cfg.name)}!</h2><h1>🪙 ${score}</h1><p>Tickets: ${caught.ped} yellow, ${caught.bike} green, ${caught.car} blue.</p><div id="globalBoard" style="padding-top:7px;border-top:1px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10 — ${cfg.min} MIN</b><p style="text-align:center">Loading worldwide scores…</p></div><button class="go" data-a="play">Play again</button><div class="row"><button data-a="best">High scores</button><button data-a="menu">Main menu</button></div>`);loadCleanGlobalScores()}
+function best(){show(`<h2>🌍 Global High Scores</h2><p>Worldwide rankings — ${cfg.min} minute${cfg.min>1?'s':''}</p><div id="globalBoard" style="padding-top:7px;text-align:left"><p style="text-align:center">Loading worldwide scores…</p></div><div class="row">${[1,3,5].map(n=>`<button data-k="min" data-v="${n}" class="${cfg.min==n?'on':''}">${n} min</button>`).join('')}</div><button class="go" data-a="menu">Back</button>`);loadCleanGlobalScores()}
+async function end(){state='over';joy=null;await submitCleanGlobalScore();
+ show(`<h2>Shift over, ${esc(cfg.name)}!</h2><h1>🪙 ${score}</h1><p>Tickets: ${caught.ped} yellow, ${caught.bike} green, ${caught.car} blue.</p><div id="globalBoard" style="padding-top:7px;border-top:1px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10 — ${cfg.min} MIN</b><p style="text-align:center">Loading worldwide scores…</p></div><button class="go" data-a="play">Play again</button><div class="row"><button data-a="best">Global high scores</button><button data-a="menu">Main menu</button></div>`);await loadCleanGlobalScores()}
 function pause(){if(state=='play'){state='pause';joy=null;show(`<h2>Paused</h2><button class="go" data-a="resume">Resume</button><button data-a="menu">Quit to menu</button>`)}else if(state=='pause'){state='play';$('ov').style.display='none'}}
 $('box').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,k,v}=b.dataset;
  if(k){cfg[k]=k=='min'?+v:v;menu();if(k=='min')loadCleanGlobalScores()}
