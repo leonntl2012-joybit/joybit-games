@@ -425,6 +425,41 @@ h2 {
   font-size: 13px;
   font-weight: bold;
 }
+.zenon-card {
+  border-color: rgba(112,231,232,.75);
+  box-shadow: 0 5px 18px rgba(70,220,245,.12);
+}
+.zenon-art {
+  min-height: 150px;
+  margin: 0 0 12px;
+  padding: 10px 8px;
+  border: 2px solid rgba(112,231,232,.7);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at 50% 45%, #254e83 0%, #111a3b 60%, #080d20 100%);
+  color: #b9faff;
+  text-shadow: 0 0 9px rgba(112,231,232,.7);
+}
+.zenon-stars { text-align: left; font-size: 15px; letter-spacing: 3px; }
+.zenon-logo {
+  color: #e5fcff;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-shadow: 0 0 5px #70e7e8, 0 0 14px #168bdb;
+}
+.zenon-logo span { color: #ffda70; }
+.zenon-ship { font-size: 37px; line-height: 1.1; }
+.zenon-enemies { font-size: 20px; letter-spacing: 3px; }
+.zenon-tagline {
+  color: #ffda70;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
 .instagram-follow {
   max-width: 520px;
   margin: 18px auto 16px;
@@ -578,6 +613,24 @@ footer {
    <span class="coming-soon-label">✨ COMING SOON ✨</span>
    <span class="original-label">A new JOYBIT adventure is on the way.</span>
  </div>
+
+ <div class="game-card zenon-card">
+   <div class="zenon-art" role="img" aria-label="Zenon 2026 retro space shoot-em-up preview">
+     <div class="zenon-stars">✦　·　✧　　·　✦</div>
+     <div class="zenon-logo">ZENON <span>2026</span></div>
+     <div class="zenon-ship">🚀</div>
+     <div class="zenon-enemies">✦　🛸　✦　🛸　✦</div>
+     <div class="zenon-tagline">CLASSIC SPACE SHOOTER</div>
+   </div>
+   <h3>ZENON 2026</h3>
+   <p>A challenging retro-style shoot ’em up! Pilot your ship, fight through waves of enemies and see how far you can survive.</p>
+   <button class="play-button"
+     onclick="playGame('Zenon%202026.html','ZENON 2026')">
+     ▶ PLAY NOW
+   </button>
+   <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
+ </div>
+
 
  </div>
  </section>
