@@ -53,7 +53,7 @@ ol{max-height:150px;overflow:auto;text-align:left;padding-left:2.4em;margin:6px 
 <input id="name" maxlength="14" placeholder="Your name" aria-label="Your name">
 <div class="row" id="times"><button data-m="1">1 min</button><button data-m="3">3 min</button><button data-m="5">5 min</button></div>
 <button id="go">Play</button>
-<p><b id="ht"></b></p><ol id="hs"></ol><section id="globalBoard" aria-live="polite" style="margin-top:12px;padding-top:8px;border-top:2px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center;font-size:.85rem">Loading worldwide scores…</p></section>
+<section id="globalBoard" aria-live="polite" style="margin-top:12px;padding-top:8px;border-top:2px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center;font-size:.85rem">Loading worldwide scores…</p></section>
 </div></div>
 <button id="mute">Sound on</button>
 <div id="ctl" hidden><button id="pause">Pause</button><button id="restart">Restart</button></div>
@@ -113,7 +113,11 @@ async function loadPanicGlobalScores(){
     const snap=await joybitDb.collection(panicScoreCollection())
       .orderBy('score','desc').limit(10).get();
     renderPanicGlobalScores(snap.docs.map(d=>d.data()));
-  }catch(e){console.warn('JOYBIT global scores load:',e);}
+  }catch(e){
+    console.warn('JOYBIT global scores load:',e);
+    const box=$('globalBoard');
+    if(box)box.innerHTML='<b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center">Could not load worldwide scores. Please check your connection.</p>';
+  }
 }
 async function submitPanicGlobalScore(){
   if(!joybitDb||!joybitAuthReady)return;
@@ -127,7 +131,11 @@ async function submitPanicGlobalScore(){
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
     await loadPanicGlobalScores();
-  }catch(e){console.warn('JOYBIT global score save:',e);}
+  }catch(e){
+    console.warn('JOYBIT global score save:',e);
+    const box=$('globalBoard');
+    if(box)box.innerHTML='<b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center">Score could not be saved. Please try again.</p>';
+  }
 }
 
 
@@ -330,14 +338,11 @@ loadVotes();
 
 /* scores and menu */
 let scores=[];try{scores=JSON.parse(localStorage.getItem('pon2'))||[]}catch(e){}
-function board(){$('ht').textContent=`High scores, ${mins} min`;const list=scores.filter(s=>s.m===mins).sort((a,b)=>b.s-a.s);
-$('hs').replaceChildren(...list.map(s=>{const li=document.createElement('li');li.textContent=`${s.n}: ${s.s}`;return li}));
-if(!list.length)$('ht').textContent+=': none yet';
-for(const b of $('times').children)b.setAttribute('aria-pressed',+b.dataset.m===mins)}
+function board(){for(const b of $('times').children)b.setAttribute('aria-pressed',+b.dataset.m===mins);loadPanicGlobalScores()}
 $('times').onclick=e=>{if(e.target.dataset.m){mins=+e.target.dataset.m;board();loadPanicGlobalScores()}};
 function start(){player=$('name').value.trim();if(!player){$('msg').textContent='Type your name first.';$('name').focus();return}
 audio();state='play';$('ctl').hidden=false;$('pause').textContent='Pause';left=mins*60;score=streak=0;finale=false;peels=[];fx=[];kong={laugh:0,think:0,next:3};monkeys=[0,1,2,3].map(()=>{const m=monkey();m.x=R()*W;m.y=H*(.45+R()*.35);return m});$('menu').hidden=true}
-function end(){state='over';$('ctl').hidden=true;scores.push({n:player,s:score,m:mins});try{localStorage.setItem('pon2',JSON.stringify(scores))}catch(e){}submitPanicGlobalScore();
+async function end(){state='over';$('ctl').hidden=true;scores.push({n:player,s:score,m:mins});try{localStorage.setItem('pon2',JSON.stringify(scores))}catch(e){}await submitPanicGlobalScore();
 $('msg').textContent=`${player}, you scored ${score}. Everybody is calm!`;$('go').textContent='Play again';board();$('menu').hidden=false;kong.laugh=3}
 $('go').onclick=start;
 $('restart').onclick=start;
