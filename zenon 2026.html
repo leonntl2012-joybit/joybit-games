@@ -7,19 +7,19 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#080e20;color:#fff;font-family:system-ui,sans-serif}
-#zenon{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+#zenon{max-width:620px;margin:auto;display:flex;flex-direction:column;gap:9px}
 .hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#c9dcff}
 .meter{height:12px;background:#26344d;border:1px solid #607493;border-radius:20px;overflow:hidden;flex:1}
 .fill{height:100%;width:100%;transition:width .12s}
 .bar{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold}
 .bar span:first-child{width:58px}
-.game-wrap{position:relative;width:85%;margin:0 auto}
-.status-panel{position:relative;width:85%;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
+.game-wrap{position:relative;width:59.62%;margin:0 auto}
+.status-panel{position:relative;width:59.62%;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
 .status-panel .hud{font-size:clamp(8px,1.2vw,10px);line-height:1.15}
 .status-panel .bar{font-size:clamp(8px,1.15vw,10px);gap:5px;line-height:1.1}
 .status-panel .bar span:first-child{width:42px}
 .status-panel .meter{height:7px}
-canvas{width:100%;max-width:100%;margin:0 auto;aspect-ratio:390/620;display:block;background:#05091a;border:1px solid #344d75;border-radius:10px;touch-action:none}
+canvas{width:100%;margin:0 auto;aspect-ratio:390/620;display:block;background:#05091a;border:1px solid #344d75;border-radius:10px;touch-action:none}
 .game-controls{position:absolute;left:8px;right:8px;bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .game-controls button{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:7px 10px;font-size:clamp(10px,1.5vw,13px);white-space:nowrap;background:rgba(13,34,65,.9);border:1px solid rgba(135,180,235,.8);box-shadow:0 2px 10px #0009}
 .game-controls .control-icon{font-size:clamp(15px,2.1vw,20px);line-height:1}
@@ -37,19 +37,17 @@ button:active{background:#3267a0}
 .leaderboard ol{margin:0;padding-left:25px;font-size:11px;color:#d9e8ff}
 .leaderboard li{padding:2px 0;display:flex;justify-content:space-between;gap:8px}
 .leaderboard .empty{margin:4px 0;text-align:center;color:#91a5c5;font-size:11px}
+.vote-panel{margin-top:11px;padding-top:9px;border-top:1px solid #365477;text-align:center}
+.vote-panel h2{margin:0 0 7px;font-size:12px;letter-spacing:1.2px;color:#a8eaff}
+.vote-stats{font-size:11px;color:#d9e8ff;margin:4px 0 7px}
+.vote-actions{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.vote-actions button{width:auto;min-width:34px;padding:6px 9px;margin:0;font-size:12px}
+.vote-actions .like-btn{min-width:88px}
+.vote-actions button.selected{outline:2px solid #ffe48a;background:#59451d}
+.vote-note{font-size:10px;color:#91a5c5;margin:6px 0 0}
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
-
-@media (max-width: 700px) {
-  body { padding: 8px !important; }
-  #zenon { width: calc(100vw - 16px) !important; max-width: none !important; }
-  .status-panel, .game-wrap { width: 100% !important; max-width: none !important; }
-  canvas { width: 100% !important; max-width: none !important; }
-  .game-controls { left: 5px; right: 5px; gap: 4px; }
-  .game-controls button { padding: 6px 7px; }
-}
-
 </style>
 </head>
 <body>
@@ -77,74 +75,11 @@ button:active{background:#3267a0}
   <button id="start" style="width:100%;margin-top:5px">START MISSION</button>
   <p>Drag your ship to move · Auto-fire enabled</p>
   <div id="titleLeaderboard"></div>
+  <div id="gameVotes"></div>
 </div></div>
-
-<!-- JOYBIT GLOBAL LEADERBOARD: Firebase compat SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),c=$('game'),ctx=c.getContext('2d');
-const firebaseConfig = {
-  apiKey: "AIzaSyAtKkU6-AT0i2jVoF232CyRTWhCVJOI1fI",
-  authDomain: "joybit-starfire.firebaseapp.com",
-  projectId: "joybit-starfire",
-  storageBucket: "joybit-starfire.firebasestorage.app",
-  messagingSenderId: "1052774584634",
-  appId: "1:1052774584634:web:29ab059467540b875bc003"
-};
-let joybitDb=null, joybitAuthReady=false, globalScores=[];
-try {
-  if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  if (window.firebase) {
-    joybitDb=firebase.firestore();
-    firebase.auth().signInAnonymously()
-      .then(()=>{joybitAuthReady=true; loadGlobalScores();})
-      .catch(err=>console.warn('JOYBIT leaderboard sign-in:',err));
-  }
-} catch(err) { console.warn('JOYBIT Firebase setup:',err); }
-
-async function loadGlobalScores(){
-  if(!joybitDb)return;
-  try{
-    const snap=await joybitDb.collection('zenon2026_scores')
-      .orderBy('score','desc').limit(10).get();
-    globalScores=snap.docs.map(d=>d.data());
-    renderGlobalLeaderboard();
-  }catch(err){console.warn('JOYBIT leaderboard load:',err);}
-}
-function globalLeaderboardHTML(){
-  if(!globalScores.length)
-    return '<div class="leaderboard"><h2>🌍 GLOBAL TOP 10</h2><p class="empty">No global scores yet — be the first pilot!</p></div>';
-  return '<div class="leaderboard"><h2>🌍 GLOBAL TOP 10 PILOTS</h2><ol>'+
-    globalScores.map((r,i)=>'<li><span>'+(i===0?'🏆 ':'')+safeName(r.name)+'</span><b>'+Number(r.score||0).toLocaleString()+'</b></li>').join('')+
-    '</ol></div>';
-}
-function renderGlobalLeaderboard(){
-  const title=$('titleLeaderboard');
-  if(title)title.innerHTML=globalLeaderboardHTML();
-  const panel=$('overlay');
-  if(panel && panel.style.display!=='none'){
-    const existing=panel.querySelector('.global-leaderboard-slot');
-    if(existing)existing.innerHTML=globalLeaderboardHTML();
-  }
-}
-async function submitGlobalScore(){
-  if(!joybitDb || !joybitAuthReady)return;
-  try{
-    await joybitDb.collection('zenon2026_scores').add({
-      name:safeName(pilotName),
-      score:Math.max(0,Math.floor(Number(score)||0)),
-      stage:Math.min(10,Math.max(1,Math.floor(Number(stage)||1))),
-      gameId:'zenon-2026',
-      uid:firebase.auth().currentUser.uid,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-    await loadGlobalScores();
-  }catch(err){console.warn('JOYBIT leaderboard save:',err);}
-}
-
 const W=780,H=1240;
 let paused=false,shakeUntil=0,shakeStrength=0,state='title',frame=0,stage=1,score=0,points=0,kills=0,energy=100,bombs=3,missiles=5,weapon=0,weaponPower=1,armor=0,amp=0,nova=false,weaponModule=0;
 let player={x:390,y:1060,inv:0},foes=[],shots=[],enemyShots=[],drops=[],parts=[],texts=[],stars=[],planets=[],nebulae=[],boss=null,fireTick=0,spawnTick=0,drag=false;
@@ -165,8 +100,51 @@ function leaderboardHTML(){
  return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS</h2><ol>'+rows.map((r,i)=>'<li><span>'+(i===0?'🏆 ':'')+safeName(r.name)+'</span><b>'+Number(r.score).toLocaleString()+'</b></li>').join('')+'</ol></div>';
 }
 function refreshTitleLeaderboard(){
- const el=$('titleLeaderboard');if(el)el.innerHTML=globalLeaderboardHTML();
+ const el=$('titleLeaderboard');if(el)el.innerHTML=leaderboardHTML();
 }
+
+const VOTES_API='https://joybit-game-votes.leonntl2012.workers.dev/';
+const VOTE_GAME='zenon-2026';
+let voteState={likes:0,averageRating:0,ratingCount:0,myLiked:false,myRating:null};
+function getVoterId(){
+ try{
+  let id=localStorage.getItem('joybit_voter_id');
+  if(!id){id=(crypto&&crypto.randomUUID)?crypto.randomUUID():('jb-'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('joybit_voter_id',id);}
+  return id;
+ }catch(e){return 'jb-'+Math.random().toString(36).slice(2)+Date.now().toString(36);}
+}
+const voterId=getVoterId();
+function voteWidgetHTML(){
+ const avg=Number(voteState.averageRating)||0;
+ const stars=[1,2,3,4,5].map(n=>`<button type="button" data-zenon-rating="${n}" class="${Number(voteState.myRating)===n?'selected':''}" aria-label="Rate ${n} stars">${n}★</button>`).join('');
+ return `<div class="vote-panel"><h2>❤️ PILOT COMMUNITY</h2>
+ <div class="vote-stats">❤️ ${Number(voteState.likes)||0} likes &nbsp; · &nbsp; ⭐ ${avg?avg.toFixed(1):'—'} / 5 (${Number(voteState.ratingCount)||0} ratings)</div>
+ <div class="vote-actions"><button type="button" class="like-btn ${voteState.myLiked?'selected':''}" data-zenon-like="1">${voteState.myLiked?'♥ LIKED':'♡ LIKE'}</button>${stars}</div>
+ <p class="vote-note">Your like and rating are shared with all JOYBIT players.</p></div>`;
+}
+function refreshVoteWidget(){
+ const el=$('gameVotes');if(el)el.innerHTML=voteWidgetHTML();
+}
+async function loadVoteTotals(){
+ try{
+  const r=await fetch(VOTES_API+'?game='+encodeURIComponent(VOTE_GAME)+'&voterId='+encodeURIComponent(voterId),{cache:'no-store'});
+  if(!r.ok)throw new Error('Vote service unavailable');
+  voteState={...voteState,...await r.json()};refreshVoteWidget();
+ }catch(e){const el=$('gameVotes');if(el)el.innerHTML='<div class="vote-panel"><h2>❤️ PILOT COMMUNITY</h2><p class="vote-note">Community votes are temporarily unavailable.</p></div>';}
+}
+async function sendVote(update){
+ try{
+  const r=await fetch(VOTES_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:VOTE_GAME,voterId,...update})});
+  if(!r.ok)throw new Error('Vote service unavailable');
+  voteState={...voteState,...await r.json()};refreshVoteWidget();
+ }catch(e){const el=$('gameVotes');if(el)el.innerHTML='<div class="vote-panel"><h2>❤️ PILOT COMMUNITY</h2><p class="vote-note">Could not save your vote. Please try again.</p></div>';}
+}
+document.addEventListener('click',e=>{
+ const like=e.target.closest('[data-zenon-like]');
+ if(like){sendVote({liked:!voteState.myLiked});return;}
+ const rating=e.target.closest('[data-zenon-rating]');
+ if(rating){sendVote({rating:Number(rating.dataset.zenonRating)});}
+});
 function saveRunScore(){
  if(runSaved)return;
  runSaved=true;
@@ -174,7 +152,6 @@ function saveRunScore(){
  scores.push({name:safeName(pilotName),score:Number(score)||0,date:Date.now()});
  scores.sort((a,b)=>Number(b.score)-Number(a.score));
  try{localStorage.setItem(SCORE_KEY,JSON.stringify(scores.slice(0,10)));}catch(e){}
- submitGlobalScore();
 }
 function startNewMission(){
  pilotName=safeName($('pilotName')?.value||pilotName);
@@ -913,18 +890,19 @@ $('next').onclick=()=>{stopHeroicMusic();stage++;kills=0;foes=[];shots=[];enemyS
 }
 function showFinale(){
  saveRunScore();
- $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ffe48a">GALAXY SAVED!</h1><p>All 10 stages completed. You're a legend, pilot!</p><p style="color:#a8eaff">Pilot: ${safeName(pilotName)}<br>Your final score: ${score.toLocaleString()}</p>${leaderboardHTML()}<div class="global-leaderboard-slot">${globalLeaderboardHTML()}</div><button id="finalRetry" style="width:100%;margin-top:12px">PLAY AGAIN</button></div>`;
+ $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ffe48a">GALAXY SAVED!</h1><p>All 10 stages completed. You're a legend, pilot!</p><p style="color:#a8eaff">Pilot: ${safeName(pilotName)}<br>Your final score: ${score.toLocaleString()}</p>${leaderboardHTML()}<div id="gameVotes">${voteWidgetHTML()}</div><button id="finalRetry" style="width:100%;margin-top:12px">PLAY AGAIN</button></div>`;
  $('overlay').style.display='flex';
- $('finalRetry').onclick=()=>{paused=false;$('pause').textContent='Ⅱ PAUSE';stage=1;score=0;points=0;runSaved=false;reset();$('overlay').innerHTML=`<div class="panel"><h1>ZENON 2026</h1><p>DEFEND THE GALAXY</p><p>Enter your pilot name and prepare for launch.</p><input id="pilotName" class="pilot-input" maxlength="16" autocomplete="nickname" value="${safeName(pilotName)}"><button id="start" style="width:100%;margin-top:5px">START MISSION</button><div id="titleLeaderboard">${leaderboardHTML()}</div></div>`;$('start').onclick=startNewMission;refreshTitleLeaderboard();};
+ $('finalRetry').onclick=()=>{paused=false;$('pause').textContent='Ⅱ PAUSE';stage=1;score=0;points=0;runSaved=false;reset();$('overlay').innerHTML=`<div class="panel"><h1>ZENON 2026</h1><p>DEFEND THE GALAXY</p><p>Enter your pilot name and prepare for launch.</p><input id="pilotName" class="pilot-input" maxlength="16" autocomplete="nickname" value="${safeName(pilotName)}"><button id="start" style="width:100%;margin-top:5px">START MISSION</button><div id="titleLeaderboard">${leaderboardHTML()}</div><div id="gameVotes">${voteWidgetHTML()}</div></div>`;$('start').onclick=startNewMission;refreshTitleLeaderboard();};
 }
 function showOver(){
  saveRunScore();
- $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ff9eae">SHIP DESTROYED</h1><p>Mission ended, ${safeName(pilotName)}.</p><p style="color:#a8eaff">Final score: ${score.toLocaleString()}</p>${leaderboardHTML()}<div class="global-leaderboard-slot">${globalLeaderboardHTML()}</div><button id="retry" style="width:100%;margin-top:12px">RESTART MISSION</button></div>`;
+ $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ff9eae">SHIP DESTROYED</h1><p>Mission ended, ${safeName(pilotName)}.</p><p style="color:#a8eaff">Final score: ${score.toLocaleString()}</p>${leaderboardHTML()}<div id="gameVotes">${voteWidgetHTML()}</div><button id="retry" style="width:100%;margin-top:12px">RESTART MISSION</button></div>`;
  $('overlay').style.display='flex';
- $('retry').onclick=()=>{paused=false;$('pause').textContent='Ⅱ PAUSE';stage=1;score=0;points=0;runSaved=false;reset();$('overlay').innerHTML=`<div class="panel"><h1>ZENON 2026</h1><p>DEFEND THE GALAXY</p><input id="pilotName" class="pilot-input" maxlength="16" autocomplete="nickname" value="${safeName(pilotName)}"><button id="start" style="width:100%;margin-top:5px">START MISSION</button><div id="titleLeaderboard">${leaderboardHTML()}</div></div>`;$('start').onclick=startNewMission;};
+ $('retry').onclick=()=>{paused=false;$('pause').textContent='Ⅱ PAUSE';stage=1;score=0;points=0;runSaved=false;reset();$('overlay').innerHTML=`<div class="panel"><h1>ZENON 2026</h1><p>DEFEND THE GALAXY</p><input id="pilotName" class="pilot-input" maxlength="16" autocomplete="nickname" value="${safeName(pilotName)}"><button id="start" style="width:100%;margin-top:5px">START MISSION</button><div id="titleLeaderboard">${leaderboardHTML()}</div><div id="gameVotes">${voteWidgetHTML()}</div></div>`;$('start').onclick=startNewMission;};
 }
 $('start').onclick=startNewMission;
-refreshTitleLeaderboard();loadGlobalScores();
+refreshTitleLeaderboard();
+loadVoteTotals();
 $('bomb').onclick=()=>{enableAudio();bomb();};$('missile').onclick=()=>{enableAudio();missile();};
 function togglePause(){
  if(state!=='play')return;
