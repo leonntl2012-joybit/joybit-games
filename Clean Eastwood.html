@@ -113,6 +113,9 @@ li{margin-bottom:6px}ul,ol{padding-left:20px}
 
 <div id="hud"><span class="pill" id="score"></span><span class="pill" id="time"></span><span><button id="mute">🔊</button> <button id="pause">⏸ Pause</button></span></div>
 <div id="ov"><div id="box"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id),cv=$('g'),c=cv.getContext('2d'),R=Math.random,TAU=Math.PI*2,pick=a=>a[R()*a.length|0];
 const S=520,NX=10,NY=9,W=200+S*(NX-1),H=200+S*(NY-1),RX=[...Array(NX)].map((_,i)=>100+i*S),RY=[...Array(NY)].map((_,i)=>100+i*S);
@@ -275,21 +278,88 @@ function figure(g,sex,type,step=0,moon=0,back=false,look={}){
 
 /* screens */
 let mem={};
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAtKkU6-AT0i2jVoF232CyRTWhCVJOI1fI",
+  authDomain: "joybit-starfire.firebaseapp.com",
+  projectId: "joybit-starfire",
+  storageBucket: "joybit-starfire.firebasestorage.app",
+  messagingSenderId: "1052774584634",
+  appId: "1:1052774584634:web:29ab059467540b875bc003"
+};
+let joybitDb=null, joybitAuthReady=false;
+try{
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  joybitDb=firebase.firestore();
+  firebase.auth().signInAnonymously().then(()=>{
+    joybitAuthReady=true;
+    loadCleanGlobalScores();
+  }).catch(e=>console.warn('JOYBIT Clean Eastwood sign-in:',e));
+}catch(e){console.warn('JOYBIT Firebase setup:',e);}
+
+function cleanScoreCollection(){
+  return `clean_eastwood_${cfg.min}m_scores`;
+}
+function renderCleanGlobalScores(rows){
+  const box=$('globalBoard');
+  if(!box)return;
+  box.replaceChildren();
+  const heading=document.createElement('b');
+  heading.textContent=`🌍 GLOBAL TOP 10 — ${cfg.min} MIN`;
+  heading.style.display='block';heading.style.textAlign='center';
+  box.appendChild(heading);
+  if(!rows.length){
+    const p=document.createElement('p');
+    p.textContent='No worldwide scores yet. Be the first!';
+    p.style.textAlign='center';p.style.fontSize='.85rem';
+    box.appendChild(p);return;
+  }
+  const ol=document.createElement('ol');ol.style.maxHeight='110px';ol.style.overflow='auto';
+  rows.forEach((r,i)=>{
+    const li=document.createElement('li');
+    li.textContent=`${i+1}. ${String(r.name||'Cleaner').slice(0,14)}: ${Number(r.score||0).toLocaleString()} coins`;
+    ol.appendChild(li);
+  });
+  box.appendChild(ol);
+}
+async function loadCleanGlobalScores(){
+  if(!joybitDb)return;
+  try{
+    const snap=await joybitDb.collection(cleanScoreCollection())
+      .orderBy('score','desc').limit(10).get();
+    renderCleanGlobalScores(snap.docs.map(d=>d.data()));
+  }catch(e){console.warn('JOYBIT Clean Eastwood scores load:',e);}
+}
+async function submitCleanGlobalScore(){
+  if(!joybitDb||!joybitAuthReady)return;
+  try{
+    await joybitDb.collection(cleanScoreCollection()).add({
+      gameId:'clean-eastwood',
+      modeMinutes:cfg.min,
+      name:String(cfg.name||'Cleaner').trim().slice(0,14)||'Cleaner',
+      score:Math.max(0,Math.floor(Number(score)||0)),
+      uid:firebase.auth().currentUser.uid,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await loadCleanGlobalScores();
+  }catch(e){console.warn('JOYBIT Clean Eastwood score save:',e);}
+}
+
 const load=()=>{try{return JSON.parse(localStorage.getItem('cleaneastwood'))||mem}catch(e){return mem}};
 const esc=s=>s.replace(/[&<>"]/g,x=>'&#'+x.charCodeAt(0)+';');
 function show(html){$('box').innerHTML=html;$('ov').style.display='flex'}
 const btns=(key,list,fmt=x=>x)=>`<div class="row">${list.map(x=>`<button data-k="${key}" data-v="${x}" class="${cfg[key]==x?'on':''}">${fmt(x)}</button>`).join('')}</div>`;
 function menu(){state='menu';joy=null;$('hud').style.display='none';
- show(`<h1>🤠 Clean Eastwood</h1><input id="nm" maxlength="14" placeholder="Name your cleaner" aria-label="Cleaner name" value="${esc(cfg.name)}"><canvas id="prev" width="140" height="200" aria-label="Your cleaner"></canvas>${btns('sex',['Male','Female'])}${btns('type',Object.keys(TYPES))}${btns('min',[1,3,5],x=>x+' min')}<button class="go" data-a="play">Start cleaning</button><div class="row"><button data-a="help">How to play</button><button data-a="best">High scores</button></div>`);
+ show(`<h1>🤠 Clean Eastwood</h1><input id="nm" maxlength="14" placeholder="Name your cleaner" aria-label="Cleaner name" value="${esc(cfg.name)}"><canvas id="prev" width="140" height="200" aria-label="Your cleaner"></canvas>${btns('sex',['Male','Female'])}${btns('type',Object.keys(TYPES))}${btns('min',[1,3,5],x=>x+' min')}<div id="globalBoard" style="padding-top:7px;border-top:1px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10</b><p style="text-align:center">Loading worldwide scores…</p></div><button class="go" data-a="play">Start cleaning</button><div class="row"><button data-a="help">How to play</button><button data-a="best">High scores</button></div>`);
  const g=$('prev').getContext('2d');figure(g,cfg.sex,cfg.type);
  $('nm').oninput=e=>cfg.name=e.target.value}
 function help(){show(`<h2>How to play</h2><ul><li>Drag anywhere on the screen, or use arrows / WASD, to run.</li><li>A litterbug gets a coloured number. Run into them to give the ticket.</li><li>🟨 Pedestrian: yellow ticket, 5 coins. You have 12 seconds.</li><li>🟩 Bike: green ticket, 10 coins.</li><li>🟦 Car: blue ticket, 15 coins.</li><li>Bikes and cars only litter at red lights. After 5 seconds they drive off.</li><li>Arrows at the screen edge point to litterbugs.</li><li>Press Pause, P or Esc to take a break.</li></ul><button class="go" data-a="menu">Back</button>`)}
-function best(){const s=load();show(`<h2>High scores</h2>${[1,3,5].map(n=>`<h3>${n} minute${n>1?'s':''}</h3>${s[n]?`<ol>${s[n].map(([a,b])=>`<li>${esc(a)}: ${b} coins</li>`).join('')}</ol>`:'<p>No scores yet. Play a round to set one.</p>'}`).join('')}<button class="go" data-a="menu">Back</button>`)}
-function end(){state='over';joy=null;const s=load(),n=cfg.min;s[n]=[...(s[n]||[]),[cfg.name,score]].sort((a,b)=>b[1]-a[1]).slice(0,5);mem=s;try{localStorage.setItem('cleaneastwood',JSON.stringify(s))}catch(e){}
- show(`<h2>Shift over, ${esc(cfg.name)}!</h2><h1>🪙 ${score}</h1><p>Tickets: ${caught.ped} yellow, ${caught.bike} green, ${caught.car} blue.</p><button class="go" data-a="play">Play again</button><div class="row"><button data-a="best">High scores</button><button data-a="menu">Main menu</button></div>`)}
+function best(){const s=load();show(`<h2>High scores</h2>${[1,3,5].map(n=>`<h3>${n} minute${n>1?'s':''}</h3>${s[n]?`<ol>${s[n].map(([a,b])=>`<li>${esc(a)}: ${b} coins</li>`).join('')}</ol>`:'<p>No scores yet. Play a round to set one.</p>'}`).join('')}<div id="globalBoard" style="padding-top:7px;border-top:1px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10 — ${cfg.min} MIN</b><p style="text-align:center">Loading worldwide scores…</p></div><button class="go" data-a="menu">Back</button>`);loadCleanGlobalScores()}
+function end(){state='over';joy=null;const s=load(),n=cfg.min;s[n]=[...(s[n]||[]),[cfg.name,score]].sort((a,b)=>b[1]-a[1]).slice(0,5);mem=s;try{localStorage.setItem('cleaneastwood',JSON.stringify(s))}catch(e){}submitCleanGlobalScore();
+ show(`<h2>Shift over, ${esc(cfg.name)}!</h2><h1>🪙 ${score}</h1><p>Tickets: ${caught.ped} yellow, ${caught.bike} green, ${caught.car} blue.</p><div id="globalBoard" style="padding-top:7px;border-top:1px solid var(--line);text-align:left"><b style="display:block;text-align:center">🌍 GLOBAL TOP 10 — ${cfg.min} MIN</b><p style="text-align:center">Loading worldwide scores…</p></div><button class="go" data-a="play">Play again</button><div class="row"><button data-a="best">High scores</button><button data-a="menu">Main menu</button></div>`);loadCleanGlobalScores()}
 function pause(){if(state=='play'){state='pause';joy=null;show(`<h2>Paused</h2><button class="go" data-a="resume">Resume</button><button data-a="menu">Quit to menu</button>`)}else if(state=='pause'){state='play';$('ov').style.display='none'}}
 $('box').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,k,v}=b.dataset;
- if(k){cfg[k]=k=='min'?+v:v;menu()}
+ if(k){cfg[k]=k=='min'?+v:v;menu();if(k=='min')loadCleanGlobalScores()}
  else if(a=='play'){cfg.name=cfg.name.trim();if(!cfg.name){const n=$('nm');n.placeholder='Enter a name first';n.focus();return}start()}
  else if(a=='resume')pause();else({menu,help,best})[a]()};
 $('pause').onclick=e=>{e.target.blur();pause()};
