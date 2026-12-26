@@ -13,8 +13,8 @@ body{margin:0;padding:14px;background:#080e20;color:#fff;font-family:system-ui,s
 .fill{height:100%;width:100%;transition:width .12s}
 .bar{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold}
 .bar span:first-child{width:58px}
-.game-wrap{position:relative;width:59.62%;margin:0 auto}
-.status-panel{position:relative;width:59.62%;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
+.game-wrap{position:relative;width:100%;margin:0 auto}
+.status-panel{position:relative;width:100%;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
 .status-panel .hud{font-size:clamp(8px,1.2vw,10px);line-height:1.15}
 .status-panel .bar{font-size:clamp(8px,1.15vw,10px);gap:5px;line-height:1.1}
 .status-panel .bar span:first-child{width:42px}
@@ -40,6 +40,18 @@ button:active{background:#3267a0}
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
+
+/* Mobile display adjustment only: keep the original game logic and artwork unchanged. */
+@media (max-width: 700px){
+  body{padding:8px}
+  #zenon{width:100%;max-width:620px;gap:8px}
+  .status-panel{width:100%;margin:0 auto 4px}
+  .game-wrap{width:100%;margin:0 auto}
+  .game-controls{left:6px;right:6px;bottom:7px;gap:5px}
+  .game-controls button{padding:6px 8px;font-size:clamp(10px,2.7vw,13px)}
+  .game-controls .control-icon{font-size:clamp(15px,4vw,20px)}
+  .note{font-size:10px;line-height:1.35}
+}
 </style>
 </head>
 <body>
