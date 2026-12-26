@@ -379,6 +379,7 @@ let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state
 const VOTE_API = 'https://joybit-game-votes.leonntl2012.workers.dev/';
 const GAME_ID = 'clean-eastwood';
 let voteData = {likes:0, averageRating:0, ratingCount:0, myLiked:false, myRating:0};
+let votePending={like:false,rating:false};
 
 function getVoterId(){
   let id = localStorage.getItem('joybit-voter-id');
@@ -392,6 +393,8 @@ function getVoterId(){
 function renderVotes(){
   $('likeBtn').textContent = (voteData.myLiked ? '💚 Liked ' : '👍 Like ') + voteData.likes;
   $('likeBtn').setAttribute('aria-pressed', String(!!voteData.myLiked));
+  $('likeBtn').disabled=!!voteData.myLiked||votePending.like;
+  $('likeBtn').title=voteData.myLiked?'You have already liked this game':'Like this game';
   $('ratingSummary').textContent = voteData.ratingCount
     ? `${Number(voteData.averageRating).toFixed(1)} (${voteData.ratingCount})`
     : 'No ratings yet';
@@ -399,6 +402,8 @@ function renderVotes(){
     const n = Number(b.dataset.rating);
     b.classList.toggle('selected', n <= Number(voteData.myRating || 0));
     b.setAttribute('aria-pressed', String(n === Number(voteData.myRating || 0)));
+    b.disabled=Number(voteData.myRating||0)>0||votePending.rating;
+    b.title=Number(voteData.myRating||0)>0?'Your rating has already been submitted':'Rate this game';
   }
 }
 async function fetchVoteState(){
@@ -421,6 +426,9 @@ async function loadVotes(){
   }
 }
 async function saveVote(change){
+  const kind=Object.prototype.hasOwnProperty.call(change,'liked')?'like':'rating';
+  if((kind==='like'&&voteData.myLiked)||(kind==='rating'&&Number(voteData.myRating)>0)||votePending[kind]) return;
+  votePending[kind]=true;renderVotes();
   $('feedback-status').textContent = 'Saving…';
   try{
     const r = await fetch(VOTE_API, {
@@ -447,6 +455,9 @@ async function saveVote(change){
     }catch(readError){
       $('feedback-status').textContent = 'Check connection';
     }
+  } finally {
+    votePending[kind]=false;
+    renderVotes();
   }
 }
 $('likeBtn').addEventListener('click', () => {
@@ -458,7 +469,7 @@ $('likeBtn').addEventListener('click', () => {
 });
 $('ratingStars').addEventListener('click', e => {
   const b = e.target.closest('button[data-rating]');
-  if(!b) return;
+  if(!b || Number(voteData.myRating)>0 || votePending.rating) return;
   saveVote({rating:Number(b.dataset.rating)});
 });
 loadVotes();

@@ -108,6 +108,7 @@ function refreshTitleLeaderboard(){
 const VOTES_API='https://joybit-game-votes.leonntl2012.workers.dev/';
 const VOTE_GAME='zenon-2026';
 let voteState={likes:0,averageRating:0,ratingCount:0,myLiked:false,myRating:null};
+let votePending={like:false,rating:false};
 function getVoterId(){
  try{
   let id=localStorage.getItem('joybit-voter-id');
@@ -118,9 +119,9 @@ function getVoterId(){
 const voterId=getVoterId();
 function voteWidgetHTML(){
  const avg=Number(voteState.averageRating)||0;
- const stars=[1,2,3,4,5].map(n=>`<button type="button" data-zenon-rating="${n}" class="${Number(voteState.myRating)>=n?'selected':''}" aria-label="Rate ${n} stars">${n<=Math.round(avg)?'★':'★'}</button>`).join('');
+ const stars=[1,2,3,4,5].map(n=>`<button type="button" data-zenon-rating="${n}" class="${Number(voteState.myRating)>=n?'selected':''}" aria-label="Rate ${n} stars" ${Number(voteState.myRating)>0||votePending.rating?'disabled':''}>★</button>`).join('');
  return `<div class="vote-panel">
- <div class="vote-actions"><button type="button" class="like-btn ${voteState.myLiked?'selected':''}" data-zenon-like="1">${voteState.myLiked?'👍 Liked':'👍 Like'} ${Number(voteState.likes)||0}</button><strong style="font-size:13px;color:#342b20">Rate:</strong>${stars}</div>
+ <div class="vote-actions"><button type="button" class="like-btn ${voteState.myLiked?'selected':''}" data-zenon-like="1" ${voteState.myLiked||votePending.like?'disabled':''}>${voteState.myLiked?'👍 Liked':'👍 Like'} ${Number(voteState.likes)||0}</button><strong style="font-size:13px;color:#342b20">Rate:</strong>${stars}</div>
  <div class="vote-stats">${avg?avg.toFixed(1):'—'} (${Number(voteState.ratingCount)||0})</div>
  </div>`;
 }
@@ -135,17 +136,21 @@ async function loadVoteTotals(){
  }catch(e){const el=$('gameVotes');if(el)el.innerHTML='<div class="vote-panel"><h2>❤️ PILOT COMMUNITY</h2><p class="vote-note">Community votes are temporarily unavailable.</p></div>';}
 }
 async function sendVote(update){
+ const kind=Object.prototype.hasOwnProperty.call(update,'liked')?'like':'rating';
+ if((kind==='like'&&voteState.myLiked)||(kind==='rating'&&Number(voteState.myRating)>0)||votePending[kind]) return;
+ votePending[kind]=true;refreshVoteWidget();
  try{
   const r=await fetch(VOTES_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:VOTE_GAME,voterId,...update})});
   if(!r.ok)throw new Error('Vote service unavailable');
   voteState={...voteState,...await r.json()};refreshVoteWidget();
  }catch(e){const el=$('gameVotes');if(el)el.innerHTML='<div class="vote-panel"><h2>❤️ PILOT COMMUNITY</h2><p class="vote-note">Could not save your vote. Please try again.</p></div>';}
+ finally{votePending[kind]=false;refreshVoteWidget();}
 }
 document.addEventListener('click',e=>{
  const like=e.target.closest('[data-zenon-like]');
- if(like){sendVote({liked:!voteState.myLiked});return;}
+ if(like){if(!voteState.myLiked&&!votePending.like)sendVote({liked:true});return;}
  const rating=e.target.closest('[data-zenon-rating]');
- if(rating){sendVote({rating:Number(rating.dataset.zenonRating)});}
+ if(rating&&Number(voteState.myRating)===0&&!votePending.rating){sendVote({rating:Number(rating.dataset.zenonRating)});}
 });
 function saveRunScore(){
  if(runSaved)return;
