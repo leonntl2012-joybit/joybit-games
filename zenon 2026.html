@@ -41,16 +41,24 @@ button:active{background:#3267a0}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
 
-/* Mobile display adjustment only: keep the original game logic and artwork unchanged. */
+/* Responsive mobile presentation only. Game logic, artwork, audio and controls are unchanged. */
 @media (max-width: 700px){
-  body{padding:8px}
-  #zenon{width:100%;max-width:620px;gap:8px}
-  .status-panel{width:100%;margin:0 auto 4px}
+  body{padding:6px;min-height:100svh}
+  #zenon{width:100%;max-width:none;margin:0 auto;gap:6px}
+  .status-panel{width:100%;margin:0 auto 2px;padding:5px 7px}
+  .status-panel .hud{font-size:clamp(9px,2.6vw,12px);gap:5px}
+  .status-panel .bar{font-size:clamp(9px,2.5vw,11px)}
+  .status-panel .meter{height:8px}
   .game-wrap{width:100%;margin:0 auto}
-  .game-controls{left:6px;right:6px;bottom:7px;gap:5px}
-  .game-controls button{padding:6px 8px;font-size:clamp(10px,2.7vw,13px)}
-  .game-controls .control-icon{font-size:clamp(15px,4vw,20px)}
-  .note{font-size:10px;line-height:1.35}
+  canvas{width:100%;height:auto;max-height:calc(100svh - 150px);object-fit:contain}
+  .game-controls{left:5px;right:5px;bottom:6px;gap:4px}
+  .game-controls button{padding:7px 8px;font-size:clamp(10px,2.8vw,14px);gap:3px}
+  .game-controls .control-icon{font-size:clamp(17px,5vw,23px)}
+  .note{font-size:9px;line-height:1.25;padding:0 2px}
+}
+@media (max-width: 380px){
+  .game-controls button{padding:6px 5px;font-size:10px}
+  .game-controls{left:4px;right:4px;gap:3px}
 }
 </style>
 </head>
