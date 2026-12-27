@@ -60,6 +60,9 @@ button:active{background:#3267a0}
 .shoprow button{white-space:nowrap;padding:7px}
 .note{text-align:center;color:#91a5c5;font-size:10px}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <div id="zenon">
@@ -96,22 +99,67 @@ let paused=false,shakeUntil=0,shakeStrength=0,state='title',frame=0,stage=1,scor
 let player={x:390,y:1060,inv:0},foes=[],shots=[],enemyShots=[],drops=[],parts=[],texts=[],stars=[],planets=[],nebulae=[],boss=null,fireTick=0,spawnTick=0,drag=false;
 let playerFlash=0;
 let pilotName='PILOT',runSaved=false;
-const SCORE_KEY='zenon2026_local_top10';
-function readHighScores(){
- try{const data=JSON.parse(localStorage.getItem(SCORE_KEY)||'[]');return Array.isArray(data)?data.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.score))).slice(0,100):[];}
- catch(e){return [];}
+// Global Firebase leaderboard shared by desktop and mobile.
+const FIREBASE_CONFIG = {
+ apiKey: "AIzaSyAtKkU6-AT0i2jVoF232CyRTWhCVJ01fI",
+ authDomain: "joybit-starfire.firebaseapp.com",
+ projectId: "joybit-starfire",
+ appId: "1:1052774584634:web:29ab059467540b875bc003"
+};
+const SCORE_COLLECTION = "zenon2026_scores";
+let firebaseAuth=null,firebaseDb=null,firebaseUser=null;
+let globalHighScores=[],leaderboardReady=false,leaderboardError="";
+let firebaseReadyPromise=null;
+
+function leaderboardHTML(){
+ if(!leaderboardReady){
+  return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS</h2><p class="empty">Loading global scores…</p></div>';
+ }
+ if(leaderboardError){
+  return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS</h2><p class="empty">Online scores unavailable. Please refresh.</p></div>';
+ }
+ const rows=globalHighScores.slice(0,10);
+ if(!rows.length)return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS</h2><p class="empty">No scores yet — make history!</p></div>';
+ return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS · GLOBAL</h2><ol>'+rows.map((r,i)=>'<li><span>'+(i===0?'🏆 ':'')+safeName(r.name)+'</span><b>'+Number(r.score).toLocaleString()+'</b></li>').join('')+'</ol></div>';
 }
+function refreshLeaderboardDisplays(){
+ const title=$('titleLeaderboard');if(title)title.innerHTML=leaderboardHTML();
+ const end=$('endLeaderboard');if(end)end.innerHTML=leaderboardHTML();
+}
+function refreshTitleLeaderboard(){refreshLeaderboardDisplays();}
+
+async function loadGlobalHighScores(){
+ if(!firebaseDb)throw new Error("Firestore is not initialized");
+ const snapshot=await firebaseDb.collection(SCORE_COLLECTION)
+  .where("gameId","==","zenon-2026").get();
+ globalHighScores=snapshot.docs.map(doc=>doc.data())
+  .filter(row=>row&&typeof row.name==="string"&&Number.isFinite(Number(row.score)))
+  .sort((a,b)=>Number(b.score)-Number(a.score))
+  .slice(0,10);
+ leaderboardReady=true;leaderboardError="";
+ refreshLeaderboardDisplays();
+}
+async function initGlobalLeaderboard(){
+ try{
+  if(!window.firebase||!firebase.apps)throw new Error("Firebase SDK could not load");
+  if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+  firebaseAuth=firebase.auth();
+  firebaseDb=firebase.firestore();
+  await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  if(!firebaseAuth.currentUser)await firebaseAuth.signInAnonymously();
+  firebaseUser=firebaseAuth.currentUser;
+  await loadGlobalHighScores();
+ }catch(error){
+  console.error("ZENON global leaderboard:",error);
+  leaderboardReady=true;leaderboardError=String(error&&error.code||error&&error.message||"unknown");
+  refreshLeaderboardDisplays();
+ }
+}
+firebaseReadyPromise=initGlobalLeaderboard();
+
 function safeName(value){
  const cleaned=String(value||'').replace(/[<>"'&]/g,'').replace(/[^a-zA-Z0-9 _.-]/g,'').trim().slice(0,16);
  return cleaned||'PILOT';
-}
-function leaderboardHTML(){
- const rows=readHighScores().sort((a,b)=>Number(b.score)-Number(a.score)).slice(0,10);
- if(!rows.length)return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS</h2><p class="empty">No scores yet — make history!</p></div>';
- return '<div class="leaderboard"><h2>🏆 TOP 10 PILOTS</h2><ol>'+rows.map((r,i)=>'<li><span>'+(i===0?'🏆 ':'')+safeName(r.name)+'</span><b>'+Number(r.score).toLocaleString()+'</b></li>').join('')+'</ol></div>';
-}
-function refreshTitleLeaderboard(){
- const el=$('titleLeaderboard');if(el)el.innerHTML=leaderboardHTML();
 }
 
 const VOTES_API='https://joybit-game-votes.leonntl2012.workers.dev/';
@@ -177,13 +225,26 @@ document.addEventListener('click',e=>{
  const rating=e.target.closest('[data-zenon-rating]');
  if(rating){applyVoteLocks();if(Number(voteState.myRating)===0&&!votePending.rating)sendVote({rating:Number(rating.dataset.zenonRating)});}
 });
-function saveRunScore(){
+async function saveRunScore(){
  if(runSaved)return;
  runSaved=true;
- const scores=readHighScores();
- scores.push({name:safeName(pilotName),score:Number(score)||0,date:Date.now()});
- scores.sort((a,b)=>Number(b.score)-Number(a.score));
- try{localStorage.setItem(SCORE_KEY,JSON.stringify(scores.slice(0,10)));}catch(e){}
+ try{
+  await firebaseReadyPromise;
+  if(!firebaseAuth||!firebaseDb||!firebaseUser)throw new Error("Anonymous sign-in is unavailable");
+  await firebaseDb.collection(SCORE_COLLECTION).add({
+   uid:firebaseUser.uid,
+   gameId:"zenon-2026",
+   name:safeName(pilotName),
+   score:Math.max(0,Math.floor(Number(score)||0)),
+   stage:Math.min(10,Math.max(1,Math.floor(Number(stage)||1))),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await loadGlobalHighScores();
+ }catch(error){
+  console.error("ZENON score save failed:",error);
+  leaderboardReady=true;leaderboardError=String(error&&error.code||error&&error.message||"save failed");
+  refreshLeaderboardDisplays();
+ }
 }
 function startNewMission(){
  pilotName=safeName($('pilotName')?.value||pilotName);
@@ -922,13 +983,13 @@ $('next').onclick=()=>{stopHeroicMusic();stage++;kills=0;foes=[];shots=[];enemyS
 }
 function showFinale(){
  saveRunScore();
- $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ffe48a">GALAXY SAVED!</h1><p>All 10 stages completed. You're a legend, pilot!</p><p style="color:#a8eaff">Pilot: ${safeName(pilotName)}<br>Your final score: ${score.toLocaleString()}</p>${leaderboardHTML()}<div id="gameVotes">${voteWidgetHTML()}</div><button id="finalRetry" style="width:100%;margin-top:12px">PLAY AGAIN</button></div>`;
+ $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ffe48a">GALAXY SAVED!</h1><p>All 10 stages completed. You're a legend, pilot!</p><p style="color:#a8eaff">Pilot: ${safeName(pilotName)}<br>Your final score: ${score.toLocaleString()}</p><div id="endLeaderboard">${leaderboardHTML()}</div><div id="gameVotes">${voteWidgetHTML()}</div><button id="finalRetry" style="width:100%;margin-top:12px">PLAY AGAIN</button></div>`;
  $('overlay').style.display='flex';
  $('finalRetry').onclick=()=>{paused=false;$('pause').textContent='Ⅱ PAUSE';stage=1;score=0;points=0;runSaved=false;reset();$('overlay').innerHTML=`<div class="panel"><h1>ZENON 2026</h1><p>DEFEND THE GALAXY</p><p>Enter your pilot name and prepare for launch.</p><input id="pilotName" class="pilot-input" maxlength="16" autocomplete="nickname" value="${safeName(pilotName)}"><button id="start" style="width:100%;margin-top:5px">START MISSION</button><div id="titleLeaderboard">${leaderboardHTML()}</div><div id="gameVotes">${voteWidgetHTML()}</div></div>`;$('start').onclick=startNewMission;refreshTitleLeaderboard();};
 }
 function showOver(){
  saveRunScore();
- $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ff9eae">SHIP DESTROYED</h1><p>Mission ended, ${safeName(pilotName)}.</p><p style="color:#a8eaff">Final score: ${score.toLocaleString()}</p>${leaderboardHTML()}<div id="gameVotes">${voteWidgetHTML()}</div><button id="retry" style="width:100%;margin-top:12px">RESTART MISSION</button></div>`;
+ $('overlay').innerHTML=`<div class="panel"><h1 style="color:#ff9eae">SHIP DESTROYED</h1><p>Mission ended, ${safeName(pilotName)}.</p><p style="color:#a8eaff">Final score: ${score.toLocaleString()}</p><div id="endLeaderboard">${leaderboardHTML()}</div><div id="gameVotes">${voteWidgetHTML()}</div><button id="retry" style="width:100%;margin-top:12px">RESTART MISSION</button></div>`;
  $('overlay').style.display='flex';
  $('retry').onclick=()=>{paused=false;$('pause').textContent='Ⅱ PAUSE';stage=1;score=0;points=0;runSaved=false;reset();$('overlay').innerHTML=`<div class="panel"><h1>ZENON 2026</h1><p>DEFEND THE GALAXY</p><input id="pilotName" class="pilot-input" maxlength="16" autocomplete="nickname" value="${safeName(pilotName)}"><button id="start" style="width:100%;margin-top:5px">START MISSION</button><div id="titleLeaderboard">${leaderboardHTML()}</div><div id="gameVotes">${voteWidgetHTML()}</div></div>`;$('start').onclick=startNewMission;};
 }
