@@ -133,11 +133,9 @@ function refreshTitleLeaderboard(){refreshLeaderboardDisplays();}
 async function loadGlobalHighScores(){
  if(!firebaseDb)throw new Error("Firestore is not initialized");
  const snapshot=await firebaseDb.collection(SCORE_COLLECTION)
-  .where("gameId","==","zenon-2026").get();
+  .orderBy("score","desc").limit(10).get();
  globalHighScores=snapshot.docs.map(doc=>doc.data())
-  .filter(row=>row&&typeof row.name==="string"&&Number.isFinite(Number(row.score)))
-  .sort((a,b)=>Number(b.score)-Number(a.score))
-  .slice(0,10);
+  .filter(row=>row&&row.gameId==="zenon-2026"&&typeof row.name==="string"&&Number.isFinite(Number(row.score)));
  leaderboardReady=true;leaderboardError="";
  refreshLeaderboardDisplays();
 }
@@ -147,8 +145,9 @@ async function initGlobalLeaderboard(){
   if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
   firebaseAuth=firebase.auth();
   firebaseDb=firebase.firestore();
-  await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  if(!firebaseAuth.currentUser)await firebaseAuth.signInAnonymously();
+  // Match the proven Panic Over Nothing flow: anonymous sign-in without
+  // forcing browser persistence (important for mobile/in-app browsers).
+  await firebaseAuth.signInAnonymously();
   firebaseUser=firebaseAuth.currentUser;
   await loadGlobalHighScores();
  }catch(error){
