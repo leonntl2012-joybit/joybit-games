@@ -74,14 +74,20 @@ const firebaseConfig = {
   messagingSenderId: "1052774584634",
   appId: "1:1052774584634:web:29ab059467540b875bc003"
 };
-let joybitDb=null, joybitAuthReady=false;
+let joybitDb=null, joybitAuthReady=false, joybitAuthPromise=null;
 try {
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   joybitDb=firebase.firestore();
-  firebase.auth().signInAnonymously().then(()=>{
+  // Keep the sign-in promise so a short 1-minute mobile game can wait
+  // for anonymous authentication before attempting to save its score.
+  joybitAuthPromise=firebase.auth().signInAnonymously().then(()=>{
     joybitAuthReady=true;
     loadPanicGlobalScores();
-  }).catch(e=>console.warn('JOYBIT global scores sign-in:',e));
+    return firebase.auth().currentUser;
+  }).catch(e=>{
+    console.warn('JOYBIT global scores sign-in:',e);
+    throw e;
+  });
 } catch(e) { console.warn('JOYBIT Firebase setup:',e); }
 
 function panicScoreCollection(){
@@ -120,14 +126,17 @@ async function loadPanicGlobalScores(){
   }
 }
 async function submitPanicGlobalScore(){
-  if(!joybitDb||!joybitAuthReady)return;
+  if(!joybitDb)return;
   try{
+    // Do not silently drop a score if Firebase sign-in is still finishing.
+    const user=joybitAuthReady?firebase.auth().currentUser:await joybitAuthPromise;
+    if(!user)throw new Error('Anonymous Firebase sign-in did not return a user.');
     await joybitDb.collection(panicScoreCollection()).add({
       gameId:'panic-over-nothing',
       modeMinutes:mins,
       name:String(player||'Pilot').trim().slice(0,14)||'Pilot',
       score:Math.max(0,Math.floor(Number(score)||0)),
-      uid:firebase.auth().currentUser.uid,
+      uid:user.uid,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
     await loadPanicGlobalScores();
