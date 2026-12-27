@@ -102,7 +102,7 @@ function renderPanicGlobalScores(rows){
   const ol=document.createElement('ol'); ol.style.maxHeight='130px';
   rows.forEach((r,i)=>{
     const li=document.createElement('li');
-    li.textContent=`${i+1}. ${String(r.name||'Pilot').slice(0,14)}: ${Number(r.score||0).toLocaleString()}`;
+    li.textContent=`${String(r.name||'Pilot').slice(0,14)}: ${Number(r.score||0).toLocaleString()}`;
     ol.appendChild(li);
   });
   box.appendChild(ol);

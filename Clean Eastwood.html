@@ -317,7 +317,7 @@ function renderCleanGlobalScores(rows){
   const ol=document.createElement('ol');ol.style.maxHeight='110px';ol.style.overflow='auto';
   rows.forEach((r,i)=>{
     const li=document.createElement('li');
-    li.textContent=`${i+1}. ${String(r.name||'Cleaner').slice(0,14)}: ${Number(r.score||0).toLocaleString()} coins`;
+    li.textContent=`${String(r.name||'Cleaner').slice(0,14)}: ${Number(r.score||0).toLocaleString()} coins`;
     ol.appendChild(li);
   });
   box.appendChild(ol);
