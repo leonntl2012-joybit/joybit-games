@@ -30,7 +30,7 @@ ol{max-height:150px;overflow:auto;text-align:left;padding-left:2.4em;margin:6px 
 #feedback-status{font-size:11px;max-width:90px;white-space:normal}
 @media(max-width:420px){#feedback{gap:4px;padding:5px 6px;font-size:11px}#feedback button{font-size:11px;padding:4px 6px}#feedback .stars button{font-size:16px;padding:2px}}
 
-</style></head><body>
+</style><style id="joybit-homepage-ratings">#feedback,#vote-panel,.vote-panel{display:none!important}</style></head><body>
 <canvas id="c"></canvas>
 
 <div id="feedback" aria-label="Game feedback">
@@ -74,20 +74,14 @@ const firebaseConfig = {
   messagingSenderId: "1052774584634",
   appId: "1:1052774584634:web:29ab059467540b875bc003"
 };
-let joybitDb=null, joybitAuthReady=false, joybitAuthPromise=null;
+let joybitDb=null, joybitAuthReady=false;
 try {
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   joybitDb=firebase.firestore();
-  // Keep the sign-in promise so a short 1-minute mobile game can wait
-  // for anonymous authentication before attempting to save its score.
-  joybitAuthPromise=firebase.auth().signInAnonymously().then(()=>{
+  firebase.auth().signInAnonymously().then(()=>{
     joybitAuthReady=true;
     loadPanicGlobalScores();
-    return firebase.auth().currentUser;
-  }).catch(e=>{
-    console.warn('JOYBIT global scores sign-in:',e);
-    throw e;
-  });
+  }).catch(e=>console.warn('JOYBIT global scores sign-in:',e));
 } catch(e) { console.warn('JOYBIT Firebase setup:',e); }
 
 function panicScoreCollection(){
@@ -126,17 +120,14 @@ async function loadPanicGlobalScores(){
   }
 }
 async function submitPanicGlobalScore(){
-  if(!joybitDb)return;
+  if(!joybitDb||!joybitAuthReady)return;
   try{
-    // Do not silently drop a score if Firebase sign-in is still finishing.
-    const user=joybitAuthReady?firebase.auth().currentUser:await joybitAuthPromise;
-    if(!user)throw new Error('Anonymous Firebase sign-in did not return a user.');
     await joybitDb.collection(panicScoreCollection()).add({
       gameId:'panic-over-nothing',
       modeMinutes:mins,
       name:String(player||'Pilot').trim().slice(0,14)||'Pilot',
       score:Math.max(0,Math.floor(Number(score)||0)),
-      uid:user.uid,
+      uid:firebase.auth().currentUser.uid,
       createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
     await loadPanicGlobalScores();

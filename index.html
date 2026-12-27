@@ -540,6 +540,17 @@ footer {
  animation-iteration-count: 1 !important;
  }
 }
+
+/* JOYBIT ratings on the game-selection cards */
+.card-votes{margin-top:11px;padding-top:9px;border-top:1px solid rgba(151,180,226,.28);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#e8edff}
+.card-votes .vote-line{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.card-votes button{border:0;border-radius:18px;padding:5px 9px;background:var(--gold);color:#172039;font-weight:bold;cursor:pointer}
+.card-votes button:disabled{opacity:.72;cursor:default}
+.card-votes .stars{display:inline-flex;gap:1px}
+.card-votes .stars button{padding:1px 3px;background:transparent;color:#9b8b65;font-size:19px;line-height:1}
+.card-votes .stars button.selected{color:#ffcf42}
+.card-votes .vote-status{min-height:13px;color:#c6d1e9;font-size:11px}
+
 </style>
 </head>
 
@@ -588,6 +599,11 @@ footer {
           ▶ PLAY NOW
  </button>
  <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
+ <div class="card-votes" data-game="panic-over-nothing">
+   <div class="vote-line"><button type="button" class="card-like">👍 Like 0</button><span class="card-rating-summary">No ratings yet</span></div>
+   <div class="vote-line"><span>Rate:</span><span class="stars" role="group" aria-label="Rate PANIC OVER NOTHING"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 star">★</button><button type="button" data-rating="3" aria-label="3 star">★</button><button type="button" data-rating="4" aria-label="4 star">★</button><button type="button" data-rating="5" aria-label="5 star">★</button></span></div>
+   <span class="vote-status" aria-live="polite"></span>
+ </div>
  </div>
 
 
@@ -600,6 +616,11 @@ footer {
           ▶ PLAY NOW
  </button>
  <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
+ <div class="card-votes" data-game="clean-eastwood">
+   <div class="vote-line"><button type="button" class="card-like">👍 Like 0</button><span class="card-rating-summary">No ratings yet</span></div>
+   <div class="vote-line"><span>Rate:</span><span class="stars" role="group" aria-label="Rate CLEAN EASTWOOD"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 star">★</button><button type="button" data-rating="3" aria-label="3 star">★</button><button type="button" data-rating="4" aria-label="4 star">★</button><button type="button" data-rating="5" aria-label="5 star">★</button></span></div>
+   <span class="vote-status" aria-live="polite"></span>
+ </div>
  </div>
 
  <div class="game-card coming-soon-card">
@@ -631,6 +652,11 @@ footer {
      ▶ PLAY NOW
    </button>
    <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
+ <div class="card-votes" data-game="zenon-2026">
+   <div class="vote-line"><button type="button" class="card-like">👍 Like 0</button><span class="card-rating-summary">No ratings yet</span></div>
+   <div class="vote-line"><span>Rate:</span><span class="stars" role="group" aria-label="Rate ZENON 2026"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 star">★</button><button type="button" data-rating="3" aria-label="3 star">★</button><button type="button" data-rating="4" aria-label="4 star">★</button><button type="button" data-rating="5" aria-label="5 star">★</button></span></div>
+   <span class="vote-status" aria-live="polite"></span>
+ </div>
  </div>
 
 
@@ -695,6 +721,63 @@ footer {
 
 
 <script>
+
+/* Shared game ratings on the homepage */
+const JOYBIT_VOTE_API='https://joybit-game-votes.leonntl2012.workers.dev/';
+function joybitVoterId(){
+ let id=localStorage.getItem('joybit-voter-id');
+ if(!id){id=(crypto.randomUUID?crypto.randomUUID():('v-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem('joybit-voter-id',id)}
+ return id;
+}
+function voteLockKey(game){return 'joybit-vote-lock-'+game}
+function readCardLocks(game){try{return JSON.parse(localStorage.getItem(voteLockKey(game))||'{}')||{}}catch(e){return {}}}
+function saveCardLocks(game,change){
+ const l=readCardLocks(game);
+ if(change.liked===true)l.liked=true;
+ if(change.rating)l.rating=Number(change.rating);
+ try{localStorage.setItem(voteLockKey(game),JSON.stringify(l))}catch(e){}
+}
+async function loadCardVotes(card){
+ const game=card.dataset.game, status=card.querySelector('.vote-status');
+ try{
+  const url=JOYBIT_VOTE_API+'?game='+encodeURIComponent(game)+'&voterId='+encodeURIComponent(joybitVoterId());
+  const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('load failed');
+  const d=await r.json(), locks=readCardLocks(game);
+  const liked=!!(d.myLiked||locks.liked), rating=Number(d.myRating||locks.rating||0);
+  const like=card.querySelector('.card-like');
+  like.textContent=(liked?'💚 Liked ':'👍 Like ')+Number(d.likes||0);
+  like.disabled=liked;
+  card.querySelector('.card-rating-summary').textContent=d.ratingCount?Number(d.averageRating).toFixed(1)+' ('+d.ratingCount+')':'No ratings yet';
+  card.querySelectorAll('[data-rating]').forEach(b=>{const n=Number(b.dataset.rating);b.classList.toggle('selected',n<=rating);b.disabled=rating>0});
+  status.textContent='';
+ }catch(e){status.textContent='Ratings unavailable';}
+}
+async function submitCardVote(card,change){
+ const game=card.dataset.game,status=card.querySelector('.vote-status');
+ const locks=readCardLocks(game);
+ if((change.liked&&locks.liked)||(change.rating&&locks.rating))return;
+ const like=card.querySelector('.card-like');like.disabled=true;
+ card.querySelectorAll('[data-rating]').forEach(b=>b.disabled=true);
+ status.textContent='Saving…';
+ try{
+  const r=await fetch(JOYBIT_VOTE_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game,voterId:joybitVoterId(),...change})});
+  if(!r.ok)throw Error('vote failed');
+  saveCardLocks(game,change);
+  try{await r.json()}catch(e){}
+  await loadCardVotes(card);status.textContent='Saved';
+ }catch(e){
+  status.textContent='Could not save — retry later';
+  await loadCardVotes(card);
+ }
+}
+document.querySelectorAll('.card-votes').forEach(card=>{
+ card.querySelector('.card-like').addEventListener('click',()=>submitCardVote(card,{liked:true}));
+ card.querySelector('.stars').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rating]');if(b)submitCardVote(card,{rating:Number(b.dataset.rating)});
+ });
+ loadCardVotes(card);
+});
+
 /* GAME PLAYER */
 
 
