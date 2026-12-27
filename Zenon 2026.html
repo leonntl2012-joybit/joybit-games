@@ -63,7 +63,7 @@ button:active{background:#3267a0}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<style id="joybit-homepage-ratings">#gameVotes,.vote-panel{display:none!important}</style></head>
+<style id="joybit-homepage-ratings">#gameVotes,.vote-panel,[data-zenon-like],[data-zenon-rating]{display:none!important}</style></head>
 <body>
 <div id="zenon">
   <div class="status-panel">
@@ -190,14 +190,7 @@ function getVoterId(){
  }catch(e){return 'jb-'+Math.random().toString(36).slice(2)+Date.now().toString(36);}
 }
 const voterId=getVoterId();
-function voteWidgetHTML(){
- const avg=Number(voteState.averageRating)||0;
- const stars=[1,2,3,4,5].map(n=>`<button type="button" data-zenon-rating="${n}" class="${Number(voteState.myRating)>=n?'selected':''}" aria-label="Rate ${n} stars" ${Number(voteState.myRating)>0||votePending.rating?'disabled':''}>★</button>`).join('');
- return `<div class="vote-panel">
- <div class="vote-actions"><button type="button" class="like-btn ${voteState.myLiked?'selected':''}" data-zenon-like="1" ${voteState.myLiked||votePending.like?'disabled':''}>${voteState.myLiked?'👍 Liked':'👍 Like'} ${Number(voteState.likes)||0}</button><strong style="font-size:13px;color:#342b20">Rate:</strong>${stars}</div>
- <div class="vote-stats">${avg?avg.toFixed(1):'—'} (${Number(voteState.ratingCount)||0})</div>
- </div>`;
-}
+function voteWidgetHTML(){return '';}
 function refreshVoteWidget(){
  const el=$('gameVotes');if(el)el.innerHTML=voteWidgetHTML();
 }
