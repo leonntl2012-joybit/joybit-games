@@ -63,7 +63,17 @@ button:active{background:#3267a0}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<style id="joybit-homepage-ratings">#gameVotes,.vote-panel,[data-zenon-like],[data-zenon-rating]{display:none!important}</style></head>
+<style id="joybit-homepage-ratings">#gameVotes,.vote-panel,[data-zenon-like],[data-zenon-rating]{display:none!important}</style><style id="zenon-hide-in-game-ratings">
+/* Ratings are shown on the JOYBIT homepage, not inside ZENON. */
+html body #gameVotes,
+html body .vote-panel,
+html body [data-zenon-like],
+html body [data-zenon-rating] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>\n</head>
 <body>
 <div id="zenon">
   <div class="status-panel">
@@ -1017,6 +1027,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&musicOn&&
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='p'){togglePause();return;}if(paused)return;if(k==='b')bomb();if(k==='m')missile();if(k==='arrowleft'||k==='a')player.x-=30;if(k==='arrowright'||k==='d')player.x+=30;if(k==='arrowup'||k==='w')player.y=Math.max(220,player.y-30);if(k==='arrowdown'||k==='s')player.y+=30;});
 let speedAccumulator=0;
 function loop(){if(!paused){speedAccumulator+=1.2;while(speedAccumulator>=1){update();speedAccumulator-=1;}}render();requestAnimationFrame(loop);}hud();loop();
+})();
+</script>
+
+<script id="zenon-remove-in-game-ratings">
+(() => {
+  const removeZenonRatings = () => {
+    document.querySelectorAll('.vote-panel, #gameVotes').forEach(el => {
+      el.remove();
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', removeZenonRatings, {once:true});
+  } else {
+    removeZenonRatings();
+  }
+  new MutationObserver(removeZenonRatings).observe(document.documentElement, {
+    childList: true,
+    subtree: true
+  });
 })();
 </script>
 </body>
