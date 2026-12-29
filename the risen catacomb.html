@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Risen Catacomb — Joybit Games</title>
+<style>
+:root{--gold:#d8b875;--panel:#171b20;--line:#4a4132;--ink:#e8dfce}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090c10;color:var(--ink);font-family:Georgia,serif}
+#app{height:100dvh;width:100vw;display:flex;flex-direction:column;max-width:1100px;margin:auto;padding:7px;gap:6px}
+header{height:35px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border:1px solid var(--line);background:linear-gradient(#25231e,#111318);border-radius:7px}
+header strong{letter-spacing:2px;color:var(--gold);font-size:clamp(12px,2.4vw,17px)}
+header small{font-size:10px;color:#a89c83}
+#viewWrap{position:relative;flex:0 0 70dvh;height:70dvh;min-height:280px;max-height:70dvh;width:105%;margin-left:-2.5%;border:2px solid #62513a;border-radius:8px;overflow:hidden;background:#080b0e;box-shadow:0 0 25px #000 inset}
+#view{display:block;width:100%;height:100%;min-height:0}
+#view{filter:contrast(1.09) saturate(1.13) brightness(.94);transform:translateZ(0)}
+#viewWrap{box-shadow:0 0 25px #000 inset,0 0 22px rgba(190,105,42,.13);isolation:isolate}
+#viewWrap:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+ background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(0,0,0,.24) 100%),linear-gradient(180deg,rgba(255,176,83,.045),transparent 30%,rgba(0,0,0,.10));
+ animation:torchBreath 4.8s ease-in-out infinite alternate}
+#viewWrap.combat-impact{animation:combatShake .28s linear}
+#viewWrap.combat-impact:before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 48%,rgba(255,220,170,.34),rgba(174,24,16,.22) 58%,transparent 78%);animation:impactFlash .24s ease-out forwards}
+@keyframes torchBreath{from{opacity:.48}to{opacity:1}}
+@keyframes combatShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,1px)}45%{transform:translate(3px,-1px)}70%{transform:translate(-2px,0)}}
+@keyframes impactFlash{from{opacity:1}to{opacity:0}}
+
+#cinematicIntro{position:absolute;inset:0;z-index:60;display:none;overflow:hidden;background:#050609;opacity:1}
+#cinematicIntro.active{display:block}
+#introCanvas{display:block;width:100%;height:100%;image-rendering:auto}
+#introCaption{position:absolute;left:5%;right:5%;bottom:7%;min-height:2em;text-align:center;
+ color:#fff0d2;font:clamp(14px,2.35vw,20px) Georgia,serif;letter-spacing:.65px;
+ text-shadow:0 2px 5px #000,0 0 12px #000,0 0 24px #000;opacity:0;transition:opacity 1s ease;pointer-events:none}
+#introCaption.show{opacity:1}
+#cinematicIntro:after{content:'';position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.26) 100%),
+ linear-gradient(180deg,rgba(0,0,0,.16),transparent 25%,transparent 72%,rgba(0,0,0,.55))}
+@media(prefers-reduced-motion:reduce){#introCaption{transition:none}}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#080a0ddd;padding:12px}
+.dialog{width:min(440px,100%);max-height:100%;overflow:auto;background:#17191d;border:1px solid #806b48;border-radius:10px;padding:15px;text-align:center;box-shadow:0 12px 40px #000}
+.dialog h1{font-size:clamp(20px,5vw,30px);color:var(--gold);margin:2px 0 8px}
+.dialog p{font-size:13px;color:#c5baa5;line-height:1.4}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0}
+button{border:1px solid #776342;background:linear-gradient(#34302a,#1c1c1d);color:#f0e5cf;border-radius:7px;padding:9px 10px;font: bold 13px Georgia;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px);background:#51432e}
+button:disabled{opacity:.35}
+.choices button.selected{border-color:#e4c47f;background:#55452b}
+#hud{flex:none;display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:6px;align-items:stretch}
+.stat{border:1px solid var(--line);border-radius:6px;background:#171b20;padding:5px 7px;min-width:0}
+.stat label{display:flex;justify-content:space-between;font:10px Arial;color:#b9ae9a;margin-bottom:4px}
+.track{height:7px;background:#353239;border-radius:8px;overflow:hidden}
+.fill{height:100%;width:100%;background:#a94343}
+#energyFill{background:#4486a8}
+#enemyFill{background:#a66b36}
+#bottom{flex:none;display:grid;grid-template-columns:1fr auto;gap:6px;min-height:88px}
+#actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#actions button{font-size:12px;padding:7px 3px}
+#move{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px);gap:3px;align-content:center}
+#move button{padding:2px;font-size:15px}
+#ouchText{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) scale(.7);z-index:5;display:none;
+ color:#fff0c8;font:bold clamp(30px,8vw,64px) Arial Black,Arial,sans-serif;
+ letter-spacing:3px;text-shadow:0 3px 0 #7a261b,0 0 18px #ff5b32,0 5px 20px #000;
+ background:#38150dcc;border:3px solid #e08b52;border-radius:12px;padding:12px 25px;pointer-events:none}
+#ouchText.show{display:block;animation:ouchPop .65s ease-out both}
+@keyframes ouchPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-8deg)}
+ 22%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(4deg)}
+ 38%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}
+#message{position:absolute;left:8px;right:8px;top:8px;text-align:center;font:12px Arial;color:#e8d5ad;text-shadow:0 2px 4px #000;pointer-events:none}
+#floorTag{position:absolute;right:10px;bottom:9px;top:auto;font:11px Arial;color:#e3c98f;text-shadow:0 1px 5px #000;background:#090b0dcc;border:1px solid #66543a;border-radius:5px;padding:5px 8px;letter-spacing:1px}
+.modalPanel{position:absolute;inset:0;background:#050609cc;display:none;align-items:center;justify-content:center;padding:10px}.modalPanel .dialog{width:min(380px,94%)}\n#pause{position:absolute;inset:0;background:#050609ee;display:none;align-items:center;justify-content:center;z-index:10000;padding:12px;box-sizing:border-box}
+#pause .dialog{display:block;max-height:88%;overflow:auto;background:#17191d;border:2px solid #8a7047;border-radius:10px;padding:16px;box-shadow:0 12px 40px #000}
+#saveSlots{display:grid;gap:7px;max-height:48vh;overflow-y:auto}
+#saveSlots .saveSlot{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;pointer-events:auto;touch-action:manipulation}
+.saveSlotRow{display:flex;align-items:stretch;gap:6px}.saveSlotRow .saveSlot{flex:1;min-width:0}.deleteSave{min-width:62px;padding:6px 8px;border:1px solid #8b4545;background:#321b1d;color:#f0b4a9;border-radius:6px;font:bold 10px Arial}.deleteSave:disabled{opacity:.25}
+#pause .dialog{width:min(330px,90%)}
+#inventory{font:10px Arial;color:#b7aa92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bagList{display:grid;gap:6px;max-height:42vh;overflow:auto;text-align:left;margin:8px 0}
+.bagRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:7px 8px;border:1px solid #49402f;border-radius:6px;background:#111419;font:12px Arial}
+.bagRow small{display:block;color:#9e927c;margin-top:3px}
+.bagRow button{padding:6px 10px;font-size:11px}
+.bagEmpty{padding:15px;color:#9e927c;text-align:center;font:12px Arial}
+#bagFilters{grid-template-columns:repeat(3,1fr);margin:8px 0}
+#saveSlots{display:grid;gap:7px;max-height:42vh;overflow:auto}
+.saveSlot{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:9px;border:1px solid #62543b;background:#171b1d;color:#e8d8b8;border-radius:6px}
+.saveSlot small{display:block;color:#a99b80;font-size:10px;margin-top:3px}
+.saveSlot strong{font-size:12px}
+#bagFilters button{font-size:10px;padding:7px 4px}
+
+#mapInfoBtn{position:absolute;right:9px;top:auto;bottom:38px;z-index:8;padding:6px 10px;font: bold 11px Arial;background:#171b20dd;border:1px solid #d0ad70;color:#f4d99e}
+#mapInfoPanel{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:12px;background:#050609e8}
+#mapInfoPanel .dialog{width:min(360px,94%);max-height:92%;text-align:left}
+#mapInfoPanel h1{text-align:center;font-size:22px}
+.mapInfoList{display:grid;gap:7px;margin:12px 0}
+.mapInfoRow{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid #49402f;border-radius:6px;background:#101419;font:12px Arial;color:#e8dfce}
+.mapInfoKey{width:28px;height:26px;flex:none;display:grid;place-items:center;border-radius:5px;font:bold 13px Arial;color:#101212}
+.mapInfoNote{font:11px/1.45 Arial;color:#b9ae9a}
+
+@media (max-width:560px){
+ #app{padding:5px;gap:5px}
+ header{height:29px}
+ #hud{grid-template-columns:1fr 1fr 1fr}
+ #hud .stat:last-child{display:none}
+ #bottom{grid-template-columns:1fr auto;min-height:72px}
+ #actions{grid-template-columns:repeat(3,minmax(55px,1fr))}
+ #actions button{padding:6px 2px;font-size:11px}
+ #move{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,30px)}
+ #move button{font-size:13px}
+ /* Keep the complete game interface inside the phone viewport. */
+ #app{min-height:0;height:100dvh;overflow:hidden}
+ #viewWrap{flex:1 1 0%;height:auto;min-height:0;max-height:none;width:105%;margin-left:-2.5%}
+ #hud{flex:none;gap:4px}
+ #hud .stat{padding:4px 5px}
+ #bottom{flex:none;min-height:0;gap:5px}
+ #actions{grid-template-rows:repeat(3,minmax(0,1fr));gap:5px}
+ #actions button{min-height:0;padding:6px 3px;font-size:11px;line-height:1.08}
+ #move{grid-template-columns:repeat(3,35px);grid-template-rows:repeat(2,31px);gap:3px}
+}
+@media (max-height:520px) and (orientation:landscape){\n #viewWrap{flex-basis:50dvh;height:50dvh;max-height:50dvh;min-height:150px}
+ #app{padding:4px;gap:4px}
+ header{height:25px}
+ #bottom{min-height:57px}
+ #actions button{padding:4px;font-size:10px}
+ #move{grid-template-columns:repeat(3,31px);grid-template-rows:repeat(2,24px)}
+}
+
+#healthGameOver{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(0,0,0,0);transition:background 2.2s ease;pointer-events:auto}
+#healthGameOver.fade{display:flex;background:rgba(0,0,0,.98)}
+#healthGameOver .message{color:#d8c7a6;font-family:Georgia,serif;font-size:clamp(26px,5vw,44px);line-height:1.35;letter-spacing:1px;text-shadow:0 2px 14px #000;opacity:0;transition:opacity 1.4s ease 1.2s}
+#healthGameOver.fade .message{opacity:1}
+#healthGameOver .menuReturn{margin-top:24px;padding:12px 22px;border:1px solid #94744c;border-radius:6px;background:#29231e;color:#e5d4b2;font:600 14px Georgia,serif;letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity 1.4s ease 2.2s}
+#healthGameOver.fade .menuReturn{opacity:1;pointer-events:auto}
+
+/* The final liberation sequence: a calm forest replaces the catacombs. */
+#endingScene{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#27302d 0%,#080b10 72%);color:#fff;text-align:center;padding:22px}
+#endingScene.show{display:flex;animation:endingFadeIn 1.8s ease both}
+#endingScene .endingForest{position:absolute;inset:0;opacity:0;transition:opacity 3s ease;background:linear-gradient(180deg,#9bc7d0 0%,#d8d6a8 47%,#6b9b61 48%,#315d3b 100%)}
+#endingScene.forest-arrival .endingForest{opacity:1}
+#endingScene .sunrise{position:absolute;width:34vmin;height:34vmin;max-width:260px;max-height:260px;border-radius:50%;background:#fff0b0;filter:blur(2px);top:9%;left:58%;box-shadow:0 0 70px #fff0a0}
+#endingScene .hill{position:absolute;bottom:15%;width:120%;height:40%;left:-10%;border-radius:50% 50% 0 0;background:#5e985d}
+#endingScene .hill.back{bottom:21%;background:#83ae72;transform:translateX(-15%)}
+#endingScene .forestTree{position:absolute;bottom:15%;width:0;height:0;border-left:clamp(35px,6vw,85px) solid transparent;border-right:clamp(35px,6vw,85px) solid transparent;border-bottom:clamp(100px,20vw,245px) solid #254d37;filter:drop-shadow(8px 8px 0 rgba(20,50,33,.2))}
+#endingScene .forestTree:after{content:'';position:absolute;left:calc(clamp(35px,6vw,85px)*-.13);top:clamp(90px,18vw,220px);width:clamp(12px,2vw,24px);height:clamp(38px,6vw,70px);background:#684d36}
+#endingScene .treeA{left:5%}#endingScene .treeB{right:7%;transform:scale(.82);transform-origin:bottom}
+#endingScene .cottage{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);width:clamp(150px,25vw,280px);height:clamp(95px,16vw,165px);background:#e8d5a9;border:5px solid #6c5238;box-shadow:0 10px 24px #203c2c}
+#endingScene .cottage:before{content:'';position:absolute;left:-9%;top:-43%;width:118%;height:58%;background:#704b39;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#endingScene .cottage:after{content:'';position:absolute;left:43%;bottom:0;width:18%;height:54%;background:#76523a;border:3px solid #4d392b}
+#endingScene .window{position:absolute;left:13%;top:24%;width:20%;height:27%;background:#9ac8ce;border:4px solid #76523a}
+#endingScene .spirit{position:absolute;z-index:2;bottom:-12%;left:var(--sx);width:clamp(16px,2.4vw,27px);height:clamp(24px,3.8vw,42px);border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#d7f8ff 38%,rgba(145,218,255,.2) 75%,transparent 100%);filter:drop-shadow(0 0 12px #c5f5ff);animation:spiritRise var(--dur) ease-in var(--delay) both}
+#endingScene .spirit:after{content:' ';position:absolute;left:20%;top:75%;width:60%;height:65%;border-radius:0 0 50% 50%;background:linear-gradient(#c9f5ff,transparent)}
+#endingScene .endingCopy{position:relative;z-index:4;max-width:720px;padding:24px 28px;border:1px solid rgba(255,244,204,.42);border-radius:16px;background:rgba(7,13,16,.72);box-shadow:0 12px 50px #0008;backdrop-filter:blur(5px);transition:background 2s ease}
+#endingScene.forest-arrival .endingCopy{background:rgba(24,52,36,.78)}
+#endingScene h1{font:700 clamp(28px,5vw,54px) Georgia,serif;color:#f4dfae;margin:0 0 14px;text-shadow:0 3px 14px #000}
+#endingScene p{font:clamp(15px,2.2vw,20px) Georgia,serif;line-height:1.55;margin:8px 0;color:#f5efdc}
+#endingScene .playAgain{display:none;margin-top:18px;padding:13px 25px;border:1px solid #e8d19b;border-radius:8px;background:#315a3b;color:#fff4d8;font:700 16px Georgia,serif;cursor:pointer}
+#endingScene.ready .playAgain{display:inline-block;animation:endingFadeIn 1s ease both}
+@keyframes endingFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spiritRise{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}55%{transform:translate(var(--drift),-58vh) scale(1.05);opacity:.95}100%{transform:translate(var(--drift),-125vh) scale(.72);opacity:0}}
+@media(max-width:600px){#endingScene .endingCopy{padding:18px 16px}#endingScene .cottage{bottom:18%}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><strong>THE RISEN CATACOMB</strong><small>JOYBIT GAMES · TEST BUILD 1.1</small></header>
+<div id="viewWrap">
+ <canvas id="view"></canvas>
+ <div id="cinematicIntro" aria-hidden="true">
+  <canvas id="introCanvas"></canvas>
+  <div id="introCaption"></div>
+ </div>
+ <div id="ouchText" aria-live="polite">OUCH!</div><div id="message">The stones remember every footstep...</div><div id="floorTag">CATACOMBS LEVEL 1</div>
+ <button id="mapInfoBtn" type="button" aria-label="Map information">ⓘ MAP INFO</button>
+ <div id="floorPrompt" class="modalPanel" style="z-index:30">
+  <div class="dialog">
+   <h1>CHOOSE YOUR PATH</h1>
+   <p id="floorPromptText">The stairwell leads up and down. Which way will you go?</p>
+   <div class="choices">
+    <button id="floorDownBtn">⬇ GO DOWN</button>
+    <button id="floorUpBtn">⬆ GO UP</button>
+    <button id="floorLaterBtn">STAY HERE</button>
+   </div>
+  </div>
+ </div>
+ <div id="mapInfoPanel" role="dialog" aria-modal="true" aria-labelledby="mapInfoTitle">
+  <div class="dialog">
+   <h1 id="mapInfoTitle">HOW TO READ THE MAP</h1>
+   <p class="mapInfoNote">This map shows only the floor you are exploring now. It updates as you move and when you enter another floor.</p>
+   <div class="mapInfoList">
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#35b8e8">E</span><span><b>Entrance</b><br>Bottom-right corner of the first chamber.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#ff9c42">X</span><span><b>Exit</b><br>Bottom-right corner of the last chamber. On Level 10, it marks the final treasure chest.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#ffe45c">●</span><span><b>You</b><br>Your current position. The small line shows which way you face.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#8ed17b">F</span><span><b>Food</b><br>A food item is waiting here.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#5bd6d0">P</span><span><b>Potion</b><br>A potion is waiting here.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#f4d45d">K</span><span><b>Key</b><br>A key is waiting here.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#c49aff">W</span><span><b>Weapon</b><br>A weapon is waiting here.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#e9c35d">$</span><span><b>Coin</b><br>Coins are waiting here.</span></div>
+    <div class="mapInfoRow"><span class="mapInfoKey" style="background:#ff9c42">C</span><span><b>Chest</b><br>A chest is waiting here.</span></div>
+   </div>
+   <p class="mapInfoNote">Dark squares are walls. Lighter squares are walkable rooms and corridors. Markers disappear after you collect or search the item.</p>
+   <button id="closeMapInfo" type="button" style="width:100%">GOT IT</button>
+  </div>
+ </div>
+ <div id="overlay"><div class="dialog" id="startDialog">
+  <h1>THE RISEN CATACOMB</h1><p>A first-person dungeon adventure. Choose one hero. Enter alone.</p>
+  <div class="choices" id="heroChoices">
+   <button data-hero="Fighter" class="selected">⚔ Fighter<br><small>Strong · 120 HP</small></button>
+   <button data-hero="Magician">✦ Magician<br><small>Magic · 80 HP</small></button>
+   <button data-hero="Cleric">✚ Cleric<br><small>Balanced · 100 HP</small></button>
+   <button data-hero="Rogue">♜ Rogue<br><small>Quick · 90 HP</small></button>
+  </div>
+  <button id="startBtn" style="width:100%">ENTER THE DUNGEON</button>
+ </div></div>
+ <div id="inventoryPanel" class="modalPanel"><div class="dialog">
+  <h1>INVENTORY</h1>
+  <div class="choices" id="bagFilters">
+   <button data-filter="All" class="selected">ALL</button>
+   <button data-filter="Food">FOOD</button>
+   <button data-filter="Potions">POTIONS</button>
+   <button data-filter="Keys">KEYS</button>
+   <button data-filter="Other">OTHER</button>
+  </div>
+  <div id="bagList" class="bagList"><p>Your bag is empty.</p></div>
+  <p id="bagContents" style="font-size:11px;color:#8f836e"></p>
+  <button id="closeInventory">CLOSE</button>
+ </div></div>
+ <div id="weaponPanel" class="modalPanel"><div class="dialog"><h1>WEAPONS</h1>
+ <p id="weaponEquipped">Currently equipped: Iron Axe</p>
+ <div class="choices" id="weaponChoices"></div>
+ <button id="closeWeapon">CLOSE</button></div></div>
+ <div id="armourPanel" class="modalPanel"><div class="dialog">
+  <h1>ARMOUR</h1><p id="armourEquipped">Currently wearing: None</p>
+  <div id="armourChoices" class="choices"></div>
+  <button id="closeArmour">CLOSE</button>
+ </div></div>
+ <div id="savePanel" class="modalPanel" style="z-index:10000">
+  <div class="dialog">
+   <h1 id="slotHeading">SAVE GAME</h1>
+   <p>Choose a disc slot for your adventure.</p>
+   <div id="saveSlots"></div>
+   <div class="choices" style="margin-top:8px">
+    <button id="saveModeBtn">SAVE</button>
+    <button id="loadModeBtn">LOAD</button>
+    <button id="closeSlots">CLOSE</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="hud">
+ <div class="stat"><label><span>HEALTH</span><b id="hpText">120 / 120</b></label><div class="track"><div class="fill" id="hpFill"></div></div></div>
+ <div class="stat"><label><span>ENERGY</span><b id="enText">45 / 100</b></label><div class="track"><div class="fill" id="energyFill"></div></div></div>
+ <div class="stat"><label><span>FOE</span><b id="foeText">—</b></label><div class="track"><div class="fill" id="enemyFill" style="width:0%"></div></div></div>
+ <div class="stat"><label><span>CATACOMBS LEVEL</span><b id="depthText">1</b></label><div id="inventory">Weapon: Iron Axe</div></div>
+</div>
+<div id="bottom">
+ <div id="actions">
+  <button id="attackBtn">⚔ ATTACK</button><button id="spellBtn">✦ SPELL</button><button id="searchBtn">⌕ SEARCH</button><button id="inventoryBtn">▤ BAG</button><button id="weaponBtn">⚔ WEAPON</button><button id="armourBtn">🛡 ARMOUR</button><button id="saveOpenBtn">▣ SAVE / LOAD</button><button id="soundBtn">♪ SOUND ON</button>
+ </div>
+ <div id="move">
+  <span></span><button data-act="forward">▲</button><span></span>
+  <button data-act="left">↶</button><button data-act="back">▼</button><button data-act="right">↷</button>
+ </div>
+</div>
+</div>
+<div id="healthGameOver" aria-live="assertive"><div><div class="message">Welcome to the catacombs!</div><button id="returnGameMenu" class="menuReturn" type="button">BACK TO GAME MENU</button></div></div>
+<div id="endingScene" aria-live="polite">
+ <div class="endingForest"><div class="sunrise"></div><div class="hill back"></div><div class="hill"></div><div class="forestTree treeA"></div><div class="forestTree treeB"></div><div class="cottage"><div class="window"></div></div></div>
+ <div class="spirit" style="--sx:8%;--drift:14vw;--dur:8s;--delay:.1s"></div><div class="spirit" style="--sx:17%;--drift:-10vw;--dur:9s;--delay:.5s"></div><div class="spirit" style="--sx:27%;--drift:12vw;--dur:7.5s;--delay:.8s"></div><div class="spirit" style="--sx:38%;--drift:-14vw;--dur:8.5s;--delay:.2s"></div><div class="spirit" style="--sx:49%;--drift:9vw;--dur:9.5s;--delay:1s"></div><div class="spirit" style="--sx:60%;--drift:-12vw;--dur:8s;--delay:.4s"></div><div class="spirit" style="--sx:72%;--drift:15vw;--dur:9s;--delay:.7s"></div><div class="spirit" style="--sx:83%;--drift:-9vw;--dur:7.8s;--delay:.3s"></div><div class="spirit" style="--sx:93%;--drift:8vw;--dur:9.2s;--delay:1.2s"></div>
+ <div class="endingCopy"><h1 id="endingTitle">THE CURSE IS BROKEN</h1><p id="endingText">The spirits rise from the darkness, finally free.</p><p id="endingReward"></p><button class="playAgain" id="playAgainBtn" type="button">↻ PLAY AGAIN</button></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const mapInfoPanel=$('mapInfoPanel');
+let pendingFloor=false;
+function askToDescend(){
+ if(floor>=10){say('The final treasure chamber lies ahead. Search the enormous chest!');return;}
+ pendingFloor=true;paused=true;
+ $('floorPromptText').textContent='You found the stairwell. Choose whether to go down or up.';
+ $('floorDownBtn').style.display='';$('floorDownBtn').disabled=false;
+ $('floorUpBtn').style.display='';$('floorUpBtn').disabled=floor<=1;
+ $('floorPrompt').style.display='flex';
+}
+function changeFloor(direction){
+ if(!pendingFloor)return;
+ if(direction==='up'&&floor<=1){say('There are no stairs leading above Catacombs Level 1.');return;}
+ if(direction==='down'&&floor>=10){say('This is the final level. The treasure chest awaits!');return;}
+ pendingFloor=false;SFX.floorChange(direction);floor=Math.max(1,Math.min(10,floor+(direction==='down'?1:-1)));
+ generateDungeon();$('floorPrompt').style.display='none';paused=false;
+ say(direction==='down'?'You descend to CATACOMBS LEVEL '+floor+'.':'You climb up to CATACOMBS LEVEL '+floor+'.');
+ ui();draw();
+}
+$('floorDownBtn').addEventListener('click',()=>changeFloor('down'));
+$('floorUpBtn').addEventListener('click',()=>changeFloor('up'));
+$('floorLaterBtn').addEventListener('click',()=>{
+ pendingFloor=false;$('floorPrompt').style.display='none';paused=false;
+ say('You decide to explore this floor a little longer.');ui();draw();
+});
+
+$('mapInfoBtn').addEventListener('click',()=>{mapInfoPanel.style.display='flex';});
+$('closeMapInfo').addEventListener('click',()=>{mapInfoPanel.style.display='none';});
+mapInfoPanel.addEventListener('click',e=>{if(e.target===mapInfoPanel)mapInfoPanel.style.display='none';});
+
+// Procedural retro dungeon sound effects (Web Audio; starts after the first user gesture).
+let audioCtx=null,sfxEnabled=true;
+function audioReady(){
+ if(!sfxEnabled)return null;
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;
+ }catch(e){return null;}
+}
+function tone(freq,duration,type='sine',volume=.045,slide=0,delay=0){
+ const ac=audioReady();if(!ac)return;
+ const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+ o.type=type;o.frequency.setValueAtTime(Math.max(30,freq),t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+duration);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+duration+.02);
+}
+function introScream(delay=0){
+ const ac=audioReady();if(!ac)return;
+ const t=ac.currentTime+delay,duration=2.15;
+ // Layered, wavering formant-like tones and filtered breath noise create a brief horror shriek.
+ const master=ac.createGain();master.gain.setValueAtTime(.0001,t);
+ master.gain.linearRampToValueAtTime(.105,t+.18);
+ master.gain.setValueAtTime(.085,t+.72);
+ master.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ const voice=ac.createOscillator(),vibrato=ac.createOscillator(),vibratoGain=ac.createGain();
+ const voiceGain=ac.createGain(),formant=ac.createBiquadFilter();
+ voice.type='sawtooth';voice.frequency.setValueAtTime(520,t);
+ voice.frequency.exponentialRampToValueAtTime(880,t+.42);
+ voice.frequency.exponentialRampToValueAtTime(410,t+1.55);
+ vibrato.type='sine';vibrato.frequency.value=6.2;vibratoGain.gain.value=24;
+ vibrato.connect(vibratoGain);vibratoGain.connect(voice.frequency);
+ formant.type='bandpass';formant.frequency.setValueAtTime(1250,t);formant.frequency.linearRampToValueAtTime(1850,t+.45);formant.frequency.linearRampToValueAtTime(900,t+1.7);formant.Q.value=1.1;
+ voiceGain.gain.value=.42;voice.connect(formant);formant.connect(voiceGain);voiceGain.connect(master);master.connect(ac.destination);
+ const n=Math.floor(ac.sampleRate*duration),buf=ac.createBuffer(1,n,ac.sampleRate),data=buf.getChannelData(0);
+ for(let i=0;i<n;i++){const fade=Math.min(1,i/(ac.sampleRate*.08),((n-i)/(ac.sampleRate*.32)));data[i]=(Math.random()*2-1)*Math.max(0,fade)*.22;}
+ const src=ac.createBufferSource(),noiseFilter=ac.createBiquadFilter(),noiseGain=ac.createGain();
+ src.buffer=buf;noiseFilter.type='bandpass';noiseFilter.frequency.value=1450;noiseFilter.Q.value=.7;
+ noiseGain.gain.value=.34;src.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(master);
+ voice.start(t);vibrato.start(t);src.start(t);
+ voice.stop(t+duration);vibrato.stop(t+duration);src.stop(t+duration);
+}
+function noiseBurst(duration=.12,volume=.035,filter=700,delay=0){
+ const ac=audioReady();if(!ac)return;
+ const n=Math.max(1,Math.floor(ac.sampleRate*duration)),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+ src.buffer=buf;f.type='lowpass';f.frequency.value=filter;g.gain.value=volume;
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start(ac.currentTime+delay);src.stop(ac.currentTime+delay+duration);
+}
+let dreadMusicNodes=[];
+function startDreadMusic(){
+ if(!sfxEnabled||dreadMusicNodes.length)return;
+ const ac=audioReady();if(!ac)return;
+ // A restrained horror-film bed: dissonant string-like tones, distant wind and a slow pulse.
+ const master=ac.createGain();master.gain.value=.0001;master.gain.setTargetAtTime(.22,ac.currentTime,2.2);master.connect(ac.destination);
+
+ const padFilter=ac.createBiquadFilter(),padGain=ac.createGain();
+ padFilter.type='lowpass';padFilter.frequency.value=720;padFilter.Q.value=.7;padGain.gain.value=.10;
+ padFilter.connect(padGain);padGain.connect(master);
+ const padA=ac.createOscillator(),padB=ac.createOscillator(),padC=ac.createOscillator();
+ padA.type='sawtooth';padA.frequency.value=110;
+ padB.type='sawtooth';padB.frequency.value=116.54;padB.detune.value=-3;
+ padC.type='triangle';padC.frequency.value=174.61;padC.detune.value=5;
+ padA.connect(padFilter);padB.connect(padFilter);padC.connect(padFilter);
+ padA.start();padB.start();padC.start();
+
+ const swell=ac.createOscillator(),swellDepth=ac.createGain();
+ swell.type='sine';swell.frequency.value=.045;swellDepth.gain.value=260;
+ swell.connect(swellDepth);swellDepth.connect(padFilter.frequency);swell.start();
+
+ // Soft, airy wind-like noise with a slow-moving filter.
+ const windBuffer=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),windData=windBuffer.getChannelData(0);
+ for(let n=0;n<windData.length;n++)windData[n]=(Math.random()*2-1)*.7;
+ const wind=ac.createBufferSource(),windFilter=ac.createBiquadFilter(),windGain=ac.createGain();
+ wind.buffer=windBuffer;wind.loop=true;windFilter.type='bandpass';windFilter.frequency.value=620;windFilter.Q.value=.55;windGain.gain.value=.026;
+ wind.connect(windFilter);windFilter.connect(windGain);windGain.connect(master);wind.start();
+ const windLfo=ac.createOscillator(),windDepth=ac.createGain();
+ windLfo.type='sine';windLfo.frequency.value=.035;windDepth.gain.value=390;
+ windLfo.connect(windDepth);windDepth.connect(windFilter.frequency);windLfo.start();
+
+ // A distant, hollow low note; deliberately gentle rather than a loud buzzing bass.
+ const low=ac.createOscillator(),lowFilter=ac.createBiquadFilter(),lowGain=ac.createGain();
+ low.type='sine';low.frequency.value=55;lowFilter.type='lowpass';lowFilter.frequency.value=125;lowGain.gain.value=.055;
+ low.connect(lowFilter);lowFilter.connect(lowGain);lowGain.connect(master);low.start();
+
+ // Slow heartbeat-like swell, without rhythmic pumping of the whole soundtrack.
+ const pulse=ac.createOscillator(),pulseDepth=ac.createGain();
+ pulse.type='sine';pulse.frequency.value=.12;pulseDepth.gain.value=.018;
+ pulse.connect(pulseDepth);pulseDepth.connect(lowGain.gain);pulse.start();
+
+ dreadMusicNodes=[master,padFilter,padGain,padA,padB,padC,swell,swellDepth,wind,windFilter,windGain,windLfo,windDepth,low,lowFilter,lowGain,pulse,pulseDepth];
+}
+function stopDreadMusic(){
+ if(!dreadMusicNodes.length)return;
+ const ac=audioCtx, nodes=dreadMusicNodes;dreadMusicNodes=[];
+ if(ac){try{nodes[0].gain.setTargetAtTime(.0001,ac.currentTime,.18);setTimeout(()=>nodes.slice(1).forEach(n=>{try{if(n.stop)n.stop();if(n.disconnect)n.disconnect();}catch(e){}}),900);}catch(e){}}
+}
+function combatImpact(){
+ const wrap=$('viewWrap');if(!wrap)return;
+ wrap.classList.remove('combat-impact');void wrap.offsetWidth;wrap.classList.add('combat-impact');
+ setTimeout(()=>wrap.classList.remove('combat-impact'),320);
+}
+const SFX={
+ step(){
+  noiseBurst(.27,.55,390);tone(68,.26,'triangle',.375,-32,.018);
+  noiseBurst(.16,.30,145,.025);tone(40,.22,'sine',.225,-13,.045);
+ },
+ turn(){tone(260,.11,'triangle',.025,-110);noiseBurst(.08,.012,1100);},
+ wall(){noiseBurst(.19,.065,260);tone(95,.22,'sawtooth',.045,-45);},
+ hit(){noiseBurst(.20,.085,1250);tone(105,.22,'square',.045,-62);tone(48,.30,'sine',.075,-18,.015);noiseBurst(.08,.035,2600,.02);},
+ spell(){tone(420,.18,'sine',.04,380);tone(760,.22,'triangle',.025,-260,.08);},
+ hurt(){tone(92,.32,'sawtooth',.065,-58);tone(42,.34,'sine',.07,-15,.025);noiseBurst(.22,.055,520);},
+ floorChange(direction){
+  const down=direction==='down',base=down?105:145;
+  for(let n=0;n<5;n++){
+   const delay=n*.24,frequency=base+(down?-n*13:n*16);
+   noiseBurst(.24,3.5625,down?260:420,delay);
+   tone(frequency,.38,'triangle',2.8125,down?-frequency*.38:frequency*.28,delay+.015);
+   tone(45+(n%2)*6,.46,'sine',1.78125,-15,delay+.07);
+   noiseBurst(.12,1.875,down?150:230,delay+.10);
+  }
+  noiseBurst(.85,2.4375,down?180:300,1.02);
+ },
+ roomCreak(){
+  noiseBurst(.72,.055,420);
+  tone(118,.95,'sawtooth',.035,-88,.04);
+  tone(43,1.15,'sine',.065,-18,.12);
+  tone(510,.42,'triangle',.012,-430,.32);
+ },
+ roomWhisper(){
+  noiseBurst(.9,.032,1450,.04);
+  tone(265,.72,'sine',.018,-205,.08);
+  tone(188,.85,'triangle',.012,-130,.24);
+ },
+ chainRattle(){
+  for(let n=0;n<4;n++){
+   tone(720+n*95,.10,'triangle',.018,-280,n*.075);
+   noiseBurst(.07,.025,2100,n*.075);
+  }
+ },
+ monster(){noiseBurst(.48,.095,360);tone(72,.72,'sawtooth',.085,-42);tone(38,.9,'sine',.09,-13,.05);tone(920,.22,'sawtooth',.025,-620,.12);},
+ dead(){noiseBurst(.62,.12,520);tone(680,.72,'sawtooth',.055,-590,.015);tone(310,.88,'sine',.065,-245,.08);tone(96,.72,'sawtooth',.10,-66,.34);tone(42,1.05,'sine',.11,-18,.52);noiseBurst(.38,.075,170,.58);tone(740,.38,'triangle',.028,-520,.62);},
+ pickup(){tone(520,.09,'triangle',.03,160);tone(780,.12,'sine',.025,120,.09);},
+ search(){noiseBurst(.16,.025,950);tone(180,.1,'triangle',.018,45);},
+ save(){tone(440,.1,'triangle',.03,110);tone(660,.15,'sine',.03,140,.1);},
+ load(){tone(330,.12,'sine',.03,180);tone(520,.16,'triangle',.025,200,.12);},
+};
+
+let hero='Fighter',hp=120,maxHp=120,energy=45,spellLevel=1,floor=1,dir=0,x=1,y=1,monster=null,bag=[],kills=0,steps=0,paused=false,started=false,weapon='Iron Axe',armour='None';
+let transition=null,moveLocked=false,bagFilter='All',chestFound=false;
+let finalChestOpened=false,finalBossDefeated=false,endingStarted=false;
+let attackVisual=null,damagePopup=null;
+let roomObjects={},roomKinds={},roomSeed=0,roomLootAvailable=false,monsterAlert=0;
+let floorEntrance={x:4,y:4},floorExit={x:4,y:4};
+const roomStyles=[
+ {name:'Burial Chamber',wall:'#39332d',floor:'#29231e',trim:'#94744c',torch:true},
+ {name:'Flooded Crypt',wall:'#29363a',floor:'#202c30',trim:'#64858a',torch:false},
+ {name:'Collapsed Hall',wall:'#40372d',floor:'#30271f',trim:'#a08055',torch:true},
+ {name:'Forgotten Shrine',wall:'#37313e',floor:'#292431',trim:'#9a805e',torch:true},
+ {name:'Bone Gallery',wall:'#45413a',floor:'#302d29',trim:'#a69a7c',torch:false},
+ {name:'Mossy Cavern',wall:'#29362c',floor:'#20291f',trim:'#70805b',torch:true}
+];
+const floorObjects=['🦴','🪙','🍞','🧪','🔑','📦','🗡️'];
+let map=[];
+function generateDungeon(){
+ const size=61,grid=Array.from({length:size},()=>Array(size).fill('#'));
+ const rooms=[];
+ // Floor 1 starts with one chamber; one more chamber is added every two floors.
+ for(let i=0;i<1+Math.floor((floor-1)/2);i++){
+  const rw=4+Math.floor(Math.random()*7),rh=4+Math.floor(Math.random()*7);
+  let rx,ry;
+  if(floor>=3&&rooms.length){
+   // From Catacombs Level 3 onward, place each new chamber just a short
+   // corridor away from the previous chamber (about 2–4 floor tiles).
+   const prev=rooms[rooms.length-1],candidates=[];
+   for(let gap=2;gap<=4;gap++){
+    candidates.push(
+     {x:prev.rx+prev.rw+gap,y:prev.ry+Math.floor((prev.rh-rh)/2)},
+     {x:prev.rx-rw-gap,y:prev.ry+Math.floor((prev.rh-rh)/2)},
+     {x:prev.rx+Math.floor((prev.rw-rw)/2),y:prev.ry+prev.rh+gap},
+     {x:prev.rx+Math.floor((prev.rw-rw)/2),y:prev.ry-rh-gap}
+    );
+   }
+   for(let attempt=0;attempt<160&&candidates.length;attempt++){
+    const pick=candidates.splice(Math.floor(Math.random()*candidates.length),1)[0];
+    if(!pick)break;
+    const inside=pick.x>=1&&pick.y>=1&&pick.x+rw<size-1&&pick.y+rh<size-1;
+    const clear=rooms.every(r=>pick.x+rw+1<=r.rx||r.rx+r.rw+1<=pick.x||pick.y+rh+1<=r.ry||r.ry+r.rh+1<=pick.y);
+    if(inside&&clear){rx=pick.x;ry=pick.y;break;}
+   }
+  }
+  // Keep the original placement behavior as a safe fallback, and unchanged on Levels 1–2.
+  if(rx===undefined||ry===undefined){
+   rx=1+Math.floor(Math.random()*(size-rw-2));
+   ry=1+Math.floor(Math.random()*(size-rh-2));
+  }
+  for(let yy=ry;yy<ry+rh;yy++)for(let xx=rx;xx<rx+rw;xx++)grid[yy][xx]='.';
+  const cx=rx+Math.floor(rw/2),cy=ry+Math.floor(rh/2);
+  if(rooms.length){
+   let prev=rooms[rooms.length-1],px=prev.cx,py=prev.cy;
+   while(px!==cx){grid[py][px]='.';px+=cx>px?1:-1;}
+   while(py!==cy){grid[py][px]='.';py+=cy>py?1:-1;}
+  }
+  rooms.push({cx,cy,rx,ry,rw,rh});
+ }
+ // Choose random entrance and exit tiles from safe room interiors.
+ // Room borders, walls, corridors and reserved perimeter spaces are excluded.
+ const safeRoomTiles=[];
+ rooms.forEach((room,roomIndex)=>{
+  for(let yy=room.ry+1;yy<room.ry+room.rh-1;yy++){
+   for(let xx=room.rx+1;xx<room.rx+room.rw-1;xx++){
+    if(grid[yy][xx]==='.')safeRoomTiles.push({x:xx,y:yy,roomIndex});
+   }
+  }
+ });
+ // Defensive fallback: use any walkable floor tile if a very small room
+ // leaves no interior candidates.
+ if(!safeRoomTiles.length){
+  for(let yy=1;yy<size-1;yy++)for(let xx=1;xx<size-1;xx++)
+   if(grid[yy][xx]==='.')safeRoomTiles.push({x:xx,y:yy,roomIndex:-1});
+ }
+ const shuffled=safeRoomTiles.slice();
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ const entrancePick=shuffled[0]||{x:rooms[0].cx,y:rooms[0].cy};
+ // Prefer an exit in a different room when possible, and never reuse the entrance tile.
+ const exitChoices=shuffled.filter(t=>!(t.x===entrancePick.x&&t.y===entrancePick.y));
+ const differentRoom=exitChoices.filter(t=>t.roomIndex!==entrancePick.roomIndex);
+ const exitPool=differentRoom.length?differentRoom:exitChoices;
+ const exitPick=exitPool[0]||{x:rooms[rooms.length-1].cx,y:rooms[rooms.length-1].cy};
+ floorEntrance={x:entrancePick.x,y:entrancePick.y};
+ floorExit={x:exitPick.x,y:exitPick.y};
+
+ // Keep both markers on walkable floor and verify a path exists between them.
+ grid[floorEntrance.y][floorEntrance.x]='.';
+ grid[floorExit.y][floorExit.x]='.';
+ const seen=new Set([floorEntrance.x+','+floorEntrance.y]),queue=[floorEntrance];
+ let connected=false;
+ for(let qi=0;qi<queue.length;qi++){
+  const p=queue[qi];
+  if(p.x===floorExit.x&&p.y===floorExit.y){connected=true;break;}
+  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const nx=p.x+dx,ny=p.y+dy,key=nx+','+ny;
+   if(nx>0&&ny>0&&nx<size-1&&ny<size-1&&grid[ny][nx]==='.'&&!seen.has(key)){
+    seen.add(key);queue.push({x:nx,y:ny});
+   }
+  }
+ }
+ if(!connected){
+  let px=floorEntrance.x,py=floorEntrance.y;
+  while(px!==floorExit.x){px+=floorExit.x>px?1:-1;grid[py][px]='.';}
+  while(py!==floorExit.y){py+=floorExit.y>py?1:-1;grid[py][px]='.';}
+ }
+ map=grid.map(row=>row.join(''));
+ roomObjects={};roomKinds={};roomSeed++;
+ rooms.forEach((r,i)=>{
+  // Give every chamber its own consistent visual identity across all its tiles.
+  const style=roomStyles[i%roomStyles.length];
+  for(let yy=r.ry;yy<r.ry+r.rh;yy++)for(let xx=r.rx;xx<r.rx+r.rw;xx++){
+   if(grid[yy][xx]==='.')roomKinds[xx+','+yy]=style;
+  }
+ });
+ for(let yy=1;yy<size-1;yy++)for(let xx=1;xx<size-1;xx++){
+  if(grid[yy][xx]==='.'){
+   const key=xx+','+yy;
+   if(!roomKinds[key])roomKinds[key]=roomStyles[(xx*7+yy*11+floor+roomSeed)%roomStyles.length];
+   const roll=Math.random();
+   roomObjects[key]=roll<.28?[]:roll<.48?[floorObjects[Math.floor(Math.random()*floorObjects.length)]]:[];
+  }
+ }
+ x=floorEntrance.x;y=floorEntrance.y;dir=0;
+ roomObjects[floorEntrance.x+','+floorEntrance.y]=[];
+ roomObjects[floorExit.x+','+floorExit.y]=[];
+ if(floor===10){
+  const finalKey=floorExit.x+','+floorExit.y;
+  roomObjects[finalKey]=['📦'];
+ }
+}
+generateDungeon();
+const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));draw()}
+window.addEventListener('resize',resize);
+function wall(a,b){return !map[b]||map[b][a]==='#'}
+function say(t){$('message').textContent=t}
+let ouchTimer=null;
+function showOuch(){
+ const el=$('ouchText');if(!el)return;
+ el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+ clearTimeout(ouchTimer);ouchTimer=setTimeout(()=>el.classList.remove('show'),700);
+}
+function draw(){
+ const w=canvas.width,h=canvas.height;if(!w||!h)return;
+ ctx.imageSmoothingEnabled=true;
+ if('imageSmoothingQuality' in ctx)ctx.imageSmoothingQuality='high';
+ ctx.lineJoin='round';ctx.lineCap='round';
+ const room=roomKinds[x+','+y]||roomStyles[(x*3+y*5+floor*7+roomSeed)%roomStyles.length];
+ // Camera animation: zoom through doorways and slide/turn smoothly between views.
+ let camScale=1,camX=0,camY=0,camRot=0,shade=0;
+ if(transition){
+  const raw=Math.min(1,(performance.now()-transition.started)/transition.duration);
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const e=ease(raw),out=transition.phase===0;
+  if(transition.action==='forward'){camScale=out?1+1.20*e:2.20-1.20*e;shade=out?e*.42:(1-e)*.42;}
+  else if(transition.action==='back'){camScale=out?1+.65*e:1.65-.65*e;camY=out?-h*.12*e:h*.12*(1-e);shade=out?e*.30:(1-e)*.30;}
+  else {const sign=transition.action==='right'?-1:1;
+   camX=out?sign*w*1.12*e:-sign*w*1.12*(1-e);
+   camRot=out?sign*.20*e:-sign*.20*(1-e);
+   camScale=out?1+.55*e:1.55-.55*e;shade=out?e*.32:(1-e)*.32;}
+ }
+ ctx.save();ctx.translate(w/2+camX,h/2+camY);ctx.rotate(camRot);ctx.scale(camScale,camScale);ctx.translate(-w/2,-h/2);
+ ctx.fillStyle='#11151a';ctx.fillRect(-w,-h,w*3,h*3);
+ let grad=ctx.createLinearGradient(0,0,0,h/2);grad.addColorStop(0,'#090d13');grad.addColorStop(1,room.wall);ctx.fillStyle=grad;ctx.fillRect(0,0,w,h/2);
+ ctx.fillStyle=room.floor;ctx.fillRect(0,h/2,w,h/2);
+ // Perspective corridor: nested wall planes, floor and ceiling edges
+ const cameraShift=((x*7+y*11+dir*19)%17-8)*w*.004;const pulse=transition?Math.sin((performance.now()-transition.started)/transition.duration*Math.PI*2):0;const cx=w/2+cameraShift,cy=h/2+pulse*h*.006;
+ for(let depth=4;depth>=0;depth--){
+  let scale=1/(depth+1),ww=w*(1.02-scale*.34),hh=h*(1.02-scale*.34),left=cx-ww/2,top=cy-hh/2;
+  const shade=Math.max(24,66-depth*9);
+  ctx.fillStyle=depth===0?room.wall:`rgb(${shade},${shade-5},${shade-9})`;
+  ctx.fillRect(left,top,ww,hh);
+  ctx.strokeStyle=depth===0?room.trim:`rgba(190,157,103,${.22-depth*.025})`;ctx.lineWidth=Math.max(1,w*.003);
+  ctx.strokeRect(left,top,ww,hh);
+  // stone joints
+  ctx.beginPath();ctx.moveTo(left,top+hh*.32);ctx.lineTo(left+ww,top+hh*.32);ctx.moveTo(left,top+hh*.68);ctx.lineTo(left+ww,top+hh*.68);ctx.stroke();
+  if(depth===0){ctx.fillStyle='#0a0c10';ctx.fillRect(left+ww*.22,top+hh*.12,ww*.56,hh*.78)}
+ }
+ // Distinct room dressing: the room name now determines visible architecture and decoration.
+ const roomKey=(room.name||'').toLowerCase();
+ if(roomKey.includes('mossy')){
+  // Moss patches and hanging vines across the stonework.
+  for(let i=0;i<13;i++){
+   const mx=(i*73%97)/100*w, my=(i*47%31)/100*h;
+   ctx.fillStyle=i%2?'rgba(75,112,59,.42)':'rgba(111,137,69,.30)';
+   ctx.beginPath();ctx.ellipse(mx,my,w*(.018+(i%3)*.008),h*(.012+(i%2)*.012),i*.7,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle='rgba(88,126,64,.75)';ctx.lineWidth=Math.max(2,w*.004);
+  for(let side of [1,-1]){ctx.beginPath();ctx.moveTo(cx+side*w*.39,cy-h*.34);ctx.quadraticCurveTo(cx+side*w*.31,cy-h*.08,cx+side*w*.36,cy+h*.05);ctx.stroke();}
+ }else if(roomKey.includes('flooded')){
+  ctx.fillStyle='rgba(64,130,148,.22)';ctx.fillRect(0,h*.72,w,h*.28);
+  ctx.strokeStyle='rgba(130,190,198,.45)';ctx.lineWidth=2;
+  for(let i=0;i<7;i++){const yy=h*(.75+i*.032);ctx.beginPath();ctx.ellipse(cx+(i%2?1:-1)*w*.12,yy,w*(.12+i*.015),h*.012,0,0,Math.PI*2);ctx.stroke();}
+ }else if(roomKey.includes('shrine')){
+  ctx.fillStyle='#82704d';ctx.fillRect(cx-w*.09,cy-h*.20,w*.18,h*.31);
+  ctx.fillStyle='#b9a477';ctx.fillRect(cx-w*.12,cy-h*.22,w*.24,h*.035);
+  ctx.fillStyle='rgba(220,180,104,.28)';ctx.beginPath();ctx.arc(cx,cy-h*.12,w*.13,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e7d5a5';ctx.font=`${Math.max(18,h*.08)}px serif`;ctx.textAlign='center';ctx.fillText('✦',cx,cy+h*.015);
+ }else if(roomKey.includes('bone')){
+  ctx.font=`${Math.max(17,h*.055)}px serif`;ctx.textAlign='center';ctx.fillStyle='rgba(224,215,190,.78)';
+  ctx.fillText('☠',w*.22,h*.43);ctx.fillText('☠',w*.78,h*.43);ctx.fillText('🦴',w*.5,h*.47);
+ }else if(roomKey.includes('collapsed')){
+  ctx.fillStyle='#62513d';
+  for(let i=0;i<8;i++){const bx=(i*37%91)/100*w,by=h*(.32+(i*19%18)/100);ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+w*.035,by+h*.025);ctx.lineTo(bx-w*.02,by+h*.04);ctx.closePath();ctx.fill();}
+ }else{
+  // Burial chamber: old burial niches and a worn stone sarcophagus.
+  ctx.fillStyle='rgba(12,13,15,.65)';ctx.fillRect(w*.12,h*.25,w*.12,h*.19);ctx.fillRect(w*.76,h*.25,w*.12,h*.19);
+  ctx.fillStyle='#71604b';ctx.fillRect(cx-w*.13,h*.68,w*.26,h*.08);
+  ctx.fillStyle='#9b8563';ctx.fillRect(cx-w*.15,h*.66,w*.30,h*.025);
+ }
+
+ // Additional room decoration: carved pillars, hanging chains, relics and room-specific ornaments.
+ // Purely visual: no changes to room generation, navigation, combat, controls or interactions.
+ ctx.save();
+ const decorSeed=(x*31+y*17+floor*13+roomSeed)>>>0;
+ const variant=n=>((decorSeed+n*37)%11)/10;
+ const wallY=h*.34,sideX=[w*.105,w*.895];
+ // Ornate side pillars with worn capitals and carved grooves frame every chamber.
+ sideX.forEach((px,side)=>{
+  const pw=w*.052,ph=h*.36,py=h*.22;
+  ctx.fillStyle='rgba(8,9,11,.58)';ctx.fillRect(px-pw*.58,py+ph*.08,pw*1.16,ph*.92);
+  ctx.fillStyle=room.trim||'#94744c';ctx.globalAlpha=.48;ctx.fillRect(px-pw*.5,py,pw,ph);
+  ctx.globalAlpha=.72;ctx.fillRect(px-pw*.72,py+ph*.02,pw*1.44,h*.025);
+  ctx.fillRect(px-pw*.62,py+ph*.18,pw*1.24,h*.012);
+  ctx.fillRect(px-pw*.62,py+ph*.78,pw*1.24,h*.012);
+  ctx.fillRect(px-pw*.72,py+ph*.91,pw*1.44,h*.025);
+  ctx.globalAlpha=.32;ctx.strokeStyle='#e2c99a';ctx.lineWidth=Math.max(1,w*.002);
+  for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(px-pw*.25+k*pw*.25,py+h*.045);ctx.lineTo(px-pw*.25+k*pw*.25,py+ph*.88);ctx.stroke();}
+  ctx.globalAlpha=1;
+ });
+ // Small engraved plaques and old wall reliefs vary from chamber to chamber.
+ const plaqueY=h*(.37+variant(1)*.045);
+ sideX.forEach((px,i)=>{
+  const pw=w*(.075+variant(i+2)*.018),ph=h*.115,py=plaqueY+(i? h*.045:0);
+  ctx.fillStyle='rgba(7,8,10,.72)';ctx.fillRect(px-pw/2,py,pw,ph);
+  ctx.strokeStyle='rgba(196,166,116,.58)';ctx.lineWidth=Math.max(1,w*.003);ctx.strokeRect(px-pw/2,py,pw,ph);
+  ctx.strokeStyle='rgba(196,166,116,.34)';ctx.lineWidth=Math.max(1,w*.0018);
+  ctx.beginPath();ctx.moveTo(px-pw*.34,py+ph*.5);ctx.lineTo(px,py+ph*.18);ctx.lineTo(px+pw*.34,py+ph*.5);ctx.lineTo(px,py+ph*.82);ctx.closePath();ctx.stroke();
+  ctx.fillStyle=roomKey.includes('bone')?'rgba(226,216,190,.78)':'rgba(220,190,135,.62)';
+  ctx.font=`${Math.max(13,h*.042)}px serif`;ctx.textAlign='center';
+  ctx.fillText(roomKey.includes('bone')?'☠':roomKey.includes('shrine')?'✦':roomKey.includes('flooded')?'♆':'⚒',px,py+ph*.66);
+ });
+ // Hanging chains and torn banners add depth above the side alcoves.
+ for(let side=0;side<2;side++){
+  const px=sideX[side]+(side? -w*.085:w*.085),top=h*.13,len=h*(.17+variant(side+4)*.08);
+  ctx.strokeStyle='rgba(155,147,128,.66)';ctx.lineWidth=Math.max(1.5,w*.003);
+  for(let link=0;link<7;link++){
+   const yy=top+len*link/7,xx=px+Math.sin(link*.9+decorSeed)*w*.006;
+   ctx.beginPath();ctx.ellipse(xx,yy,w*.007,h*.012,.15,0,Math.PI*2);ctx.stroke();
+  }
+  if(roomKey.includes('shrine')||roomKey.includes('burial')||roomKey.includes('bone')){
+   const by=top+len+ h*.025,bw=w*.07,bh=h*.15;
+   ctx.fillStyle=roomKey.includes('bone')?'#5c2522':'#512b2a';
+   ctx.beginPath();ctx.moveTo(px-bw/2,by);ctx.lineTo(px+bw/2,by);ctx.lineTo(px+bw*.42,by+bh*.78);ctx.lineTo(px,by+bh);ctx.lineTo(px-bw*.42,by+bh*.78);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='rgba(213,177,116,.62)';ctx.lineWidth=Math.max(1,w*.002);ctx.stroke();
+   ctx.fillStyle='rgba(229,201,153,.78)';ctx.font=`${Math.max(12,h*.035)}px serif`;ctx.textAlign='center';ctx.fillText(roomKey.includes('bone')?'☠':'✦',px,by+bh*.58);
+  }
+ }
+ // Distinct props for each room family.
+ if(roomKey.includes('flooded')){
+  for(let i=0;i<5;i++){
+   const px=w*(.20+i*.15),py=h*(.69+(i%2)*.045);
+   ctx.strokeStyle='rgba(112,177,185,.48)';ctx.lineWidth=Math.max(1,w*.002);
+   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+w*.018,py-h*.045);ctx.lineTo(px+w*.035,py);ctx.stroke();
+   ctx.fillStyle='rgba(106,160,157,.32)';ctx.beginPath();ctx.ellipse(px,py+h*.018,w*.025,h*.012,0,0,Math.PI*2);ctx.fill();
+  }
+ }else if(roomKey.includes('mossy')){
+  ctx.strokeStyle='rgba(93,130,67,.82)';ctx.lineWidth=Math.max(2,w*.004);
+  for(let i=0;i<8;i++){
+   const px=w*(.13+i*.105),py=h*(.16+(i%3)*.035);
+   ctx.beginPath();ctx.moveTo(px,py);ctx.bezierCurveTo(px-w*.02,py+h*.06,px+w*.025,py+h*.08,px+w*.008,py+h*.15);ctx.stroke();
+   ctx.fillStyle='rgba(104,145,73,.72)';ctx.beginPath();ctx.ellipse(px+w*.008,py+h*.11,w*.012,h*.026,.6,0,Math.PI*2);ctx.fill();
+  }
+ }else if(roomKey.includes('collapsed')){
+  ctx.fillStyle='rgba(117,98,72,.72)';
+  for(let i=0;i<10;i++){
+   const px=w*(.16+((i*29)%68)/100),py=h*(.73+((i*17)%12)/100),r=w*(.008+(i%3)*.004);
+   ctx.beginPath();ctx.moveTo(px-r,py);ctx.lineTo(px-r*.2,py-r*.7);ctx.lineTo(px+r,py-r*.25);ctx.lineTo(px+r*.65,py+r*.6);ctx.closePath();ctx.fill();
+  }
+ }else if(roomKey.includes('bone')){
+  ctx.fillStyle='rgba(213,205,181,.68)';ctx.font=`${Math.max(13,h*.045)}px serif`;ctx.textAlign='center';
+  ctx.fillText('🦴',w*.19,h*.69);ctx.fillText('☠',w*.81,h*.69);ctx.fillText('🦴',w*.72,h*.79);
+ }else if(roomKey.includes('shrine')){
+  // Extra candles and a glowing relic on the altar.
+  for(let i=0;i<4;i++){
+   const px=cx+(i-1.5)*w*.075,py=h*.69+(i%2)*h*.025;
+   ctx.fillStyle='#b9a477';ctx.fillRect(px-w*.009,py-h*.055,w*.018,h*.055);
+   const flame=ctx.createRadialGradient(px,py-h*.06,1,px,py-h*.06,w*.025);
+   flame.addColorStop(0,'rgba(255,235,166,.9)');flame.addColorStop(1,'rgba(255,145,45,0)');
+   ctx.fillStyle=flame;ctx.fillRect(px-w*.03,py-h*.09,w*.06,h*.07);
+  }
+ }
+ // Dust motes catch the torchlight in every chamber.
+ for(let i=0;i<18;i++){
+  const px=((i*47+decorSeed*3)%97)/100*w,py=((i*31+decorSeed)%58)/100*h;
+  ctx.fillStyle=`rgba(235,207,151,${.10+variant(i)*.12})`;
+  ctx.beginPath();ctx.arc(px,py,Math.max(1,w*(.0015+(i%3)*.0008)),0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+ // Extra room detail: individually outlined stone blocks, worn mortar, cracks and carved edging.
+ // This is a visual-only layer; room layout, navigation and interactions are unchanged.
+ ctx.save();
+ const stoneRows=5,stoneCols=8;
+ for(let row=0;row<stoneRows;row++){
+  const yy=h*(.12+row*.085);
+  const offset=(row%2)*w*.055;
+  for(let col=0;col<stoneCols;col++){
+   const xx=col*(w/stoneCols)+offset;
+   const bw=w/stoneCols*.88,bh=h*.073;
+   ctx.strokeStyle=`rgba(190,166,126,${.10+(row%2)*.025})`;
+   ctx.lineWidth=Math.max(1,w*.0015);
+   ctx.strokeRect(xx,yy,bw,bh);
+   // Small worn chips on selected blocks.
+   if((row*11+col*7+floor)%5===0){
+    ctx.fillStyle='rgba(12,13,15,.28)';
+    ctx.beginPath();ctx.moveTo(xx+bw*.72,yy+bh*.12);
+    ctx.lineTo(xx+bw*.84,yy+bh*.16);ctx.lineTo(xx+bw*.79,yy+bh*.30);
+    ctx.closePath();ctx.fill();
+   }
+  }
+ }
+ // Fine cracks in the side masonry.
+ ctx.strokeStyle='rgba(8,9,10,.48)';ctx.lineWidth=Math.max(1,w*.002);
+ for(let side of [-1,1]){
+  for(let n=0;n<3;n++){
+   const sx=cx+side*w*(.30+n*.045),sy=h*(.22+n*.09);
+   ctx.beginPath();ctx.moveTo(sx,sy);
+   ctx.lineTo(sx-side*w*.012,sy+h*.025);
+   ctx.lineTo(sx+side*w*.006,sy+h*.043);
+   ctx.lineTo(sx-side*w*.009,sy+h*.061);ctx.stroke();
+  }
+ }
+ // Carved stone border and subtle floor tile seams.
+ ctx.strokeStyle='rgba(199,171,125,.18)';ctx.lineWidth=Math.max(1,w*.003);
+ ctx.strokeRect(w*.045,h*.075,w*.91,h*.84);
+ ctx.strokeStyle='rgba(179,144,93,.14)';ctx.lineWidth=1;
+ for(let row=1;row<=3;row++){
+  const yy=h*(.56+row*.095);
+  ctx.beginPath();ctx.moveTo(w*.08,yy);ctx.lineTo(w*.92,yy);ctx.stroke();
+ }
+ for(let col=1;col<=7;col++){
+  const xx=w*(col/8);
+  ctx.beginPath();ctx.moveTo(xx,h*.56);ctx.lineTo(xx,h*.94);ctx.stroke();
+ }
+ ctx.restore();
+ // corridor floor perspective lines
+ ctx.strokeStyle='rgba(179,144,93,.22)';ctx.lineWidth=2;
+ for(let i=0;i<5;i++){let yy=cy+(h*.48)*(i/5);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke()}
+ // Room-specific floor stones, rubble, bones and treasure are visible before searching.
+ const visible=roomObjects[x+','+y]||[];
+ if(visible.length){
+  const found=visible[0],isMonsterLoot=typeof found==='string'&&!['📦','🧪','🔑','🗡️','🍞','🪙','🦴'].includes(found);
+  const symbol=isMonsterLoot?itemSymbol(found):found,ox=cx,oy=h*.78,sz=Math.min(w,h)*.075;
+  if(isMonsterLoot){
+   const pulse=.72+.28*Math.sin(performance.now()/180);
+   const glow=ctx.createRadialGradient(ox,oy,2,ox,oy,sz*2.7);
+   glow.addColorStop(0,'rgba(255,224,132,'+(0.48*pulse)+')');glow.addColorStop(.45,'rgba(255,190,75,'+(0.22*pulse)+')');glow.addColorStop(1,'rgba(255,180,60,0)');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(ox,oy,sz*2.7,0,Math.PI*2);ctx.fill();
+   ctx.save();ctx.shadowColor='#ffd76b';ctx.shadowBlur=18*pulse;ctx.fillStyle='#fff3c4';ctx.textAlign='center';ctx.font=`${Math.max(25,sz*1.75)}px serif`;ctx.fillText(symbol,ox,oy);ctx.restore();
+   ctx.fillStyle='#ffe39a';ctx.font=`bold ${Math.max(11,h*.028)}px Arial`;ctx.textAlign='center';ctx.fillText(found.toUpperCase(),ox, h*.88);
+   ctx.font=`${Math.max(10,h*.023)}px Arial`;ctx.fillStyle='#fff0c8';ctx.fillText('SHIMMERING DROP · SEARCH TO PICK UP',ox,h*.925);
+  }else{
+   ctx.textAlign='center';ctx.font=`${Math.max(20,sz*1.35)}px serif`;
+   ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillStyle='#e2d2b4';ctx.fillText(symbol,ox,oy);ctx.shadowBlur=0;
+   ctx.font=`${Math.max(10,h*.025)}px Arial`;ctx.fillStyle='#d9c49a';ctx.fillText('OBJECT ON FLOOR',ox,h*.88);
+  }
+ }
+ // torch sconces (some room types are unlit)
+ if(room.torch) for(const side of [-1,1]){
+  const tx=cx+side*w*.31,ty=cy-h*.12;
+  ctx.fillStyle='#4b3521';ctx.fillRect(tx-w*.012,ty,w*.024,h*.1);
+  let glow=ctx.createRadialGradient(tx,ty,1,tx,ty,w*.13);glow.addColorStop(0,'rgba(255,176,69,.65)');glow.addColorStop(1,'rgba(255,128,25,0)');
+  ctx.fillStyle=glow;ctx.fillRect(tx-w*.15,ty-h*.12,w*.3,h*.3);
+  ctx.fillStyle='#ffbd60';ctx.beginPath();ctx.ellipse(tx,ty,w*.009,h*.025,0,0,Math.PI*2);ctx.fill();
+ }
+ // Dungeon Master-style direction indicators: show whether each adjacent tile is open.
+ const exits=[
+  {label:'LEFT',dx:dirs[(dir+3)%4][0],dy:dirs[(dir+3)%4][1],px:w*.17,py:h*.16},
+  {label:'FORWARD',dx:dirs[dir][0],dy:dirs[dir][1],px:w*.5,py:h*.12},
+  {label:'RIGHT',dx:dirs[(dir+1)%4][0],dy:dirs[(dir+1)%4][1],px:w*.83,py:h*.16}
+ ];
+ ctx.textAlign='center';ctx.font=`bold ${Math.max(10,h*.026)}px Arial`;
+ exits.forEach(ex=>{
+  const open=!wall(x+ex.dx,y+ex.dy);
+  ctx.fillStyle=open?'rgba(75,125,78,.88)':'rgba(125,57,48,.88)';
+  ctx.fillRect(ex.px-w*.075,ex.py-h*.025,w*.15,h*.05);
+  ctx.fillStyle='#fff0d4';ctx.fillText(ex.label+' · '+(open?'OPEN':'BLOCKED'),ex.px,ex.py+h*.008);
+ });
+ const backOpen=!wall(x-dirs[dir][0],y-dirs[dir][1]);
+ ctx.fillStyle=backOpen?'#b8c99a':'#d18a78';ctx.font=`${Math.max(9,h*.022)}px Arial`;
+ ctx.fillText('BACK '+(backOpen?'OPEN':'BLOCKED'),w*.5,h*.94);
+ // distant doorway / vanishing point
+ ctx.fillStyle='#090b0e';ctx.fillRect(cx-w*.1875,cy-h*.27,w*.375,h*.52);
+ ctx.strokeStyle='#776044';ctx.lineWidth=Math.max(2,w*.012);ctx.strokeRect(cx-w*.20,cy-h*.29,w*.40,h*.56);
+ // The final treasure chest waits in the tenth level's last chamber.
+ if(floor===10&&x===floorExit.x&&y===floorExit.y&&!finalChestOpened){
+  const chestPulse=.5+.5*Math.sin(performance.now()/700);
+  ctx.save();ctx.translate(cx,cy+h*.20);
+  ctx.shadowColor='#f2b94f';ctx.shadowBlur=18+chestPulse*13;
+  ctx.fillStyle='#70401f';ctx.fillRect(-w*.115,-h*.015,w*.23,h*.105);
+  ctx.fillStyle='#9b622b';ctx.fillRect(-w*.125,-h*.075,w*.25,h*.075);
+  ctx.strokeStyle='#e7bd63';ctx.lineWidth=Math.max(3,w*.009);ctx.strokeRect(-w*.125,-h*.075,w*.25,h*.18);
+  ctx.fillStyle='#e8c66b';ctx.fillRect(-w*.014,-h*.045,w*.028,h*.075);
+  ctx.fillStyle='rgba(255,232,155,'+(.18+chestPulse*.22)+')';ctx.fillRect(-w*.105,-h*.06,w*.21,h*.018);
+  ctx.restore();
+ }
+ // Animated zombie-like monster: breathing, swaying, reaching arms and glowing eyes.
+ if(monster){
+  const t=performance.now()/1000,phase=t*2.15;
+  const breath=Math.sin(t*2.65)*.038,step=Math.sin(phase),slowStep=Math.sin(phase*.52+.8);
+  const sway=slowStep*Math.min(w,h)*Math.min(.48,(monster.size||.8)*.22)*.075;
+  const mx=cx+sway,my=cy+h*.055+Math.sin(t*2.05)*h*.012;
+  const sz=Math.min(w,h)*Math.min(.48,(monster.size||.8)*.22);
+  const reach=Math.sin(t*2.35)*sz*.19,headTilt=Math.sin(t*1.15)*.115;
+  const pulse=.5+.5*Math.sin(t*4.4),menace=.5+.5*Math.sin(t*1.35+.7);
+  ctx.save();ctx.translate(mx,my);ctx.rotate(headTilt);ctx.scale(1+breath*.45,1-breath*.35);
+  ctx.save();ctx.globalAlpha=.24+menace*.10;ctx.fillStyle='#000';ctx.filter='blur('+Math.max(2,sz*.11)+'px)';
+  ctx.beginPath();ctx.ellipse(0,sz*.83,sz*(.72+breath),sz*.16,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  for(let mote=0;mote<7;mote++){
+   const a=t*(.35+mote*.035)+mote*2.399,rad=sz*(.72+(mote%3)*.17);
+   const px=Math.cos(a)*rad,py=Math.sin(a*1.17)*sz*.82;
+   ctx.fillStyle='rgba(171,205,151,'+(0.10+0.12*pulse)+')';ctx.beginPath();ctx.arc(px,py,Math.max(1,sz*.012),0,Math.PI*2);ctx.fill();
+  }
+  // Torn shoulders and hunched, decaying torso
+  ctx.fillStyle='#080709';ctx.beginPath();ctx.ellipse(0,sz*.32,sz*.82,sz*.94+breath*sz,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=monster.color||'#526044';ctx.beginPath();ctx.moveTo(-sz*.63,-sz*.05);ctx.lineTo(-sz*.42,-sz*.58);ctx.lineTo(-sz*.12,-sz*.48);ctx.lineTo(sz*.18,-sz*.55);ctx.lineTo(sz*.56,-sz*.25);ctx.lineTo(sz*.48,sz*.8);ctx.lineTo(-sz*.55,sz*.8);ctx.closePath();ctx.fill();
+  // ragged hanging arms, animated as the creature sways
+  ctx.strokeStyle='#68734d';ctx.lineWidth=sz*.19;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-sz*.43,sz*.02);ctx.quadraticCurveTo(-sz*(.78+step*.055),sz*.22+reach,-sz*(.92+Math.max(0,step)*.12),sz*.78+reach);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sz*.43,sz*.02);ctx.quadraticCurveTo(sz*(.78-step*.055),sz*.18-reach,sz*(.88+Math.max(0,-step)*.12),sz*.70-reach);ctx.stroke();
+  ctx.strokeStyle='#25251f';ctx.lineWidth=sz*.055;
+  for(const side of [-1,1])for(let claw=0;claw<3;claw++){
+   const bx=side*sz*(.88+(claw-1)*.035),by=sz*(.72+(claw%2)*.035)+(side<0?reach:-reach);
+   ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+side*sz*.055,by+sz*.09,bx+side*sz*(.10+.025*Math.sin(t*3+claw)),by+sz*.16);ctx.stroke();
+  }
+  // Rotting neck and skull
+  ctx.fillStyle='#8c9870';ctx.fillRect(-sz*.16,-sz*.56,sz*.32,sz*.25);
+  ctx.fillStyle='#a1a982';ctx.beginPath();ctx.ellipse(0,-sz*.68,sz*.49,sz*.52,0,0,Math.PI*2);ctx.fill();
+  // torn scalp / dark eye sockets
+  ctx.fillStyle='#343a2c';ctx.beginPath();ctx.moveTo(-sz*.48,-sz*.75);ctx.lineTo(-sz*.28,-sz*1.18);ctx.lineTo(-sz*.04,-sz*.92);ctx.lineTo(sz*.18,-sz*1.12);ctx.lineTo(sz*.48,-sz*.76);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#17120f';ctx.beginPath();ctx.ellipse(-sz*.19,-sz*.70,sz*.13,sz*.17,0,0,Math.PI*2);ctx.ellipse(sz*.19,-sz*.70,sz*.13,sz*.17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ff4937';ctx.shadowColor='#ff2c16';ctx.shadowBlur=sz*.22;
+  for(const ex of [-.19,.19]){ctx.beginPath();ctx.arc(sz*ex,-sz*.70,sz*.065,0,Math.PI*2);ctx.fill();}
+  ctx.shadowBlur=0;
+  // open jaw, teeth and blood-dark mouth
+  ctx.fillStyle='#210d0c';ctx.beginPath();ctx.ellipse(0,-sz*.43,sz*.22,sz*.14+Math.abs(Math.sin(t*4))*sz*.045,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e3d8b8';ctx.beginPath();ctx.moveTo(-sz*.13,-sz*.48);ctx.lineTo(-sz*.08,-sz*.36);ctx.lineTo(-sz*.03,-sz*.47);ctx.moveTo(sz*.04,-sz*.47);ctx.lineTo(sz*.09,-sz*.35);ctx.lineTo(sz*.14,-sz*.48);ctx.fill();
+  // Scarred, decaying skin, torn cloth, exposed ribs and dangling claws.
+  ctx.strokeStyle='rgba(48,24,20,.9)';ctx.lineWidth=sz*.035;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-sz*.31,-sz*.12);ctx.lineTo(-sz*.18,sz*.04);ctx.lineTo(-sz*.29,sz*.18);ctx.moveTo(sz*.25,-sz*.05);ctx.lineTo(sz*.12,sz*.12);ctx.lineTo(sz*.28,sz*.24);ctx.stroke();
+  ctx.strokeStyle='rgba(197,190,151,.72)';ctx.lineWidth=sz*.045;
+  for(let rib=0;rib<3;rib++){const yy=sz*(.20+rib*.13);ctx.beginPath();ctx.moveTo(-sz*.24,yy);ctx.quadraticCurveTo(0,yy+sz*.11,sz*.24,yy);ctx.stroke();}
+  ctx.fillStyle='#282323';ctx.beginPath();ctx.moveTo(-sz*.48,sz*.02);ctx.lineTo(-sz*.22,sz*.16);ctx.lineTo(-sz*.31,sz*.62);ctx.lineTo(-sz*.52,sz*.46);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(sz*.20,sz*.10);ctx.lineTo(sz*.48,sz*.02);ctx.lineTo(sz*.55,sz*.49);ctx.lineTo(sz*.31,sz*.60);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#b1b18a';ctx.lineWidth=sz*.055;
+  for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*sz*.88,sz*.70);ctx.lineTo(side*sz*.98,sz*.84);ctx.lineTo(side*sz*1.02,sz*.72);ctx.stroke();}
+  ctx.fillStyle='rgba(91,24,22,.88)';ctx.beginPath();ctx.ellipse(-sz*.29,sz*.08,sz*.07,sz*.13,-.4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(sz*.28,-sz*.02,sz*.045,sz*.09,.3,0,Math.PI*2);ctx.fill();
+  // Extra creature texture: mottled flesh, branching veins, raised scars,
+  // torn hide, wet highlights and additional exposed bone.
+  ctx.save();
+  for(let patch=0;patch<18;patch++){
+   const q=variant(patch*17+Math.floor((monster.hp||0)*.13));
+   const px=(q-.5)*sz*1.12,py=sz*(-.28+variant(patch*23+5)*1.02);
+   ctx.fillStyle=patch%2?'rgba(12,13,10,.22)':'rgba(205,190,145,.13)';
+   ctx.beginPath();ctx.ellipse(px,py,sz*(.025+q*.025),sz*(.018+q*.022),q*2,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle='rgba(54,24,25,.72)';ctx.lineWidth=Math.max(1,sz*.012);
+  for(let vein=0;vein<5;vein++){
+   const side=vein%2?1:-1,vx=side*sz*(.18+vein*.055),vy=sz*(-.39+vein*.13);
+   ctx.beginPath();ctx.moveTo(vx,vy);ctx.quadraticCurveTo(vx+side*sz*.10,vy+sz*.08,vx+side*sz*.16,vy+sz*.19);
+   ctx.moveTo(vx+side*sz*.07,vy+sz*.06);ctx.lineTo(vx+side*sz*.14,vy+sz*.025);ctx.stroke();
+  }
+  for(let scar=0;scar<4;scar++){
+   const side=scar%2?1:-1,sx=side*sz*(.20+scar*.035),sy=sz*(.12+scar*.12);
+   ctx.strokeStyle='rgba(15,10,10,.85)';ctx.lineWidth=sz*.045;
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+side*sz*.10,sy+sz*.12);ctx.stroke();
+   ctx.strokeStyle='rgba(206,184,143,.46)';ctx.lineWidth=sz*.012;
+   ctx.beginPath();ctx.moveTo(sx-sz*.012,sy-sz*.008);ctx.lineTo(sx+side*sz*.09,sy+sz*.105);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(27,22,22,.86)';
+  for(let strip=0;strip<5;strip++){
+   const sx=-sz*.42+strip*sz*.20,drop=sz*(.48+(strip%3)*.10);
+   ctx.beginPath();ctx.moveTo(sx,sz*.40);ctx.lineTo(sx+sz*.12,sz*.43);ctx.lineTo(sx+sz*(.08+(strip%2)*.06),drop);ctx.lineTo(sx+sz*.015,drop-sz*.035);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='rgba(224,211,170,.28)';
+  for(let glint=0;glint<7;glint++){
+   const gx=(-.38+variant(glint*31)*.76)*sz,gy=(-.12+variant(glint*37+9)*.78)*sz;
+   ctx.beginPath();ctx.ellipse(gx,gy,sz*.018,sz*.045,-.35,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle='rgba(215,204,165,.55)';ctx.lineWidth=sz*.025;
+  for(let rib=0;rib<4;rib++){
+   const yy=sz*(.23+rib*.095);ctx.beginPath();ctx.moveTo(-sz*.29,yy);
+   ctx.quadraticCurveTo(-sz*.06,yy+sz*.12,0,yy+sz*.06);
+   ctx.quadraticCurveTo(sz*.08,yy+sz*.12,sz*.29,yy);ctx.stroke();
+  }
+  ctx.restore();
+
+  // Individual creature anatomy so every monster has its own silhouette.
+  const kind=monster.style||'zombie';
+  if(kind==='rat'){
+   ctx.fillStyle='#4b4037';ctx.beginPath();ctx.ellipse(0,sz*.34,sz*.9,sz*.35,-.1,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#7d6554';ctx.lineWidth=sz*.07;ctx.beginPath();ctx.moveTo(sz*.55,sz*.45);ctx.quadraticCurveTo(sz*1.1,sz*.7,sz*1.28,sz*.36);ctx.stroke();
+   ctx.fillStyle='#d7c6a4';for(const side of [-1,1]){ctx.beginPath();ctx.arc(side*sz*.25,-sz*.76,sz*.13,0,Math.PI*2);ctx.fill();}
+  }else if(kind==='skeleton'||kind==='colossus'){
+   ctx.fillStyle='#d0c6a7';ctx.beginPath();ctx.ellipse(0,-sz*.68,sz*.48,sz*.52,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#e1d5b6';ctx.lineWidth=sz*.07;
+   for(let rib=0;rib<5;rib++){let yy=sz*(.02+rib*.13);ctx.beginPath();ctx.moveTo(-sz*.35,yy);ctx.quadraticCurveTo(0,yy+sz*.10,sz*.35,yy);ctx.stroke();}
+   ctx.fillStyle='#090909';ctx.beginPath();ctx.arc(-sz*.18,-sz*.72,sz*.12,0,Math.PI*2);ctx.arc(sz*.18,-sz*.72,sz*.12,0,Math.PI*2);ctx.fill();
+  }else if(kind==='hound'||kind==='beast'){
+   ctx.fillStyle=monster.color;ctx.beginPath();ctx.ellipse(0,sz*.28,sz*.9,sz*.48,-.08,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.moveTo(-sz*.34,-sz*.8);ctx.lineTo(-sz*.62,-sz*1.28);ctx.lineTo(-sz*.12,-sz*.98);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(sz*.34,-sz*.8);ctx.lineTo(sz*.62,-sz*1.28);ctx.lineTo(sz*.12,-sz*.98);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#f4b64b';ctx.beginPath();ctx.arc(-sz*.2,-sz*.7,sz*.075,0,Math.PI*2);ctx.arc(sz*.2,-sz*.7,sz*.075,0,Math.PI*2);ctx.fill();
+  }else if(kind==='guardian'||kind==='revenant'||kind==='ogre'||kind==='warden'){
+   ctx.fillStyle=kind==='warden'?'#261c30':'#39312a';
+   ctx.beginPath();ctx.moveTo(-sz*.72,-sz*.2);ctx.lineTo(-sz*.5,-sz*.9);ctx.lineTo(-sz*.22,-sz*.72);ctx.lineTo(0,-sz*1.12);ctx.lineTo(sz*.22,-sz*.72);ctx.lineTo(sz*.5,-sz*.9);ctx.lineTo(sz*.72,-sz*.2);ctx.lineTo(sz*.52,sz*.7);ctx.lineTo(-sz*.52,sz*.7);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#d6c7a5';ctx.fillRect(-sz*.42,-sz*.02,sz*.84,sz*.08);
+   ctx.fillStyle='#ff3b22';ctx.shadowColor='#ff2c16';ctx.shadowBlur=sz*.3;
+   ctx.fillRect(-sz*.28,-sz*.72,sz*.17,sz*.08);ctx.fillRect(sz*.11,-sz*.72,sz*.17,sz*.08);ctx.shadowBlur=0;
+   if(kind==='warden'){ctx.strokeStyle='#bba4d7';ctx.lineWidth=sz*.07;ctx.beginPath();ctx.moveTo(-sz*.4,-sz*.9);ctx.lineTo(-sz*.62,-sz*1.35);ctx.moveTo(sz*.4,-sz*.9);ctx.lineTo(sz*.62,-sz*1.35);ctx.stroke();}
+  }else if(kind==='lich'){
+   ctx.fillStyle='#161b2c';ctx.beginPath();ctx.moveTo(-sz*.58,-sz*.45);ctx.lineTo(-sz*.4,-sz*1.35);ctx.lineTo(0,-sz*.98);ctx.lineTo(sz*.4,-sz*1.35);ctx.lineTo(sz*.58,-sz*.45);ctx.lineTo(sz*.45,sz*.85);ctx.lineTo(-sz*.45,sz*.85);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#8de8ff';ctx.shadowColor='#53cfff';ctx.shadowBlur=sz*.32;ctx.beginPath();ctx.arc(0,-sz*.7,sz*.12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  }else if(kind==='fatZombie'){
+   // A grotesquely oversized, swollen grave zombie with a hanging belly and torn flesh.
+   ctx.fillStyle='#25231b';ctx.beginPath();ctx.ellipse(0,sz*.28,sz*.91,sz*.82+Math.sin(t*2.7)*sz*.035,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#75805a';ctx.beginPath();ctx.ellipse(0,sz*.18,sz*.88,sz*.79,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#a0a477';ctx.beginPath();ctx.ellipse(0,sz*.43,sz*.70,sz*.54,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#596047';ctx.beginPath();ctx.ellipse(-sz*.15,sz*.49,sz*.19,sz*.30,-.25,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#88916a';ctx.beginPath();ctx.ellipse(0,-sz*.68,sz*.50,sz*.48,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#343027';ctx.beginPath();ctx.moveTo(-sz*.50,-sz*.79);ctx.lineTo(-sz*.34,-sz*1.17);ctx.lineTo(-sz*.10,-sz*.96);ctx.lineTo(sz*.18,-sz*1.10);ctx.lineTo(sz*.48,-sz*.72);ctx.lineTo(sz*.37,-sz*.47);ctx.lineTo(-sz*.40,-sz*.48);ctx.fill();
+   ctx.fillStyle='#180d0b';ctx.beginPath();ctx.ellipse(-sz*.20,-sz*.70,sz*.14,sz*.18,0,0,Math.PI*2);ctx.ellipse(sz*.20,-sz*.70,sz*.14,sz*.18,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#ff3b22';ctx.shadowColor='#ff180b';ctx.shadowBlur=sz*(.30+.14*pulse);ctx.beginPath();ctx.arc(-sz*.20,-sz*.70,sz*.075,0,Math.PI*2);ctx.arc(sz*.20,-sz*.70,sz*.075,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#210a09';ctx.beginPath();ctx.ellipse(0,-sz*.39,sz*.27,sz*(.16+Math.abs(Math.sin(t*3))* .045),0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#e7ddc1';for(let tooth=-2;tooth<=2;tooth++){ctx.beginPath();ctx.moveTo(tooth*sz*.085,-sz*.49);ctx.lineTo(tooth*sz*.085+sz*.035,-sz*.34);ctx.lineTo(tooth*sz*.085+sz*.07,-sz*.49);ctx.fill();}
+   ctx.strokeStyle='#aeb38a';ctx.lineWidth=sz*.20;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(-sz*.55,-sz*.03);ctx.quadraticCurveTo(-sz*(.94+step*.06),sz*.24+reach,-sz*1.03,sz*.79+reach);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(sz*.55,-sz*.03);ctx.quadraticCurveTo(sz*(.94-step*.06),sz*.24-reach,sz*1.03,sz*.79-reach);ctx.stroke();
+   ctx.strokeStyle='#30251d';ctx.lineWidth=sz*.065;
+   for(const side of [-1,1])for(let claw=0;claw<4;claw++){const bx=side*sz*1.02,by=sz*(.72+claw*.025);ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+side*sz*.13,by+sz*.18);ctx.stroke();}
+   ctx.strokeStyle='#3c2119';ctx.lineWidth=sz*.045;for(let scar=0;scar<5;scar++){ctx.beginPath();ctx.moveTo(-sz*.42+scar*sz*.20,sz*.18);ctx.lineTo(-sz*.28+scar*sz*.20,sz*.43);ctx.stroke();}
+  }else if(kind==='slime'){
+   // A translucent, wobbling acid slime with a mouth full of tiny teeth.
+   ctx.fillStyle='#07110b';ctx.beginPath();ctx.ellipse(0,sz*.38,sz*.86,sz*.62+Math.sin(t*4)*sz*.07,0,Math.PI,Math.PI*2);ctx.lineTo(sz*.78,sz*.68);ctx.quadraticCurveTo(0,sz*1.12,-sz*.78,sz*.68);ctx.closePath();ctx.fill();
+   const gel=ctx.createRadialGradient(-sz*.2,sz*.05,sz*.04,0,sz*.4,sz*1.0);gel.addColorStop(0,'#c8ff85');gel.addColorStop(.55,monster.color||'#64a83d');gel.addColorStop(1,'#173b20');
+   ctx.fillStyle=gel;ctx.beginPath();ctx.moveTo(-sz*.82,sz*.55);ctx.quadraticCurveTo(-sz*.98,-sz*.25,-sz*.35,-sz*.58);ctx.quadraticCurveTo(0,-sz*.88,sz*.38,-sz*.53);ctx.quadraticCurveTo(sz*.98,-sz*.12,sz*.82,sz*.58);ctx.quadraticCurveTo(0,sz*1.02,-sz*.82,sz*.55);ctx.fill();
+   ctx.fillStyle='#10130a';ctx.beginPath();ctx.ellipse(-sz*.25,-sz*.12,sz*.10,sz*.16,0,0,Math.PI*2);ctx.ellipse(sz*.25,-sz*.12,sz*.10,sz*.16,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#eaff9b';ctx.shadowColor='#b8ff48';ctx.shadowBlur=sz*.2;ctx.beginPath();ctx.arc(-sz*.25,-sz*.12,sz*.045,0,Math.PI*2);ctx.arc(sz*.25,-sz*.12,sz*.045,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#18200d';ctx.beginPath();ctx.ellipse(0,sz*.27,sz*.30,sz*.13,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#e4f0bd';ctx.lineWidth=sz*.035;for(let q=-2;q<=2;q++){ctx.beginPath();ctx.moveTo(q*sz*.10,sz*.18);ctx.lineTo(q*sz*.10,sz*.31);ctx.stroke();}
+  }else if(kind==='mummy'){
+   // Ancient wrapped corpse, with trailing bandages and hollow glowing eyes.
+   ctx.fillStyle='#17120e';ctx.beginPath();ctx.moveTo(-sz*.48,-sz*.28);ctx.lineTo(-sz*.40,-sz*.92);ctx.lineTo(0,-sz*1.12);ctx.lineTo(sz*.43,-sz*.88);ctx.lineTo(sz*.5,sz*.72);ctx.lineTo(-sz*.5,sz*.72);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#b9a47b';ctx.beginPath();ctx.ellipse(0,-sz*.68,sz*.42,sz*.49,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#292016';ctx.beginPath();ctx.ellipse(-sz*.17,-sz*.70,sz*.12,sz*.16,0,0,Math.PI*2);ctx.ellipse(sz*.17,-sz*.70,sz*.12,sz*.16,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#ffbd55';ctx.shadowColor='#ff8b25';ctx.shadowBlur=sz*.22;ctx.beginPath();ctx.arc(-sz*.17,-sz*.70,sz*.05,0,Math.PI*2);ctx.arc(sz*.17,-sz*.70,sz*.05,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.strokeStyle='#e0d0a8';ctx.lineWidth=sz*.095;ctx.lineCap='butt';
+   for(let q=0;q<7;q++){let yy=-sz*.42+q*sz*.17;ctx.beginPath();ctx.moveTo(-sz*.43,yy);ctx.lineTo(sz*.43,yy+Math.sin(q*2)*sz*.10);ctx.stroke();}
+   ctx.strokeStyle='#c9b58e';ctx.lineWidth=sz*.07;ctx.beginPath();ctx.moveTo(-sz*.38,sz*.25);ctx.lineTo(-sz*.82,sz*.72+reach);ctx.moveTo(sz*.38,sz*.18);ctx.lineTo(sz*.76,sz*.68-reach);ctx.stroke();
+   ctx.fillStyle='#6b241b';ctx.fillRect(-sz*.08,-sz*.47,sz*.16,sz*.05);
+  }else if(kind==='devil'){
+   // Horned demon with torn wings, claws and furnace-bright eyes.
+   ctx.fillStyle='#211018';ctx.beginPath();ctx.moveTo(-sz*.52,-sz*.18);ctx.lineTo(-sz*.44,-sz*.68);ctx.lineTo(0,-sz*.94);ctx.lineTo(sz*.44,-sz*.68);ctx.lineTo(sz*.52,-sz*.18);ctx.lineTo(sz*.40,sz*.78);ctx.lineTo(-sz*.4,sz*.78);ctx.closePath();ctx.fill();
+   ctx.fillStyle=monster.color||'#762b32';ctx.beginPath();ctx.ellipse(0,sz*.26,sz*.48,sz*.66,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#4b1824';ctx.beginPath();ctx.moveTo(-sz*.27,-sz*.75);ctx.quadraticCurveTo(-sz*.60,-sz*1.5,-sz*.12,-sz*1.02);ctx.lineTo(-sz*.05,-sz*.65);ctx.fill();ctx.beginPath();ctx.moveTo(sz*.27,-sz*.75);ctx.quadraticCurveTo(sz*.60,-sz*1.5,sz*.12,-sz*1.02);ctx.lineTo(sz*.05,-sz*.65);ctx.fill();
+   ctx.fillStyle='#260d14';ctx.beginPath();ctx.moveTo(-sz*.4,-sz*.05);ctx.lineTo(-sz*1.18,-sz*.72);ctx.lineTo(-sz*.95,sz*.18);ctx.lineTo(-sz*.48,sz*.54);ctx.moveTo(sz*.4,-sz*.05);ctx.lineTo(sz*1.18,-sz*.72);ctx.lineTo(sz*.95,sz*.18);ctx.lineTo(sz*.48,sz*.54);ctx.fill();
+   ctx.fillStyle='#fff0c1';ctx.shadowColor='#ff321b';ctx.shadowBlur=sz*.3;ctx.fillRect(-sz*.27,-sz*.72,sz*.18,sz*.07);ctx.fillRect(sz*.09,-sz*.72,sz*.18,sz*.07);ctx.shadowBlur=0;
+   ctx.fillStyle='#17090c';ctx.beginPath();ctx.moveTo(-sz*.14,-sz*.43);ctx.lineTo(0,-sz*.34);ctx.lineTo(sz*.14,-sz*.43);ctx.lineTo(0,-sz*.20);ctx.fill();
+   ctx.strokeStyle='#d5b9a0';ctx.lineWidth=sz*.055;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*sz*.4,sz*.45);ctx.lineTo(side*sz*.62,sz*.68);ctx.lineTo(side*sz*.72,sz*.56);ctx.stroke();}
+  }else if(kind==='creepyWoman'){
+   // A floating, corpse-pale woman hidden behind a curtain of moving black hair.
+   const floatY=Math.sin(t*1.8)*sz*.08;
+   ctx.translate(0,floatY);
+   ctx.fillStyle='#08070b';ctx.beginPath();ctx.moveTo(-sz*.36,-sz*.76);ctx.quadraticCurveTo(-sz*.9,-sz*.35,-sz*.58,sz*.92);ctx.quadraticCurveTo(0,sz*1.12,sz*.58,sz*.92);ctx.quadraticCurveTo(sz*.9,-sz*.35,sz*.36,-sz*.76);ctx.fill();
+   ctx.fillStyle='#d8d0c3';ctx.beginPath();ctx.ellipse(0,-sz*.66,sz*.34,sz*.48,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#171019';ctx.beginPath();ctx.moveTo(-sz*.34,-sz*.95);ctx.quadraticCurveTo(-sz*.75,-sz*.45,-sz*.48,sz*.55);ctx.lineTo(-sz*.20,-sz*.40);ctx.lineTo(0,-sz*.85);ctx.lineTo(sz*.20,-sz*.40);ctx.lineTo(sz*.48,sz*.55);ctx.quadraticCurveTo(sz*.72,-sz*.6,sz*.34,-sz*.95);ctx.fill();
+   ctx.fillStyle='#09070a';ctx.beginPath();ctx.ellipse(-sz*.13,-sz*.68,sz*.07,sz*.12,0,0,Math.PI*2);ctx.ellipse(sz*.13,-sz*.68,sz*.07,sz*.12,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#d51e32';ctx.shadowColor='#e11d35';ctx.shadowBlur=sz*.24;ctx.beginPath();ctx.arc(-sz*.13,-sz*.68,sz*.035,0,Math.PI*2);ctx.arc(sz*.13,-sz*.68,sz*.035,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+   ctx.fillStyle='#6b101e';ctx.beginPath();ctx.moveTo(-sz*.05,-sz*.35);ctx.lineTo(0,-sz*.20);ctx.lineTo(sz*.05,-sz*.35);ctx.fill();
+   ctx.strokeStyle='#d8d0c3';ctx.lineWidth=sz*.055;ctx.beginPath();ctx.moveTo(-sz*.28,-sz*.1);ctx.lineTo(-sz*.55,sz*.65+reach);ctx.moveTo(sz*.28,-sz*.1);ctx.lineTo(sz*.55,sz*.65-reach);ctx.stroke();
+  }
+  const eyeGlow=sz*(.055+.025*pulse);
+  ctx.save();ctx.globalAlpha=.42+.42*pulse;
+  ctx.shadowColor=monster.style==='slime'?'#aaff54':monster.style==='lich'?'#70dcff':'#ff2b20';
+  ctx.shadowBlur=sz*(.22+.16*pulse);
+  ctx.fillStyle=monster.style==='slime'?'#d8ff8a':monster.style==='lich'?'#b8f5ff':'#ff4937';
+  if(monster.style==='rat'){ctx.beginPath();ctx.arc(-sz*.25,-sz*.36,eyeGlow,0,Math.PI*2);ctx.arc(sz*.25,-sz*.36,eyeGlow,0,Math.PI*2);ctx.fill();}
+  else if(monster.style==='creepyWoman'){ctx.beginPath();ctx.arc(-sz*.13,-sz*.68,eyeGlow*.65,0,Math.PI*2);ctx.arc(sz*.13,-sz*.68,eyeGlow*.65,0,Math.PI*2);ctx.fill();}
+  else if(monster.style==='slime'){ctx.beginPath();ctx.arc(-sz*.25,-sz*.12,eyeGlow*.72,0,Math.PI*2);ctx.arc(sz*.25,-sz*.12,eyeGlow*.72,0,Math.PI*2);ctx.fill();}
+  else if(monster.style==='lich'){ctx.beginPath();ctx.arc(0,-sz*.7,eyeGlow,0,Math.PI*2);ctx.fill();}
+  else {ctx.beginPath();ctx.arc(-sz*.19,-sz*.70,eyeGlow*.7,0,Math.PI*2);ctx.arc(sz*.19,-sz*.70,eyeGlow*.7,0,Math.PI*2);ctx.fill();}
+  ctx.restore();
+  ctx.restore();
+  ctx.fillStyle='#d9c6a5';ctx.font=`bold ${Math.max(12,h*.035)}px Georgia`;ctx.textAlign='center';ctx.fillText(monster.name,cx,h*.88);
+  if(monsterAlert>0){ctx.fillStyle='#ffcf91';ctx.font=`bold ${Math.max(11,h*.028)}px Arial`;ctx.fillText('AMBUSH!',cx,h*.18);}
+ }
+ // Floating damage number: show exactly how much health each hit removes.
+ if(damagePopup){
+  const age=performance.now()-damagePopup.started,duration=1050;
+  if(age>=duration)damagePopup=null;
+  else{
+   const p=age/duration,fade=p<.72?1:Math.max(0,1-(p-.72)/.28);
+   const rise=p*h*.105,px=cx,py=h*.285-rise;
+   ctx.save();ctx.globalAlpha=fade;
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font=`bold ${Math.max(22,h*.075)}px Georgia`;
+   ctx.lineWidth=Math.max(3,h*.009);ctx.strokeStyle='rgba(25,8,5,.95)';
+   ctx.shadowColor=damagePopup.spell?'#53cfff':'#ff8b38';ctx.shadowBlur=Math.max(8,h*.025);
+   const label='-'+damagePopup.amount;
+   ctx.strokeText(label,px,py);ctx.fillStyle=damagePopup.spell?'#8feaff':'#ffd36b';
+   ctx.fillText(label,px,py);
+   ctx.font=`bold ${Math.max(10,h*.022)}px Arial`;
+   ctx.fillStyle='#fff0d0';ctx.shadowBlur=0;
+   ctx.fillText(damagePopup.spell?'MAGIC DAMAGE':'DAMAGE',px,py+h*.045);
+   ctx.restore();
+  }
+ }
+ // More believable dungeon architecture: irregular masonry, cracks, sconces and worn floor stones.
+ ctx.save();
+ ctx.globalAlpha=.38;ctx.strokeStyle=room.trim;ctx.lineWidth=Math.max(1,w*.0015);
+ for(let row=0;row<4;row++){
+  const yy=h*(.12+row*.085);
+  ctx.beginPath();ctx.moveTo(w*.08,yy);ctx.lineTo(w*.92,yy+(row%2?2:-2));ctx.stroke();
+  for(let col=0;col<5;col++){
+   const xx=w*(.12+col*.17+(row%2)*.045);
+   ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+h*.08);ctx.stroke();
+  }
+ }
+ // Recessed wall niches and iron torch brackets.
+ for(const side of [-1,1]){
+  const nx=cx+side*w*.34,ny=h*.34;
+  ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(nx-w*.035,ny-h*.07,w*.07,h*.14);
+  ctx.strokeStyle='#756044';ctx.lineWidth=Math.max(2,w*.004);ctx.strokeRect(nx-w*.035,ny-h*.07,w*.07,h*.14);
+  if(room.torch){
+   ctx.fillStyle='#59452d';ctx.fillRect(nx-w*.006,ny+h*.025,w*.012,h*.055);
+   const flame=ctx.createRadialGradient(nx,ny,1,nx,ny,w*.035);
+   flame.addColorStop(0,'rgba(255,230,150,.9)');flame.addColorStop(.35,'rgba(245,135,49,.55)');flame.addColorStop(1,'rgba(245,100,20,0)');
+   ctx.fillStyle=flame;ctx.beginPath();ctx.arc(nx,ny,w*.035,0,Math.PI*2);ctx.fill();
+  }
+ }
+
+ // Extra horror dressing: hanging remains, blood-dark sigils, claw gouges and guttering ritual candles.
+ // These are visual-only decorations; they do not block movement or affect gameplay.
+ ctx.save();
+ ctx.globalAlpha=.78;
+ // Tattered, hanging corpse-like shapes in the far side alcoves.
+ for(let side of [-1,1]){
+  const hx=cx+side*w*.285,hy=h*.285,scale=1+(variant(side+7)*.18);
+  ctx.strokeStyle='rgba(25,20,19,.9)';ctx.lineWidth=Math.max(2,w*.009);
+  ctx.beginPath();ctx.moveTo(hx,hy-h*.12);ctx.lineTo(hx+side*w*.012,hy-h*.025);ctx.stroke();
+  ctx.fillStyle='rgba(12,12,14,.88)';
+  ctx.beginPath();ctx.ellipse(hx,hy,w*.025*scale,h*.047*scale,side*.12,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.moveTo(hx-w*.025,hy+h*.025);ctx.lineTo(hx-w*.018,hy+h*.12);ctx.lineTo(hx+w*.018,hy+h*.12);ctx.lineTo(hx+w*.025,hy+h*.025);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(18,15,16,.9)';ctx.lineWidth=Math.max(2,w*.006);
+  ctx.beginPath();ctx.moveTo(hx-w*.014,hy+h*.09);ctx.lineTo(hx-w*.045,hy+h*.16);ctx.moveTo(hx+w*.014,hy+h*.09);ctx.lineTo(hx+w*.045,hy+h*.16);ctx.stroke();
+ }
+ // Faint blood-red occult marks carved into the distant stone.
+ const sigilX=cx, sigilY=h*.285, sigilR=w*.055;
+ ctx.strokeStyle='rgba(105,27,30,.58)';ctx.lineWidth=Math.max(1.5,w*.003);
+ ctx.beginPath();ctx.arc(sigilX,sigilY,sigilR,0,Math.PI*2);ctx.moveTo(sigilX-sigilR*.72,sigilY-sigilR*.72);ctx.lineTo(sigilX+sigilR*.72,sigilY+sigilR*.72);ctx.moveTo(sigilX+sigilR*.72,sigilY-sigilR*.72);ctx.lineTo(sigilX-sigilR*.72,sigilY+sigilR*.72);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(sigilX,sigilY-sigilR*.78);ctx.lineTo(sigilX+sigilR*.72,sigilY+sigilR*.62);ctx.lineTo(sigilX-sigilR*.72,sigilY+sigilR*.62);ctx.closePath();ctx.stroke();
+ // Deep claw marks across both side walls.
+ ctx.strokeStyle='rgba(8,7,8,.82)';ctx.lineWidth=Math.max(2,w*.004);
+ for(let side of [-1,1])for(let claw=0;claw<4;claw++){
+  const gx=cx+side*w*(.30+claw*.012),gy=h*(.48+claw*.018);
+  ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+side*w*.035,gy+h*.075);ctx.stroke();
+ }
+ // Tiny ritual candles with cold, trembling flames.
+ for(let side of [-1,1]){
+  const fx=cx+side*w*.40,fy=h*.69;
+  ctx.fillStyle='rgba(8,7,8,.7)';ctx.fillRect(fx-w*.018,fy+h*.018,w*.036,h*.012);
+  ctx.fillStyle='#b8a17b';ctx.fillRect(fx-w*.004,fy,w*.008,h*.028);
+  const flicker=.72+.28*Math.sin(performance.now()*.012+side);
+  const glow=ctx.createRadialGradient(fx,fy,1,fx,fy,w*.045);
+  glow.addColorStop(0,'rgba(255,195,112,'+(0.55*flicker)+')');glow.addColorStop(.35,'rgba(160,50,35,.18)');glow.addColorStop(1,'rgba(120,25,20,0)');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(fx,fy,w*.045,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+
+ // Richer room detail: chipped masonry, damp mineral streaks, fractured flagstones,
+ // heavy iron chains and scattered skeletal remains. Entirely visual-only.
+ ctx.save();ctx.globalAlpha=.72;
+ for(let band=0;band<5;band++){
+  const yy=h*(.16+band*.105);
+  ctx.strokeStyle=band%2?'rgba(12,10,10,.34)':'rgba(190,166,123,.13)';
+  ctx.lineWidth=Math.max(1,w*.002);ctx.beginPath();
+  ctx.moveTo(w*(.07+(band%2)*.025),yy);ctx.lineTo(w*(.93-(band%2)*.025),yy+h*.004);ctx.stroke();
+  for(let chip=0;chip<8;chip++){
+   const q=variant(band*19+chip*7+floor*3),xx=w*(.09+chip*.115+q*.018),cyy=yy+h*(.018+q*.022);
+   ctx.fillStyle=q>.5?'rgba(5,5,7,.38)':'rgba(194,174,139,.16)';
+   ctx.beginPath();ctx.moveTo(xx,cyy);ctx.lineTo(xx+w*.012,cyy-h*.009);ctx.lineTo(xx+w*.023,cyy+h*.002);ctx.lineTo(xx+w*.008,cyy+h*.012);ctx.closePath();ctx.fill();
+  }
+ }
+ for(let stain=0;stain<9;stain++){
+  const q=variant(stain*13+floor*11),sx=w*(.09+stain*.102);
+  ctx.strokeStyle='rgba(65,91,77,'+(.10+q*.12)+')';ctx.lineWidth=Math.max(2,w*.004);
+  ctx.beginPath();ctx.moveTo(sx,h*.12);ctx.bezierCurveTo(sx-w*.012,h*.23,sx+w*.01,h*.28,sx-w*.006,h*(.34+q*.12));ctx.stroke();
+ }
+ for(let tile=0;tile<7;tile++){
+  const tx=w*(.13+tile*.115),ty=h*(.78+(tile%2)*.055),r=w*(.018+variant(tile+41)*.012);
+  ctx.strokeStyle='rgba(7,6,7,.48)';ctx.lineWidth=Math.max(1,w*.002);
+  ctx.beginPath();ctx.moveTo(tx-r,ty);ctx.lineTo(tx-r*.25,ty-r*.55);ctx.lineTo(tx+r*.15,ty+r*.12);ctx.lineTo(tx+r,ty+r*.52);ctx.stroke();
+ }
+ for(let side of [-1,1]){
+  const cxh=cx+side*w*.43,top=h*.13;
+  ctx.strokeStyle='rgba(8,8,9,.8)';ctx.lineWidth=Math.max(2,w*.006);
+  for(let link=0;link<7;link++){
+   const ly=top+link*h*.035,off=(link%2)*w*.003;
+   ctx.beginPath();ctx.ellipse(cxh+off,ly,w*.009,h*.016,side*.08,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='rgba(154,133,98,.38)';ctx.lineWidth=Math.max(1,w*.0015);
+   ctx.beginPath();ctx.ellipse(cxh+off-w*.002,ly-h*.003,w*.004,h*.008,0,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='rgba(8,8,9,.8)';ctx.lineWidth=Math.max(2,w*.006);
+  }
+  const bx=cx+side*w*.34,by=h*.79;
+  ctx.strokeStyle='rgba(184,174,143,.62)';ctx.lineWidth=Math.max(2,w*.009);ctx.lineCap='round';
+  for(let bone=0;bone<3;bone++){
+   const yy=by+bone*h*.018,dx=(bone-1)*w*.018;
+   ctx.beginPath();ctx.moveTo(bx-w*.025+dx,yy-h*.012);ctx.lineTo(bx+w*.025+dx,yy+h*.012);ctx.stroke();
+   for(let end of [-1,1]){ctx.beginPath();ctx.arc(bx+end*w*.025+dx,yy+end*h*.012,Math.max(2,w*.006),0,Math.PI*2);ctx.stroke();}
+  }
+ }
+ ctx.restore();
+
+ // First-person attack animation: show the carried weapon swinging, or a spell flying toward the monster.
+ if(attackVisual){
+  const elapsed=performance.now()-attackVisual.started,duration=attackVisual.type==='spell'?760:520;
+  const p=Math.min(1,elapsed/duration),ease=1-Math.pow(1-p,3);
+  if(p>=1)attackVisual=null;
+  else if(attackVisual.type==='spell'){
+   const sx=cx,sy=h*.91,tx=cx,ty=h*.38;
+   const px=sx+(tx-sx)*ease,py=sy+(ty-sy)*ease;
+   ctx.save();
+   ctx.globalAlpha=1-p*.45;
+   ctx.strokeStyle='rgba(104,205,255,.82)';ctx.lineWidth=Math.max(3,w*.012);
+   ctx.shadowColor='#50cfff';ctx.shadowBlur=22;
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(cx-w*.12, h*.66, px,py);ctx.stroke();
+   const orb= w*(.018+.012*(1-p));
+   const glow=ctx.createRadialGradient(px,py,1,px,py,orb*3.4);
+   glow.addColorStop(0,'#ffffff');glow.addColorStop(.22,'#b8f4ff');glow.addColorStop(.55,'#36aaff');glow.addColorStop(1,'rgba(40,105,255,0)');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(px,py,orb*3.4,0,Math.PI*2);ctx.fill();
+   for(let k=0;k<7;k++){
+    const a=k*2.399+elapsed*.012,rr=orb*(1.3+(k%3)*.65);
+    ctx.fillStyle=k%2?'#8ceaff':'#e5ffff';ctx.beginPath();ctx.arc(px+Math.cos(a)*rr,py+Math.sin(a)*rr,Math.max(1,w*.003),0,Math.PI*2);ctx.fill();
+   }
+   ctx.restore();
+  }else{
+   const name=attackVisual.weapon||'Iron Axe';
+   const swing=Math.sin(p*Math.PI),angle=-1.05+ease*1.72;
+   ctx.save();ctx.translate(w*.79+Math.sin(p*Math.PI)*w*.035,h*.92);
+   ctx.rotate(angle);
+   const bladeW=Math.max(7,w*.026),bladeL=Math.min(w,h)*.34;
+   // Hand and grip.
+   ctx.fillStyle='#9b6845';ctx.beginPath();ctx.ellipse(0,0,w*.035,h*.035,-.3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#4b2d1d';ctx.fillRect(-bladeW*.34,-h*.105,bladeW*.68,h*.11);
+   ctx.strokeStyle='#c69b58';ctx.lineWidth=Math.max(3,w*.008);ctx.beginPath();ctx.moveTo(-bladeW,-h*.09);ctx.lineTo(bladeW,-h*.09);ctx.stroke();
+   if(name.toLowerCase().includes('axe')){
+    ctx.fillStyle='#9da7a9';ctx.strokeStyle='#d5d9d3';ctx.lineWidth=2;
+    ctx.fillRect(-bladeW*.28,-h*.36,bladeW*.56,h*.27);
+    ctx.beginPath();ctx.moveTo(-bladeW*.25,-h*.34);ctx.quadraticCurveTo(-bladeW*2.8,-h*.27,-bladeW*1.55,-h*.12);ctx.lineTo(-bladeW*.25,-h*.15);ctx.fill();ctx.stroke();
+   }else if(name.toLowerCase().includes('dagger')){
+    ctx.fillStyle='#c5d0d0';ctx.beginPath();ctx.moveTo(-bladeW*.45,-h*.105);ctx.lineTo(bladeW*.45,-h*.105);ctx.lineTo(0,-bladeL*.68);ctx.closePath();ctx.fill();
+   }else{
+    ctx.fillStyle='#b9c4c6';ctx.strokeStyle='#eef1e8';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(-bladeW*.42,-h*.105);ctx.lineTo(bladeW*.42,-h*.105);ctx.lineTo(bladeW*.22,-bladeL*.88);ctx.lineTo(0,-bladeL);ctx.lineTo(-bladeW*.22,-bladeL*.88);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-bladeW*.06,-bladeL*.86,bladeW*.12,bladeL*.65);
+   }
+   // Bright slash arc follows the weapon's movement.
+   ctx.rotate(-angle);ctx.globalAlpha=(1-p)*.85;
+   ctx.strokeStyle='#fff0c1';ctx.lineWidth=Math.max(3,w*.009);ctx.shadowColor='#ffd27a';ctx.shadowBlur=18;
+   ctx.beginPath();ctx.arc(cx,h*.47,Math.min(w,h)*.27,Math.PI*1.08,Math.PI*(1.08+.68*swing));ctx.stroke();
+   ctx.restore();
+  }
+ }
+ // Worn floor flagstones with perspective seams.
+ ctx.strokeStyle='rgba(184,157,116,.19)';ctx.lineWidth=1;
+ for(let i=1;i<7;i++){const yy=h*(.56+i*.065);ctx.beginPath();ctx.moveTo(w*.08,yy);ctx.lineTo(w*.92,yy);ctx.stroke();}
+ ctx.restore();
+ // Soft atmospheric depth haze for smoother distance transitions.
+ const haze=ctx.createRadialGradient(cx,cy-h*.10,Math.min(w,h)*.04,cx,cy,Math.min(w,h)*.78);
+ haze.addColorStop(0,'rgba(177,157,122,.045)');
+ haze.addColorStop(.58,'rgba(113,132,142,.025)');
+ haze.addColorStop(1,'rgba(8,11,15,0)');
+ ctx.fillStyle=haze;ctx.fillRect(0,0,w,h);
+ // vignette and grain-like flecks
+ let vg=ctx.createRadialGradient(cx,cy,h*.1,cx,cy,h*.85);vg.addColorStop(.45,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.75)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+ ctx.restore(); // Keep each animation frame's camera transform isolated.
+ drawMiniMap(w,h);
+ if((monster&&!paused)||(attackVisual&&performance.now()-attackVisual.started<800)||(damagePopup&&performance.now()-damagePopup.started<1100))requestAnimationFrame(draw);
+}
+function drawMiniMap(w,h){
+ if(!started||!map.length)return;
+ // Crop the minimap to the walkable bounds of this currently generated floor.
+ let minX=map[0].length,minY=map.length,maxX=0,maxY=0,hasFloor=false;
+ for(let yy=0;yy<map.length;yy++)for(let xx=0;xx<map[yy].length;xx++)if(map[yy][xx]!== '#'){
+  minX=Math.min(minX,xx);minY=Math.min(minY,yy);maxX=Math.max(maxX,xx);maxY=Math.max(maxY,yy);hasFloor=true;
+ }
+ if(!hasFloor)return;
+ const cols=maxX-minX+1,rows=maxY-minY+1,pad=6,legendH=28,headH=17;
+ const cell=Math.max(1.35,Math.min(27,(w*1.215)/cols,(h*1.1475-headH-legendH-pad*2)/rows));
+ const mw=cols*cell,mh=rows*cell;
+ const ox=pad+17,oy=Math.max(headH+pad+4,h-(mh+pad*2+headH+legendH)-pad-4)+headH+pad;
+ ctx.save();ctx.globalAlpha=.98;ctx.fillStyle='rgba(5,8,10,.96)';
+ ctx.fillRect(ox-pad,oy-headH-pad,mw+pad*2,mh+pad*2+headH+legendH);
+ ctx.strokeStyle='rgba(207,174,112,.95)';ctx.lineWidth=1.6;ctx.strokeRect(ox-pad,oy-headH-pad,mw+pad*2,mh+pad*2+headH+legendH);
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#f0d18a';ctx.font='bold 10px Arial';ctx.fillText('CATACOMBS LEVEL  '+floor,ox,oy-headH/2-1);
+ for(let yy=minY;yy<=maxY;yy++)for(let xx=minX;xx<=maxX;xx++){
+  const px=ox+(xx-minX)*cell,py=oy+(yy-minY)*cell;
+  if(map[yy][xx]==='#'){ctx.fillStyle='#171b1c';ctx.fillRect(px,py,Math.ceil(cell),Math.ceil(cell));}
+  else{ctx.fillStyle=roomKinds[xx+','+yy]?'#706044':'#4b5148';ctx.fillRect(px,py,Math.ceil(cell)-.35,Math.ceil(cell)-.35);ctx.strokeStyle='rgba(15,18,17,.24)';ctx.lineWidth=.45;ctx.strokeRect(px,py,cell,cell);}
+ }
+ const ex=ox+(floorEntrance.x-minX+.5)*cell,ey=oy+(floorEntrance.y-minY+.5)*cell;
+ ctx.fillStyle='#35b8e8';ctx.beginPath();ctx.arc(ex,ey,Math.max(3.2,cell*.43),0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#061116';ctx.font='bold '+Math.max(7,cell*.72)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('E',ex,ey+.2);
+ const xx=ox+(floorExit.x-minX+.5)*cell,xy=oy+(floorExit.y-minY+.5)*cell;
+ ctx.fillStyle='#ff9c42';ctx.beginPath();ctx.arc(xx,xy,Math.max(3.2,cell*.43),0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#211006';ctx.font='bold '+Math.max(7,cell*.72)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('X',xx,xy+.2);
+ for(const key of Object.keys(roomObjects)){
+  const found=roomObjects[key]||[];if(!found.length)continue;
+  const parts=key.split(','),ix=Number(parts[0]),iy=Number(parts[1]);
+  if(ix<minX||ix>maxX||iy<minY||iy>maxY||!map[iy]||map[iy][ix]==='#')continue;
+  const obj=found[0];let letter='?',colour='#eee2bd';
+  if(typeof obj==='string'&&!['📦','🧪','🔑','🗡️','🍞','🪙','🦴'].includes(obj)){
+   const t=itemType(obj);letter=t==='Food'?'F':t==='Armour'?'A':t==='Weapons'?'W':'?';colour=t==='Food'?'#8ed17b':t==='Armour'?'#74c9e8':'#c49aff';
+  }else if(obj==='📦'){letter='C';colour='#ff9c42';}else if(obj==='🧪'){letter='P';colour='#5bd6d0';}else if(obj==='🔑'){letter='K';colour='#f4d45d';}else if(obj==='🗡️'){letter='W';colour='#c49aff';}else if(obj==='🍞'){letter='F';colour='#8ed17b';}else if(obj==='🪙'){letter='$';colour='#e9c35d';}else if(obj==='🦴'){letter='B';colour='#ddd5c5';}
+  const mx=ox+(ix-minX+.5)*cell,my=oy+(iy-minY+.5)*cell,rr=Math.max(3.1,cell*.43);
+  ctx.fillStyle='#101212';ctx.beginPath();ctx.arc(mx,my,rr+1,0,Math.PI*2);ctx.fill();ctx.fillStyle=colour;ctx.beginPath();ctx.arc(mx,my,rr,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#171717';ctx.font='bold '+Math.max(7,cell*.72)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(letter,mx,my+.2);
+ }
+ const px=ox+(x-minX+.5)*cell,py=oy+(y-minY+.5)*cell;
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.fillStyle='#ffe45c';ctx.beginPath();ctx.arc(px,py,Math.max(4.2,cell*.56),0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#fff6b0';ctx.lineWidth=Math.max(1.5,cell*.28);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dirs[dir][0]*cell*1.35,py+dirs[dir][1]*cell*1.35);ctx.stroke();
+ // Draw entrance and exit badges last so they are always visible on every floor.
+ // The entrance badge is offset slightly from the player marker at the spawn tile.
+ const markerRadius=Math.max(3.2,cell*.43);
+ const entranceX=ox+(floorEntrance.x-minX+.5)*cell-cell*.24;
+ const entranceY=oy+(floorEntrance.y-minY+.5)*cell-cell*.24;
+ ctx.fillStyle='#35b8e8';ctx.beginPath();ctx.arc(entranceX,entranceY,markerRadius,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#061116';ctx.font='bold '+Math.max(7,cell*.72)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('E',entranceX,entranceY+.2);
+ const exitX=ox+(floorExit.x-minX+.5)*cell,exitY=oy+(floorExit.y-minY+.5)*cell;
+ ctx.fillStyle='#ff9c42';ctx.beginPath();ctx.arc(exitX,exitY,markerRadius,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#211006';ctx.fillText('X',exitX,exitY+.2);
+ const ly=oy+mh+pad+10,items=[['E','#35b8e8','Entrance'],['●','#ffe45c','You'],['F','#8ed17b','Item'],['C','#ff9c42','Chest']];
+ ctx.font='bold 8px Arial';ctx.textBaseline='middle';ctx.textAlign='left';let lx=ox;
+ for(const [sym,col,label] of items){ctx.fillStyle=col;ctx.fillText(sym,lx,ly);lx+=10;ctx.fillStyle='#e6dfcf';ctx.font='8px Arial';ctx.fillText(label,lx,ly);lx+=ctx.measureText(label).width+8;ctx.font='bold 8px Arial';}
+ ctx.restore();
+}
+
+function itemSymbol(item){
+ const type=itemType(item);
+ if(type==='Food')return item.toLowerCase().includes('meat')?'🍖':'🍞';
+ if(type==='Armour')return '🛡️';
+ if(type==='Weapons')return '⚔️';
+ if(type==='Potions')return '🧪';
+ if(type==='Keys')return '🗝️';
+ if(item.toLowerCase().includes('coin'))return '🪙';
+ return '📦';
+}
+function itemType(item){
+ const n=item.toLowerCase();
+ if(n.includes('bread')||n.includes('food')||n.includes('meat'))return 'Food';
+ if(n.includes('potion'))return 'Potions';
+ if(n.includes('key'))return 'Keys';
+ if(n.includes('armour')||n.includes('armor'))return 'Armour';
+ if(n.includes('sword')||n.includes('axe')||n.includes('dagger')||n.includes('staff')||n.includes('blade')||n.includes('spear')||n.includes('mace')||n.includes('scepter'))return 'Weapons';
+ return 'Other';
+}
+function weaponDamage(name){
+ const damage={
+  'Iron Axe':22,'Wizard Staff':13,'Dagger':12,'Iron dagger':12,
+  'Steel Sword':27,'Shadow Blade':32,'Dragon Slayer':38,
+  'Ancient Guardian Blade':45,'Soulreaper':52,'Dragon Fire Blade':68
+ };
+ return damage[name]||12;
+}
+function weaponStats(name){
+ return 'Damage '+weaponDamage(name)+(name==='Wizard Staff'?' · spell focus':'');
+}
+function weaponLootForDepth(depth){
+ if(depth<=2)return ['Iron dagger','Iron dagger','Dagger'];
+ if(depth<=4)return ['Iron dagger','Iron Axe','Steel Sword','Steel Sword'];
+ if(depth<=6)return ['Iron Axe','Steel Sword','Steel Sword','Shadow Blade','Shadow Blade'];
+ if(depth<=8)return ['Steel Sword','Shadow Blade','Shadow Blade','Dragon Slayer','Dragon Slayer'];
+ return ['Shadow Blade','Dragon Slayer','Dragon Slayer','Ancient Guardian Blade','Ancient Guardian Blade','Soulreaper','Dragon Fire Blade'];
+}
+function renderWeapon(){
+ const choices=$('weaponChoices');if(!choices)return;
+ $('weaponEquipped').textContent='Currently equipped: '+weapon+' · '+weaponStats(weapon);
+ const owned=[...new Set(bag.filter(item=>itemType(item)==='Weapons'))];
+ if(!owned.length){
+  choices.innerHTML='<div class="bagEmpty">No other weapons found yet. Search rooms and defeat monsters to discover weapons.</div>';
+  return;
+ }
+ choices.innerHTML=owned.map(item=>{
+  const equipped=item===weapon;
+  return '<button type="button" data-weapon-choice="'+item.replace(/"/g,'&quot;')+'" '+(equipped?'class="selected"':'')+' '+(equipped?'disabled':'')+'>'+
+   (equipped?'✓ ':'')+itemSymbol(item)+' '+item+'<br><small>'+weaponStats(item)+(equipped?' · EQUIPPED':'')+'</small></button>';
+ }).join('');
+ choices.querySelectorAll('[data-weapon-choice]').forEach(btn=>btn.onclick=()=>{
+  const selected=btn.dataset.weaponChoice,idx=bag.indexOf(selected);
+  if(idx<0||selected===weapon)return;
+  bag.splice(idx,1);
+  bag.push(weapon);
+  weapon=selected;
+  say('You equip '+weapon+'. '+weaponStats(weapon)+'.');
+  renderWeapon();renderBag();ui();
+ });
+}
+function armourProtection(name){
+ const protection={
+  'Leather Armour':2,
+  'Iron Armour':5,
+  'Enchanted Armour':8,
+  'Steel Armour':11,
+  'Shadow Armour':14,
+  'Dragon Armour':18,
+  'Ancient Guardian Armour':22
+ };
+ return protection[name]||0;
+}
+function armourLootForDepth(depth){
+ if(depth<=2)return ['Leather Armour','Leather Armour','Iron Armour'];
+ if(depth<=4)return ['Leather Armour','Iron Armour','Iron Armour','Enchanted Armour','Enchanted Armour','Steel Armour'];
+ if(depth<=6)return ['Iron Armour','Enchanted Armour','Enchanted Armour','Steel Armour','Steel Armour','Shadow Armour'];
+ if(depth<=8)return ['Enchanted Armour','Steel Armour','Steel Armour','Shadow Armour','Shadow Armour','Dragon Armour'];
+ return ['Steel Armour','Shadow Armour','Shadow Armour','Dragon Armour','Dragon Armour','Ancient Guardian Armour'];
+}
+function armourStats(name){return armourProtection(name)+' damage blocked per hit';}
+function renderArmour(){
+ const choices=$('armourChoices');if(!choices)return;
+ $('armourEquipped').textContent='Currently wearing: '+armour+' · '+armourStats(armour);
+ const owned=[...new Set(bag.filter(item=>itemType(item)==='Armour'))];
+ if(armour!=='None'&&!owned.includes(armour))owned.unshift(armour);
+ if(!owned.length){
+  choices.innerHTML='<div class="bagEmpty">No armour found yet. Search rooms and defeat monsters to find armour.</div>';
+  return;
+ }
+ choices.innerHTML=owned.map(item=>{
+  const equipped=item===armour,available=bag.includes(item);
+  return '<button type="button" data-armour-choice="'+item.replace(/"/g,'&quot;')+'" '+(equipped?'class="selected"':'')+' '+(!available||equipped?'disabled':'')+'>'+
+   (equipped?'✓ ':'')+itemSymbol(item)+' '+item+'<br><small>'+armourStats(item)+(equipped?' · EQUIPPED':'')+'</small></button>';
+ }).join('');
+ choices.querySelectorAll('[data-armour-choice]').forEach(btn=>btn.onclick=()=>{
+  const selected=btn.dataset.armourChoice,idx=bag.indexOf(selected);
+  if(idx<0||selected===armour)return;
+  bag.splice(idx,1);
+  if(armour!=='None')bag.push(armour);
+  armour=selected;
+  say('You equip '+armour+'. '+armourStats(armour)+'.');
+  renderArmour();renderBag();ui();
+ });
+}
+function itemDescription(item){
+ const type=itemType(item);
+ if(type==='Food')return 'Restores 25 health';
+ if(item==='Small potion')return 'Restores 35 health';
+ if(type==='Keys')return chestFound?'Opens the discovered locked chest':'A key for locked treasure chests';
+ if(type==='Armour')return 'Wear this armour to reduce incoming damage';
+ if(type==='Weapons')return 'Equip this weapon';
+ if(item==='Ancient coin'||item==='Old coin')return 'An old coin. May be valuable later.';
+ return 'A useful dungeon find';
+}
+function renderBag(){
+ const list=$('bagList');if(!list)return;
+ const counts={};
+ bag.forEach((item,index)=>{if(itemType(item)!=='Armour'&&itemType(item)!=='Weapons'&&(bagFilter==='All'||itemType(item)===bagFilter))counts[item]=(counts[item]||[]).concat(index);});
+ const entries=Object.keys(counts);
+ if(!entries.length){list.innerHTML='<div class="bagEmpty">'+(bag.length?'No items in this category.':'Your bag is empty.')+'</div>';}
+ else list.innerHTML=entries.map(item=>{
+  const indices=counts[item],type=itemType(item),usable=type==='Food'||type==='Potions'||(type==='Keys'&&chestFound)||type==='Armour';
+  return '<div class="bagRow"><div><b>'+itemSymbol(item)+' '+item+'</b> <span style="color:#c5a96f">×'+indices.length+'</span><small>'+itemDescription(item)+'</small></div><button data-use-item="'+item.replace(/"/g,'&quot;')+'" '+(usable?'':'disabled')+'>'+(type==='Armour'?'WEAR':usable?'USE':'—')+'</button></div>';
+ }).join('');
+ list.querySelectorAll('[data-use-item]').forEach(btn=>btn.onclick=()=>useItem(btn.dataset.useItem));
+ $('bagContents').textContent=bag.length+' item(s) carried.';
+}
+function useItem(item){
+ const idx=bag.indexOf(item);if(idx<0)return;
+ const type=itemType(item);
+ if(type==='Food'){
+  if(hp>=maxHp){say('Your health is already full.');return;}
+  const restored=Math.min(25,maxHp-hp);hp+=restored;bag.splice(idx,1);say('You eat '+item+'. Restored '+restored+' health.');
+ }else if(type==='Potions'){
+  if(item==='Small potion'){
+   if(hp>=maxHp&&energy>=100){say('Your health and energy are already full.');return;}
+   hp=Math.min(maxHp,hp+35);
+  }else if(energy>=100){
+   say('Your energy is already full.');return;
+  }else{
+   energy=Math.min(100,energy+30);
+  }
+  energy=Math.min(100,energy+30);
+  bag.splice(idx,1);spellLevel++;say('You use '+item+'. Energy +30. Spell level increased to '+spellLevel+'!');
+ }else if(type==='Armour'){
+  return;
+ }else if(type==='Weapons'){
+  return;
+ }else if(type==='Keys'){
+  const chestIndex=bag.indexOf('Locked chest');
+  if(chestIndex<0||!chestFound){say('Find a locked chest first.');return;}
+  bag.splice(Math.max(idx,chestIndex),1);bag.splice(Math.min(idx,chestIndex),1);chestFound=false;
+  const rewards=['Gold coins','Small potion','Energy potion','Dungeon bread',...weaponLootForDepth(floor),...armourLootForDepth(floor)];
+  const reward=rewards[Math.floor(Math.random()*rewards.length)];
+  bag.push(reward);say('CLICK! The locked chest opens. Inside: '+reward+'!');
+ }
+ renderBag();ui();
+}
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>{
+ bagFilter=btn.dataset.filter;
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('selected',b===btn));
+ renderBag();
+});
+function ui(){
+ $('hpText').textContent=hp+' / '+maxHp;$('hpFill').style.width=(hp/maxHp*100)+'%';
+ $('enText').textContent=energy+' / 100';$('energyFill').style.width=energy+'%';
+ $('foeText').textContent=monster?monster.hp+' HP':'—';$('enemyFill').style.width=monster?Math.max(0,monster.hp/60*100)+'%':'0%';
+ $('depthText').textContent=floor;$('floorTag').textContent='CATACOMBS LEVEL '+floor;
+ $('inventory').textContent='Weapon: '+weapon+' · Armour: '+armour; renderBag(); renderArmour(); renderWeapon();
+ $('attackBtn').disabled=!started||paused||!monster;$('spellBtn').disabled=!started||paused||energy<15||!monster;
+ const roomHasFinds=(roomObjects[x+','+y]||[]).length>0;
+ const finalChestHere=floor===10&&x===floorExit.x&&y===floorExit.y&&!finalChestOpened;
+ $('searchBtn').disabled=!started||paused||(!roomHasFinds&&!finalChestHere);$('saveOpenBtn').disabled=!started;
+ draw();
+}
+function spawn(){
+ const tiers=[
+  [{n:'Crypt Rat',c:'#665b48',h:18,d:4,s:.72,style:'rat'},{n:'Restless Skeleton',c:'#aaa18b',h:26,d:6,s:.82,style:'skeleton'},{n:'Grave Slime',c:'#68a83d',h:23,d:5,s:.78,style:'slime'},{n:'Crypt Zombie',c:'#68754b',h:29,d:6,s:.86,style:'zombie'}],
+  [{n:'Cave Beast',c:'#52654c',h:48,d:9,s:1.02,style:'beast'},{n:'Crypt Hound',c:'#69503c',h:56,d:10,s:1.08,style:'hound'},{n:'Restless Mummy',c:'#b9a47b',h:58,d:11,s:1.12,style:'mummy'},{n:'The Weeping Woman',c:'#d8d0c3',h:60,d:12,s:1.08,style:'creepyWoman'}],
+  [{n:'Crypt Guardian',c:'#69404b',h:82,d:13,s:1.28,style:'guardian'},{n:'Armoured Revenant',c:'#77736b',h:96,d:15,s:1.36,style:'revenant'},{n:'The Horned Devil',c:'#762b32',h:112,d:16,s:1.42,style:'devil'},{n:'Crypt Minotaur',c:'#76533b',h:112,d:16,s:1.48,style:'ogre'}],
+  [{n:'Catacomb Ogre',c:'#654b39',h:135,d:19,s:1.62,style:'ogre'},{n:'Bone Colossus',c:'#b1a58d',h:155,d:22,s:1.78,style:'colossus'},{n:'Ancient Mummy',c:'#c1ad82',h:168,d:23,s:1.8,style:'mummy'},{n:'The Pale Bride',c:'#ded7c9',h:172,d:24,s:1.72,style:'creepyWoman'}],
+  [{n:'The Dread Warden',c:'#55334b',h:210,d:27,s:2.05,style:'warden'},{n:'Ancient Lich-Beast',c:'#3f526d',h:235,d:30,s:2.2,style:'lich'},{n:'Blood Vampire',c:'#8b293f',h:248,d:31,s:2.08,style:'warden'},{n:'The Pit Devil',c:'#8f2430',h:260,d:33,s:2.18,style:'devil'}]
+ ];
+ const tier=Math.min(tiers.length-1,Math.floor((floor-1)/2));
+ const pick=tiers[tier][Math.floor(Math.random()*tiers[tier].length)];
+ const scale=Math.max(1,floor*.13);
+ monster={name:pick.n,hp:pick.h+floor*8,max:pick.h+floor*8,color:pick.c,damage:pick.d+Math.floor(floor*.8),size:pick.s,style:pick.style||'zombie'};
+}
+function hurt(n){SFX.hurt();combatImpact();const protection=armourProtection(armour);hp=Math.max(0,hp-Math.max(1,n-protection));if(hp===0){say('Welcome to the catacombs!');paused=true;$('savePanel').style.display='none';const end=$('healthGameOver');if(end){end.style.display='flex';requestAnimationFrame(()=>end.classList.add('fade'));}}}
+function attack(power,spell=false){
+ if(!monster||paused)return;attackVisual={type:spell?'spell':'weapon',started:performance.now(),weapon:weapon};draw();combatImpact();
+ if(spell){energy-=15;say('A bolt of blue fire tears through the darkness!');SFX.spell();}
+ else {say('You strike '+monster.name+'!');SFX.hit();}
+ damagePopup={amount:Math.max(0,Math.round(power)),spell,started:performance.now()};monster.hp-=power;
+ if(monster.hp<=0){
+  let dead=monster.name;const defeatedFinalBoss=!!monster.isFinalBoss;SFX.dead();monster=null;kills++;
+  if(defeatedFinalBoss){
+   finalBossDefeated=true;bag.push('10,000 Gold Coins');say('The Bloated Grave King collapses. The curse is broken!');ui();
+   beginLiberationEnding();return;
+  }
+  const drops=[...weaponLootForDepth(floor),...armourLootForDepth(floor)];
+  if(Math.random()<.70 && drops.length){
+   const drop=drops[Math.floor(Math.random()*drops.length)];
+   const lootKey=x+','+y;
+   roomObjects[lootKey]=roomObjects[lootKey]||[];
+   roomObjects[lootKey].unshift(drop);
+   say(dead+' defeated! A shimmering '+drop+' has fallen to the floor. SEARCH to pick it up!');
+  }else{
+   say(dead+' defeated. The monster left nothing behind this time.');
+  }
+ }
+ else {say(monster.name+' snarls and counterattacks!');hurt(monster.damage);}
+ ui();
+}
+function beginLiberationEnding(){
+ if(endingStarted)return;endingStarted=true;paused=true;
+ say('A deep silence falls over the catacombs...');
+ setTimeout(()=>{
+  const scene=$('endingScene');scene.style.display='flex';scene.classList.add('show');
+  $('endingTitle').textContent='THE DEAD ARE FREE';
+  $('endingText').textContent='One by one, the lost souls rise from the darkness. Their faces soften into light as they drift around you.';
+  $('endingReward').textContent='Thousands of gold coins are yours: 10,000 GOLD COINS.';
+ },1200);
+ setTimeout(()=>{
+  const scene=$('endingScene');scene.classList.add('forest-arrival');
+  $('endingTitle').textContent='A NEW DAWN';
+  $('endingText').textContent='The spirits whisper, “Thank you for freeing us!” A warm light surrounds you. You are teleported to a peaceful forest, where a little house waits beneath the trees.';
+ },16000);
+ setTimeout(()=>{
+  const scene=$('endingScene');scene.classList.add('ready');
+  $('endingTitle').textContent='THANK YOU, HERO!';
+  $('endingText').textContent='The catacombs are quiet at last. The freed souls will remember your kindness.';
+  $('endingReward').textContent='REWARD: 10,000 GOLD COINS';
+ },30000);
+}
+function commitMove(action){
+ if(action==='left'){dir=(dir+3)%4;say('You turn left.');}
+ else if(action==='right'){dir=(dir+1)%4;say('You turn right.');}
+ else{
+  let sign=action==='back'?-1:1,dx=dirs[dir][0]*sign,dy=dirs[dir][1]*sign;
+  if(!wall(x+dx,y+dy)){
+   const previousRoom=roomKinds[x+','+y]||roomStyles[(x*3+y*5+floor*7+roomSeed)%roomStyles.length];
+   x+=dx;y+=dy;steps++;SFX.step();
+   if(action==='forward'&&monster){hp=Math.max(0,hp-5);SFX.hurt();if(hp===0){hurt(0);ui();return;}}
+   const key=x+','+y,room=roomKinds[key]||roomStyles[(x*3+y*5+floor*7+roomSeed)%roomStyles.length];
+   if(room.name!==previousRoom.name&&Math.random()<.78){
+    const scare=Math.random();
+    if(scare<.42)SFX.roomCreak();else if(scare<.78)SFX.roomWhisper();else SFX.chainRattle();
+   }
+   const objects=roomObjects[key]||[];
+   say(objects.length?'You enter a '+room.name+'. Something lies on the floor.':'You enter a '+room.name+'. The chamber is quiet and empty.');
+   // A monster may burst from a doorway; deeper floors increase ambush odds.
+   const ambushChance=Math.min(.42,.10+floor*.018);
+   if(!monster&&Math.random()<ambushChance){
+    spawn();monsterAlert=1;say('AMBUSH! A '+monster.name+' bursts from the shadows!');SFX.monster();
+    setTimeout(()=>{monsterAlert=0;draw();},900);
+   }
+   if(x===floorExit.x&&y===floorExit.y){
+    if(floor===10){say(finalChestOpened?'The empty treasure chest stands open.':'An enormous treasure chest rests here. Search it carefully...');}
+    else askToDescend();
+   }
+  }else{say('OUCH! You walk straight into a solid stone wall.');showOuch();SFX.wall();}
+ }
+ ui();
+}
+function move(action){
+ if(!started||paused||hp<=0||moveLocked)return;
+ if(action==='left'||action==='right'){
+  const sideDir=action==='left'?(dir+3)%4:(dir+1)%4;
+  const sx=x+dirs[sideDir][0],sy=y+dirs[sideDir][1];
+  if(wall(sx,sy)){
+   say('OUCH! A solid stone wall blocks your turn.');showOuch();SFX.wall();return;
+  }
+ }
+ moveLocked=true;
+ transition={action,phase:0,started:performance.now(),duration:560};
+ const frame=()=>{
+  if(!transition)return;
+  const elapsed=performance.now()-transition.started;
+  if(elapsed>=transition.duration){
+   if(transition.phase===0){commitMove(action);transition.phase=1;transition.started=performance.now();}
+   else{transition=null;moveLocked=false;draw();return;}
+  }
+  draw();requestAnimationFrame(frame);
+ };
+ requestAnimationFrame(frame);
+}
+document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{hero=b.dataset.hero;document.querySelectorAll('[data-hero]').forEach(x=>x.classList.toggle('selected',x===b));});
+$('playAgainBtn').onclick=()=>window.location.reload();
+$('returnGameMenu').onclick=()=>{
+ const end=$('healthGameOver');end.classList.remove('fade');end.style.display='none';
+ started=false;paused=false;moveLocked=false;transition=null;
+ $('overlay').style.display='flex';ui();
+};
+function beginDungeonAfterIntro(){
+ floor=1;bag=[];kills=0;steps=0;chestFound=false;finalChestOpened=false;finalBossDefeated=false;endingStarted=false;monster=null;weapon='Iron Axe';armour='None';
+ maxHp=hero==='Fighter'?120:hero==='Magician'?80:hero==='Rogue'?90:100;hp=maxHp;
+ energy=hero==='Magician'?100:hero==='Cleric'?85:hero==='Rogue'?65:45;
+ generateDungeon();x=floorEntrance.x;y=floorEntrance.y;dir=0;transition=null;moveLocked=false;paused=false;started=true;
+ $('cinematicIntro').classList.remove('active');$('cinematicIntro').setAttribute('aria-hidden','true');
+ startDreadMusic();say(hero+' enters the forgotten entrance...');ui();resize();
+}
+function playCinematicIntro(){
+ const layer=$('cinematicIntro'),c=$('introCanvas'),g=c.getContext('2d'),caption=$('introCaption');
+ layer.classList.add('active');layer.setAttribute('aria-hidden','false');$('overlay').style.display='none';
+ const start=performance.now(),duration=26000;let raf=0,lastCaption='',screamPlayed=false;
+ const fit=()=>{const r=layer.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+  c.width=Math.max(1,Math.floor(r.width*d));c.height=Math.max(1,Math.floor(r.height*d));g.setTransform(d,0,0,d,0,0);};
+ fit();
+ const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function figure(x,y,s,phase,panic=false){
+  g.save();g.translate(x,y);g.scale(s,s);
+  const stride=Math.sin(phase*8),arm=Math.sin(phase*8+Math.PI)*.48;
+  g.fillStyle='rgba(0,0,0,.38)';g.beginPath();g.ellipse(0,3,17,5,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='#171718';g.lineWidth=7;g.lineCap='round';
+  g.beginPath();g.moveTo(-4,-19);g.lineTo(-7+stride*7,1);g.moveTo(4,-19);g.lineTo(8-stride*7,1);g.stroke();
+  g.fillStyle=panic?'#665448':'#554d43';g.beginPath();g.moveTo(-10,-49);g.lineTo(10,-49);g.lineTo(13,-22);g.lineTo(-12,-22);g.closePath();g.fill();
+  g.strokeStyle='#292321';g.lineWidth=5;g.beginPath();g.moveTo(-8,-44);g.lineTo(-13-arm*9,-29);g.moveTo(8,-44);g.lineTo(13+arm*9,-29);g.stroke();
+  g.fillStyle='#b89a79';g.beginPath();g.arc(0,-57,8,0,Math.PI*2);g.fill();
+  g.fillStyle='#30251f';g.beginPath();g.arc(0,-61,8,Math.PI,Math.PI*2);g.fill();
+  if(panic){g.strokeStyle='#c9a98b';g.lineWidth=2;g.beginPath();g.moveTo(-3,-57);g.lineTo(-1,-55);g.moveTo(3,-57);g.lineTo(1,-55);g.stroke();}
+  g.restore();
+ }
+ function zombie(x,y,s,phase){
+  g.save();g.translate(x,y);g.scale(s,s);
+  const sway=Math.sin(phase*4)*5;
+  g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(0,4,42,12,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='#24251d';g.lineWidth=15;g.lineCap='round';
+  g.beginPath();g.moveTo(-17,-44);g.lineTo(-26+sway,-7);g.moveTo(17,-44);g.lineTo(29-sway,-9);g.stroke();
+  g.fillStyle='#3d4937';g.beginPath();g.moveTo(-26,-94);g.lineTo(24,-94);g.lineTo(34,-35);g.lineTo(-31,-35);g.closePath();g.fill();
+  g.strokeStyle='#68734d';g.lineWidth=10;g.beginPath();g.moveTo(-21,-85);g.lineTo(-48-sway,-54);g.lineTo(-58-sway,-33);g.moveTo(20,-85);g.lineTo(48+sway,-59);g.lineTo(57+sway,-39);g.stroke();
+  g.fillStyle='#7d8860';g.beginPath();g.ellipse(0,-111,23,26,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#17150f';g.beginPath();g.arc(-9,-115,5,0,Math.PI*2);g.arc(9,-115,5,0,Math.PI*2);g.fill();
+  g.fillStyle='#ef4b25';g.shadowColor='#f43b1e';g.shadowBlur=13;g.beginPath();g.arc(-9,-115,2.7,0,Math.PI*2);g.arc(9,-115,2.7,0,Math.PI*2);g.fill();g.shadowBlur=0;
+  g.fillStyle='#211512';g.beginPath();g.ellipse(0,-99,9,6,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='#b9b08a';g.lineWidth=2;g.beginPath();g.moveTo(-5,-100);g.lineTo(-3,-94);g.moveTo(3,-100);g.lineTo(5,-94);g.stroke();
+  g.restore();
+ }
+ function draw(now){
+  const W=c.width/(Math.min(devicePixelRatio||1,2)),H=c.height/(Math.min(devicePixelRatio||1,2));
+  const t=(now-start)/1000,p=clamp(t/(duration/1000),0,1);
+  g.setTransform(c.width/W,0,0,c.height/H,0,0);g.clearRect(0,0,W,H);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#111a20');sky.addColorStop(.55,'#25201b');sky.addColorStop(1,'#08090b');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  // Moonlit road and distant catacomb entrance.
+  const gateX=W*.5,gateY=H*.49,gateW=W*.42,gateH=H*.62;
+  g.fillStyle='#090b0d';g.beginPath();g.moveTo(W*.24,H);g.lineTo(W*.34,gateY);g.quadraticCurveTo(gateX,gateY-H*.25,W*.66,gateY);g.lineTo(W*.78,H);g.fill();
+  g.fillStyle='#292723';g.fillRect(gateX-gateW/2,gateY-gateH*.42,gateW,gateH*.8);
+  g.fillStyle='#090b0c';g.beginPath();g.moveTo(gateX-gateW*.32,gateY+gateH*.4);g.lineTo(gateX-gateW*.32,gateY);g.arc(gateX,gateY,gateW*.32,Math.PI,0);g.lineTo(gateX+gateW*.32,gateY+gateH*.4);g.closePath();g.fill();
+  for(let i=0;i<8;i++){let yy=gateY-gateH*.36+i*gateH*.1;g.fillStyle=i%2?'#494238':'#35312b';g.fillRect(gateX-gateW*.53,yy,gateW*.08,gateH*.07);g.fillRect(gateX+gateW*.45,yy,gateW*.08,gateH*.07);}
+  // Warm torch bloom, layered drifting fog, and subtle old-stone texture.
+  for(let i=0;i<3;i++){let fx=W*(.18+i*.32),fy=H*(.43+(i%2)*.12);let glow=g.createRadialGradient(fx,fy,1,fx,fy,W*.17);glow.addColorStop(0,'rgba(255,190,105,.34)');glow.addColorStop(.38,'rgba(255,139,58,.12)');glow.addColorStop(1,'rgba(255,169,75,0)');g.fillStyle=glow;g.fillRect(fx-W*.17,fy-W*.17,W*.34,W*.34);}
+  for(let i=0;i<38;i++){let x=((i*83+t*(5+i%4)*1.6)%(W+120))-60,y=H*(.30+(i*37%62)/100)+Math.sin(t*.35+i)*H*.012;let fog=g.createRadialGradient(x,y,1,x,y,22+i%6*12);fog.addColorStop(0,'rgba(190,201,194,.075)');fog.addColorStop(1,'rgba(170,181,176,0)');g.fillStyle=fog;g.beginPath();g.ellipse(x,y,22+i%6*12,5+i%4*3,0,0,Math.PI*2);g.fill();}
+  g.save();g.globalAlpha=.13;for(let i=0;i<54;i++){let tx=(i*97.3)%W,ty=(i*53.7)%H;g.fillStyle=i%3?'#8a8170':'#c0aa82';g.fillRect(tx,ty,1.2,1.2);}g.restore();
+  // A faint moonbeam and slow dust motes add depth without obscuring the action.
+  g.save();g.globalAlpha=.075;g.fillStyle='#c6d0ce';g.beginPath();g.moveTo(W*.42,0);g.lineTo(W*.58,0);g.lineTo(W*.72,H);g.lineTo(W*.27,H);g.closePath();g.fill();g.restore();
+  for(let i=0;i<24;i++){let dx=(i*61+t*(2+i%3))%(W+20)-10,dy=((i*89-t*(4+i%4))%(H+20)+H+20)%(H+20)-10;g.fillStyle='rgba(231,220,190,.22)';g.beginPath();g.arc(dx,dy,0.7+i%3*.35,0,Math.PI*2);g.fill();}
+  const stage=t<4.5?0:t<7.5?1:t<10.5?2:t<16?3:t<21.5?4:5;
+  const walk=smooth(clamp(t/4.5,0,1)),drop=smooth(clamp((t-4.5)/2.5,0,1));
+  const people=[-.16,-.08,0,.09,.17];
+  if(stage<=2){
+   people.forEach((v,i)=>{let px=W*(.18+v*.45)+(stage===0? W*.32*walk:W*.32);let py=H*(.84+Math.abs(v)*.23)-(stage===0?0:drop*H*.15);figure(px,py,.55+i%2*.07,t+i*.23,false);});
+  }
+  if(stage>=1){
+   // Heavy portcullis bars slam down over the group.
+   let k=clamp((t-4.4)/.8,0,1),barY=gateY-gateH*.12+drop*H*.1;
+   g.fillStyle='#17191a';g.fillRect(gateX-gateW*.32,barY,gateW*.64,gateH*.48*k);
+   g.strokeStyle='#71624c';g.lineWidth=Math.max(2,W*.004);
+   for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(gateX+i*gateW*.085,barY);g.lineTo(gateX+i*gateW*.085,barY+gateH*.48*k);g.stroke();}
+  }
+  if(stage>=2){
+   const fall=clamp((t-7.3)/1.6,0,1);
+   people.forEach((v,i)=>{let px=W*(.5+v*.85),py=H*(.86+Math.sin(t*7+i)*.012)+fall*H*.08;figure(px,py,.52, t*2+i,true);});
+   g.fillStyle='rgba(0,0,0,'+(.25*fall)+')';g.fillRect(0,0,W,H);
+  }
+  if(stage>=3){
+   // Panicked prisoners scatter through the chamber.
+   people.forEach((v,i)=>{let run=(t-10.5),px=W*(.5+v)+Math.sin(run*3+i*2)*W*.13*clamp(run/2.5,0,1),py=H*(.82+Math.cos(run*4+i)*.035);figure(px,py,.48,t+i,true);});
+   g.strokeStyle='rgba(173,164,139,.24)';g.lineWidth=2;
+   for(let i=0;i<7;i++){let yy=H*(.68+i*.045);g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke();}
+  }
+  if(stage>=4){
+   const z=clamp((t-16.2)/2.4,0,1),zx=W*(.5+(1-z)*.34),zy=H*.88;
+   zombie(zx,zy,.58+z*.55,t);
+   // One desperate silhouette is overtaken; the others flee into darkness.
+   figure(W*(.34-z*.12),H*.85,.48,t*2,true);
+   g.fillStyle='rgba(130,12,9,'+(.12*z)+')';g.fillRect(0,0,W,H);
+  }
+  // Fine film grain, vignette and cinematic fade.
+  for(let i=0;i<95;i++){let xx=(i*127.7+t*11)%W,yy=(i*71.3+t*4)%H;g.fillStyle='rgba(230,220,195,.10)';g.fillRect(xx,yy,1,1);}
+  let vignette=g.createRadialGradient(W/2,H/2,H*.16,W/2,H/2,H*.78);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(0,0,0,.72)');g.fillStyle=vignette;g.fillRect(0,0,W,H);
+  let fade=stage===5?clamp((t-21.5)/4.0,0,1):0;if(fade){g.fillStyle='rgba(0,0,0,'+fade+')';g.fillRect(0,0,W,H);}
+  const lines=[
+   [0,'A quiet road. Five travellers search for shelter...'],
+   [4.8,'A trap springs shut. The ground gives way beneath them!'],
+   [8.0,'Dragged into the catacombs, they scramble in the darkness...'],
+   [11.2,'Panic spreads. They run, searching desperately for a way out...'],
+   [16.8,'Something dead is moving in the shadows...'],
+   [21.8,'A terrible scream echoes... then everything fades to black.']
+  ];
+  let line=lines[0][1];for(const item of lines){if(t>=item[0])line=item[1];}
+  if(line!==lastCaption){caption.textContent=line;caption.classList.add('show');lastCaption=line;}
+  if(t>22.0)caption.style.opacity=String(1-clamp((t-22.0)/3.2,0,1));
+  if(t>=19.4&&!screamPlayed){screamPlayed=true;introScream();}
+  if(t<duration/1000){raf=requestAnimationFrame(draw);}
+  else{layer.classList.remove('active');layer.setAttribute('aria-hidden','true');window.removeEventListener('resize',onIntroResize);cancelAnimationFrame(raf);beginDungeonAfterIntro();}
+ }
+ raf=requestAnimationFrame(draw);
+ const onIntroResize=()=>fit();window.addEventListener('resize',onIntroResize);
+}
+$('startBtn').onclick=()=>{audioReady();playCinematicIntro();startDreadMusic();};
+
+$('attackBtn').onclick=()=>attack(weaponDamage(weapon)+(hero==='Fighter'?3:hero==='Rogue'?2:0));
+$('spellBtn').onclick=()=>attack((hero==='Magician'?28:hero==='Cleric'?20:15)+(spellLevel-1)*5,true);
+$('inventoryBtn').onclick=()=>{if(!paused){renderBag();$('inventoryPanel').style.display='flex';}};
+$('closeInventory').onclick=()=>{$('inventoryPanel').style.display='none';};
+$('weaponBtn').onclick=()=>{if(!paused){renderWeapon();$('weaponPanel').style.display='flex';}};
+$('armourBtn').onclick=()=>{if(!paused){renderArmour();$('armourPanel').style.display='flex';}};
+$('closeArmour').onclick=()=>{$('armourPanel').style.display='none';};
+$('closeWeapon').onclick=()=>{$('weaponPanel').style.display='none';};
+document.querySelectorAll('[data-weapon]').forEach(b=>b.onclick=()=>{weapon=b.dataset.weapon;document.querySelectorAll('[data-weapon]').forEach(x=>x.classList.toggle('selected',x===b));$('weaponPanel').style.display='none';say('Equipped: '+weapon+'.');ui();});
+$('searchBtn').onclick=()=>{
+ if(paused||!started)return;
+ const key=x+','+y,objects=roomObjects[key]||[];SFX.search();
+ if(floor===10&&x===floorExit.x&&y===floorExit.y&&!finalChestOpened){
+  finalChestOpened=true;roomObjects[key]=[];
+  monster={name:'The Bloated Grave King',hp:420,max:420,color:'#64704a',damage:19,size:2.55,style:'fatZombie',isFinalBoss:true};
+  monsterAlert=1;paused=false;
+  say('The enormous chest creaks open... A gigantic, bloated zombie awakens!');SFX.monster();
+  setTimeout(()=>{monsterAlert=0;draw();},1300);ui();return;
+ }
+ if(!objects.length){say('This room has already been searched. There is nothing useful here.');ui();return;}
+ const object=objects.shift();
+ const lootMap={'🦴':null,'🪙':'Ancient coin','🍞':'Dungeon bread','🧪':'Small potion','🔑':'Rusty key','📦':'Locked chest','🗡️':'Iron dagger'};
+ const item=typeof object==='string'&&!Object.prototype.hasOwnProperty.call(lootMap,object)?object:lootMap[object];
+ if(object==='📦'){
+  chestFound=true;bag.push('Locked chest');say('You find a locked chest. A key can open it from your inventory.');
+ }else if(item){bag.push(item);say('You pick up '+itemSymbol(item)+' '+item+'.');SFX.pickup();}
+ else say('You examine the bones. Nothing useful remains.');
+ if(!objects.length)roomObjects[key]=[];
+ ui();
+};
+function openSaveDialog(mode='save'){
+ if(!started){say('Start an adventure before saving.');return;}
+ if(moveLocked){say('Wait for the movement to finish, then save.');return;}
+ renderSaveSlots(mode);
+ $('savePanel').style.display='flex';
+}
+$('saveOpenBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openSaveDialog('save');});
+const SAVE_KEY='risenCatacombSlots';
+function readSlots(){
+ try{const a=JSON.parse(localStorage.getItem(SAVE_KEY)||'[]');return Array.isArray(a)?a.slice(0,5):[];}catch(e){return [];}
+}
+function renderSaveSlots(mode){
+ const slots=readSlots(),wrap=$('saveSlots');wrap.innerHTML='';
+ $('slotHeading').textContent=mode==='save'?'SAVE GAME — CHOOSE A SLOT':'LOAD GAME — CHOOSE A SLOT';
+ for(let i=0;i<5;i++){
+  const slot=slots[i],row=document.createElement('div');row.className='saveSlotRow';
+  const b=document.createElement('button');b.className='saveSlot';b.type='button';
+  const left=document.createElement('span'),right=document.createElement('strong');
+  left.innerHTML='<strong>DISC '+(i+1)+'</strong><small>'+(slot&&slot.savedAt?new Date(slot.savedAt).toLocaleString():'EMPTY SLOT')+'</small>';
+  right.textContent=slot?'SAVED':'EMPTY';b.append(left,right);
+  b.onclick=()=>{if(mode==='save')saveToSlot(i);else loadFromSlot(i);};
+  const del=document.createElement('button');del.className='deleteSave';del.type='button';del.textContent='DELETE';
+  del.disabled=!slot;
+  del.onclick=(e)=>{e.stopPropagation();deleteSaveSlot(i);};
+  row.append(b,del);wrap.appendChild(row);
+ }
+ $('saveModeBtn').classList.toggle('selected',mode==='save');
+ $('loadModeBtn').classList.toggle('selected',mode==='load');
+}
+function deleteSaveSlot(i){
+ const slots=readSlots();
+ if(!slots[i]){say('DISC '+(i+1)+' is already empty.');return;}
+ if(!window.confirm('Delete the saved adventure in DISC '+(i+1)+'? This cannot be undone.'))return;
+ slots[i]=null;
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(slots));
+  say('DISC '+(i+1)+' deleted.');
+  SFX.search();
+  renderSaveSlots($('loadModeBtn').classList.contains('selected')?'load':'save');
+ }catch(e){say('Could not delete the save slot.');}
+}
+$('saveModeBtn').onclick=()=>renderSaveSlots('save');
+$('loadModeBtn').onclick=()=>renderSaveSlots('load');
+function saveToSlot(i){
+ if(!started){say('Enter the dungeon before saving.');return;}
+ const slots=readSlots();
+ const state={version:8,hero,hp,maxHp,energy,spellLevel,floor,dir,x,y,bag,kills,steps,chestFound,finalChestOpened,finalBossDefeated,weapon,armour,map,roomObjects,roomKinds,roomSeed,floorEntrance,floorExit,monster};
+ slots[i]={savedAt:new Date().toISOString(),state};
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(slots));say('DISC '+(i+1)+' saved successfully.');SFX.save();$('savePanel').style.display='none';}
+ catch(e){say('Could not save: device storage is full or unavailable.');}
+}
+function loadFromSlot(i){
+ const slot=readSlots()[i];if(!slot||!slot.state){say('DISC '+(i+1)+' is empty.');return;}
+ try{
+  const st=slot.state;if(!st.map||!Array.isArray(st.map)){say('This save slot is invalid.');return;}
+  hero=st.hero;hp=st.hp;maxHp=st.maxHp;energy=st.energy;spellLevel=st.spellLevel||1;floor=Math.max(1,Math.min(10,st.floor||1));dir=st.dir;x=st.x;y=st.y;
+  bag=st.bag||[];kills=st.kills||0;steps=st.steps||0;chestFound=!!st.chestFound;finalChestOpened=!!st.finalChestOpened;finalBossDefeated=!!st.finalBossDefeated;endingStarted=false;weapon=(st.weapon==='Rusty Sword'||!st.weapon)?'Iron Axe':st.weapon;armour=st.armour||'None';
+  map=st.map;roomObjects=st.roomObjects||{};roomKinds=st.roomKinds||{};roomSeed=st.roomSeed||0;floorEntrance=st.floorEntrance||{x:4,y:4};floorExit=st.floorExit||{x:4,y:4};monster=st.monster||null;
+  started=true;paused=false;$('overlay').style.display='none';$('savePanel').style.display='none';SFX.load();
+  say('DISC '+(i+1)+' restored.');ui();resize();
+ }catch(e){say('Could not load this save slot.');}
+}
+$('closeSlots').onclick=()=>{$('savePanel').style.display='none';};
+$('savePanel').addEventListener('click',e=>{if(e.target===$('savePanel'))$('savePanel').style.display='none';});
+$('soundBtn').onclick=()=>{sfxEnabled=!sfxEnabled;$('soundBtn').textContent=sfxEnabled?'♪ SOUND ON':'♪ SOUND OFF';if(sfxEnabled){SFX.pickup();if(started)startDreadMusic();}else stopDreadMusic();};
+document.querySelectorAll('[data-act]').forEach(b=>{
+ b.onclick=(e)=>{e.preventDefault();audioReady();move(b.dataset.act);};
+});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(!started)return;let k=e.key.toLowerCase();if(k==='w'||k==='arrowup')move('forward');if(k==='s'||k==='arrowdown')move('back');if(k==='a'||k==='arrowleft')move('left');if(k==='d'||k==='arrowright')move('right');if(k===' ')attack(14);if(k==='p')openSaveDialog('save');});
+let touchStart=null;canvas.addEventListener('touchstart',e=>{touchStart=e.touches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{if(touchStart===null)return;let dx=e.changedTouches[0].clientX-touchStart;if(Math.abs(dx)>35)move(dx>0?'right':'left');touchStart=null},{passive:true});
+resize();ui();
+})();
+</script>
+
+</body></html>
