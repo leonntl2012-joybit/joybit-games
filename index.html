@@ -427,6 +427,38 @@ h2 {
   font-size: 13px;
   font-weight: bold;
 }
+.catacomb-card {
+  border-color: rgba(190,154,112,.78);
+  box-shadow: 0 5px 18px rgba(0,0,0,.22);
+}
+.catacomb-art {
+  min-height: 150px;
+  margin: 0 0 12px;
+  padding: 10px 8px;
+  border: 2px solid rgba(190,154,112,.8);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse at 50% 62%, rgba(166,76,37,.28), transparent 48%),
+    linear-gradient(180deg,#303039 0%,#171923 48%,#090b12 100%);
+  color: #ead7b4;
+  text-shadow: 0 2px 8px #000, 0 0 12px rgba(224,145,73,.45);
+}
+.catacomb-symbols { width:100%; display:flex; justify-content:space-between; font-size:19px; opacity:.9; }
+.catacomb-title {
+  color:#e7c58c;
+  font-size:19px;
+  font-weight:900;
+  letter-spacing:1.4px;
+  text-shadow:0 2px 4px #000,0 0 13px rgba(199,105,55,.55);
+}
+.catacomb-scene { font-size:38px; line-height:1.1; filter:drop-shadow(0 3px 5px #000); }
+.catacomb-tagline { color:#cbb99b; font-size:10px; font-weight:bold; letter-spacing:1.5px; }
+
 .zenon-card {
   border-color: rgba(112,231,232,.75);
   box-shadow: 0 5px 18px rgba(70,220,245,.12);
@@ -621,6 +653,22 @@ footer {
    <div class="vote-line"><span>Rate:</span><span class="stars" role="group" aria-label="Rate CLEAN EASTWOOD"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 star">★</button><button type="button" data-rating="3" aria-label="3 star">★</button><button type="button" data-rating="4" aria-label="4 star">★</button><button type="button" data-rating="5" aria-label="5 star">★</button></span></div>
    <span class="vote-status" aria-live="polite"></span>
  </div>
+ </div>
+
+ <div class="game-card catacomb-card">
+   <div class="catacomb-art" role="img" aria-label="The Risen Catacomb dark fantasy dungeon adventure artwork">
+     <div class="catacomb-symbols"><span>🕯️</span><span>☠️</span><span>🕯️</span></div>
+     <div class="catacomb-title">THE RISEN CATACOMB</div>
+     <div class="catacomb-scene">🧟‍♂️</div>
+     <div class="catacomb-tagline">A DARK DUNGEON ADVENTURE</div>
+   </div>
+   <h3>THE RISEN CATACOMB</h3>
+   <p>Descend into a terrifying underground world, face the undead and fight your way through the catacombs.</p>
+   <button class="play-button"
+     onclick="playGame('the%20risen%20catacomb.html','THE RISEN CATACOMB')">
+     ▶ PLAY NOW
+   </button>
+   <span class="original-label">⭐ JOYBIT ORIGINAL GAME ⭐</span>
  </div>
 
  <div class="game-card coming-soon-card">
