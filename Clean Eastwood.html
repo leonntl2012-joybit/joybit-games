@@ -124,7 +124,7 @@ const TICKET={ped:['Yellow',5,'#ffd91a'],bike:['Green',10,'#35c45a'],car:['Blue'
 let cfg={name:'',sex:'Male',type:'Cowboy',min:1},state='menu',P,peds,vehs,litter,pops,score,left,clock=0,caught;
 
 /* static map */
-const map=document.createElement('canvas');map.width=W*.75;map.height=H*.75;const m=map.getContext('2d'),solids=[];m.scale(.75,.75);
+const map=document.createElement('canvas');map.width=W;map.height=H;const m=map.getContext('2d'),solids=[];
 function box(x,y,w,h,col,r=6,g=m){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
 function dot(x,y,r,col,g=c){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
 function tree(x,y){dot(x+7,y+8,24,'#0003',m);box(x-5,y-22,10,28,'#7a5230',3);dot(x,y-30,25,'#3f8a4a',m);dot(x-7,y-37,13,'#62ad5c',m)}
@@ -135,11 +135,56 @@ for(let i=0;i<NX-1;i++)for(let j=0;j<NY-1;j++){
   for(const a of[45,s-45])for(const b of[45,s-45]){tree(x+a,y+b)}continue}
  for(let a=0;a<2;a++)for(let b=0;b<2;b++){
   const bx=x+a*(s/2+8),by=y+b*(s/2+8),w=s/2-8,col=pick(['#c8624a','#d9a441','#5f8fa8','#8c6f9e','#6f9a7e','#d8cbb4','#a65d57']),k=R()*3|0;
-  solids.push([bx,by,w,w]);const T=62;box(bx+10,by+12,w,w,'#0003');m.save();m.translate(0,by);m.scale(1,(w-T)/w);m.translate(0,-by);box(bx,by,w,w,col);
-  if(k==0){m.fillStyle='#fff3';m.fillRect(bx,by,w,w/2);box(bx+8,by+w/2-3,w-16,6,'#0004');box(bx+w-40,by+18,20,26,'#6d4033',2)}
-  else if(k==1){for(let u=0;u<3;u++)for(let v=0;v<3;v++)box(bx+16+u*46,by+16+v*46,30,30,'#bfe4ee',3)}
-  else{box(bx+14,by+14,w-28,w-52,'#0002');for(let u=0;u<8;u++)box(bx+u*w/8,by+w-26,w/8,26,u%2?'#fff':'#d6453d',0);m.fillStyle='#fff';m.font='bold 20px serif';m.textAlign='center';m.fillText(pick(['BAKERY','CAFÉ','BOOKS','SALOON','FLOWERS','BANK','PIZZA']),bx+w/2,by+w/2)}
-  m.restore();const wy=by+w-T;box(bx,wy,w,T,col,3);box(bx,wy,w,T,'#0004',3);for(let u=0;u<4;u++){box(bx+10+u*36,wy+10,22,18,'#bfe4ee',2);if(u!=1)box(bx+10+u*36,wy+36,22,16,'#bfe4ee',2)}box(bx+46,wy+34,22,T-34,'#4a2f22',2);
+  solids.push([bx,by,w,w]);
+  const shopNames=['RED ROCK BAKERY','COPPER KETTLE','PIONEER BOOKS','DUSTY BOOT SALOON','WILD BLOOM FLORIST','SILVER STAR HOTEL','GOLDEN GRAIN','FRONTIER OUTFITTERS','SUNSET CAFE','EASTWOOD MARKET','CANYON BARBER','RIVERBEND DINER','LONE PINE GOODS','TRAILSIDE CAFE','MESA HARDWARE','BLUEBIRD POST'];
+  const shopName=shopNames[(i*7+j*5+a*3+b*11)%shopNames.length];
+  const trim=['#f1d39a','#e8c17a','#d7d0b8','#f4e3bd'][k%4];
+  // Western storefront: layered timber frame, roofline, signboard and shopfront.
+  box(bx+7,by+10,w-8,w-8,'#0004',5);
+  box(bx,by+4,w-8,w-8,'#49362b',4);
+  box(bx+4,by+8,w-16,w-16,col,3);
+  box(bx+4,by+8,w-16,13,'#0003',2);
+  // Timber roof fascia and decorative corner posts.
+  box(bx+2,by+4,w-12,9,'#5b3928',2);
+  box(bx+8,by+12,6,w-24,'#f0d2a0',1);
+  box(bx+w-22,by+12,6,w-24,'#f0d2a0',1);
+  // Larger high-contrast two-line timber sign, kept inside each storefront.
+  const signX=bx+9,signW=w-26,signY=by+17,signH=34;
+  box(signX,signY,signW,signH,'#24170f',4);
+  box(signX+3,signY+3,signW-6,signH-6,'#a87543',3);
+  m.save();
+  m.textAlign='center';m.textBaseline='middle';
+  m.font='bold 10px Georgia,serif';
+  m.lineWidth=2;m.strokeStyle='#4b2c19';m.fillStyle='#fff4d8';
+  const words=shopName.split(' '),lines=[];let line='';
+  for(const word of words){
+    const test=line?line+' '+word:word;
+    if(m.measureText(test).width>signW-12 && line){lines.push(line);line=word;}
+    else line=test;
+  }
+  if(line)lines.push(line);
+  const shown=lines.slice(0,2);
+  if(lines.length>2){shown[1]=shown[1].replace(/\s+\S+$/,'')+'…';}
+  const lineGap=11,startY=signY+signH/2-(shown.length-1)*lineGap/2;
+  shown.forEach((txt,n)=>{
+    m.strokeText(txt,bx+w/2,startY+n*lineGap,signW-10);
+    m.fillText(txt,bx+w/2,startY+n*lineGap,signW-10);
+  });
+  m.restore();
+  // Shopfront windows and central timber door.
+  const frontY=by+56,frontH=w-68;
+  box(bx+12,frontY,35,frontH-10,'#4b3022',2);
+  box(bx+16,frontY+4,27,frontH-18,'#9bcbd2',1);
+  box(bx+29,frontY+4,3,frontH-18,'#e7d4ae',1);
+  box(bx+58,frontY+2,31,frontH-8,'#4b3022',2);
+  box(bx+62,frontY+6,23,frontH-16,'#a8d5dc',1);
+  box(bx+73,frontY+6,3,frontH-16,'#e7d4ae',1);
+  box(bx+99,frontY+8,35,frontH-12,'#4b3022',2);
+  box(bx+103,frontY+12,27,frontH-20,'#a8d5dc',1);
+  // Warm striped awning and small entrance step.
+  for(let u=0;u<7;u++)box(bx+10+u*(w-28)/7,by+49,(w-28)/7,7,u%2?'#f4e7ca':'#b64f3e',0);
+  box(bx+53,by+w-16,40,5,'#d7c19a',1);
+  box(bx+69,by+w-27,3,3,'#e8c77d',1);
  }
 }
 for(const x of RX){box(x-60,0,120,H,'#565b63',0)}for(const y of RY){box(0,y-60,W,120,'#565b63',0)}
@@ -205,77 +250,7 @@ for(const x of RX)for(const y of RY){box(x-60,y-60,120,120,'#565b63',0);for(let 
 }
 
 
-/* V3 visual pass: richer western-town architecture, lighting and street dressing.
-   Decorative map-only drawing; no gameplay, collision, controls or scoring changes. */
-{
-  // Warm sunset wash and subtle atmospheric bands over the town.
-  const sky=m.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#f4c77a'); sky.addColorStop(.42,'#e7b77d');
-  sky.addColorStop(1,'#c7a77e');
-  m.save(); m.globalAlpha=.12; m.fillStyle=sky; m.fillRect(0,0,W,H); m.restore();
-
-  // Layered sidewalks and curb shadows around every road.
-  for(const x of RX){
-    m.fillStyle='#d5c7a9'; m.fillRect(x-68,0,8,H); m.fillRect(x+60,0,8,H);
-    m.fillStyle='#fff4d0'; m.fillRect(x-68,0,2,H); m.fillRect(x+66,0,2,H);
-  }
-  for(const y of RY){
-    m.fillStyle='#d5c7a9'; m.fillRect(0,y-68,W,8); m.fillRect(0,y+60,W,8);
-    m.fillStyle='#fff4d0'; m.fillRect(0,y-68,W,2); m.fillRect(0,y+66,W,2);
-  }
-
-  // More convincing shopfronts: framed windows, signs, door handles and roof trim.
-  for(const [bx,by,bw] of solids){
-    const roofY=by+bw-62;
-    m.save();
-    m.fillStyle='#00000020'; m.fillRect(bx+8,by+8,bw-16,9);
-    m.fillStyle='#f6dfb4'; m.fillRect(bx+8,by+10,bw-16,5);
-    m.fillStyle='#754b35'; m.fillRect(bx+12,roofY+7,bw-24,4);
-    for(let k=0;k<3;k++){
-      const wx=bx+18+k*42, wy=roofY+15;
-      m.fillStyle='#684d3c'; m.fillRect(wx-3,wy-3,28,25);
-      const glass=m.createLinearGradient(wx,wy,wx+22,wy+20);
-      glass.addColorStop(0,'#e5f7f5');glass.addColorStop(1,'#6da9b7');
-      m.fillStyle=glass;m.fillRect(wx,wy,22,19);
-      m.fillStyle='#fff9';m.fillRect(wx+3,wy+2,3,14);
-      m.fillStyle='#684d3c';m.fillRect(wx+10,wy,3,19);m.fillRect(wx,wy+8,22,3);
-    }
-    // Small hanging shop sign with a warm wood frame.
-    m.fillStyle='#573a2b';m.fillRect(bx+bw/2-29,by+42,58,25);
-    m.fillStyle='#f3d28a';m.fillRect(bx+bw/2-26,by+45,52,19);
-    m.fillStyle='#583b2a';m.font='bold 10px Georgia';m.textAlign='center';
-    m.fillText(pick(['SHOP','CAFE','HOTEL','BANK','BAR']),bx+bw/2,by+58);
-    // Door inset and brass knob.
-    m.fillStyle='#3c2b25';m.fillRect(bx+bw/2-11,by+bw-50,22,43);
-    m.fillStyle='#b9853d';m.beginPath();m.arc(bx+bw/2+6,by+bw-29,2.5,0,TAU);m.fill();
-    m.restore();
-  }
-
-  // Park furniture and layered shrubs add depth to green spaces.
-  for(let i=0;i<NX-1;i++)for(let j=0;j<NY-1;j++)if((i*3+j*2)%7==1){
-    const x=RX[i]+104,y=RY[j]+104,sz=S-208;
-    for(let k=0;k<5;k++){
-      const px=x+32+k*65,py=y+sz-35-(k%2)*10;
-      m.fillStyle='#315f3d';m.beginPath();m.arc(px+2,py+3,14,0,TAU);m.fill();
-      m.fillStyle=k%2?'#4e9a50':'#65ad58';m.beginPath();m.arc(px,py,13,0,TAU);m.fill();
-      m.fillStyle='#a5d77a';m.beginPath();m.arc(px-4,py-5,5,0,TAU);m.fill();
-    }
-    // Bench with slats and iron legs.
-    const bx=x+sz*.64,by=y+sz*.3;
-    m.fillStyle='#49382d';m.fillRect(bx,by,42,5);m.fillRect(bx,by+8,42,5);
-    m.fillStyle='#252a2b';m.fillRect(bx+5,by+4,3,16);m.fillRect(bx+34,by+4,3,16);
-  }
-
-  // Decorative lampposts beside selected intersections.
-  for(let i=1;i<NX-1;i+=2)for(let j=1;j<NY-1;j+=2){
-    const x=RX[i]+92,y=RY[j]+92;
-    m.fillStyle='#343638';m.fillRect(x-2,y-22,4,22);
-    m.fillStyle='#25292b';m.fillRect(x-8,y-25,16,6);
-    m.fillStyle='#ffe3a0';m.beginPath();m.arc(x,y-28,5,0,TAU);m.fill();
-    m.fillStyle='#fff2c0';m.beginPath();m.arc(x-1,y-29,2,0,TAU);m.fill();
-  }
-}
-
+/* Clean Eastwood unique western shop names; base V4.1 map rendering retained. */
 /* people */
 const K=.72,JX=100,JY=()=>innerHeight-115;
 function person(g,x,y,a,sex,type,step,moon,look){
@@ -288,10 +263,12 @@ function rlook(){return{body:pick(['#c0392b','#2e86c1','#27ae60','#8e44ad','#e67
 /* sound */
 let ac,master,muted=false;
 function tone(f,dur,vol,type='sine',when=0,to=f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur)}
+let westernTimer=null,westernStep=0;
+function startWesternMusic(){if(westernTimer)return;const notes=[392,440,523.25,440,392,329.63,293.66,329.63,392,523.25,587.33,523.25,440,392,329.63,293.66];westernTimer=setInterval(()=>{if(!ac||muted||state!=='play')return;const f=notes[westernStep++%notes.length],t=ac.currentTime;const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(f,t);lp.type='lowpass';lp.frequency.value=1500;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.022,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.58);o.connect(lp);lp.connect(g);g.connect(master);o.start(t);o.stop(t+.62);if(westernStep%4===1){const b=ac.createOscillator(),bg=ac.createGain();b.type='sine';b.frequency.value=[98,110,82.4,110][Math.floor(westernStep/4)%4];bg.gain.setValueAtTime(.0001,t);bg.gain.linearRampToValueAtTime(.012,t+.1);bg.gain.exponentialRampToValueAtTime(.0001,t+.8);b.connect(bg);bg.connect(master);b.start(t);b.stop(t+.82)}},620)}
 function audio(){if(ac){ac.resume();return}try{ac=new AudioContext();master=ac.createGain();master.connect(ac.destination);
  const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=b;n.loop=true;f.frequency.value=350;g.gain.value=.05;n.connect(f);f.connect(g);g.connect(master);n.start();
- setInterval(()=>{if(state!='play')return;if(R()<.5){const h=2200+R()*1400;for(let i=0;i<3;i++)tone(h,.09,.03,'sine',i*.13,h*1.3)}else tone(pick([262,330,392,440]),3,.035,'triangle')},1600)}catch(e){}}
+ setInterval(()=>{if(state!='play')return;if(R()<.5){const h=2200+R()*1400;for(let i=0;i<3;i++)tone(h,.09,.03,'sine',i*.13,h*1.3)}else tone(pick([262,330,392,440]),3,.035,'triangle')},1600);startWesternMusic()}catch(e){}}
 
 /* actors */
 function newVeh(kind){const h=R()<.5,d=R()<.5?1:-1,road=pick(h?RY:RX);return{kind,h,d,road,p:R()*(h?W:H),v:0,sp:kind=='car'?170:125,off:0,wait:0,gone:0,look:rlook(),col:pick(['#d9453d','#f2f2ee','#7b4fb8','#e9842c','#2a9d8f']),sex:pick(['Male','Female'])}}
@@ -347,7 +324,7 @@ function update(dt){
 
 function draw(){
  const d=devicePixelRatio||1,w=innerWidth,h=innerHeight;if(cv.width!=(w*d|0)||cv.height!=(h*d|0)){cv.width=w*d;cv.height=h*d}
- const z=Math.max(.77,Math.min(1.35,Math.min(w,h)/500)),vw=w/z,vh=h/z;
+ const z=Math.max(.77,Math.min(1.35,Math.min(w,h)/500))*.75,vw=w/z,vh=h/z;
  const f=state=='menu'?{x:RX[2],y:RY[2]}:P,cx=Math.max(0,Math.min(W-vw,f.x-vw/2)),cy=Math.max(0,Math.min(H*K-vh,f.y*K-vh/2));
  c.setTransform(d*z,0,0,d*z,-cx*d*z,-cy*d*z);c.drawImage(map,0,0,W,H*K);if(state=='menu')return;
  const t=clock%16;
