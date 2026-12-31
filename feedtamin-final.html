@@ -1092,11 +1092,71 @@ async function feedtaminSubmitAuth(){if(feedAuthBusy)return;const email=$('authE
 async function feedtaminResetPassword(){const email=$('authEmail').value.trim();if(!email){feedtaminSetMessage('Enter your email address first, then choose Forgot your password.',true);return}try{await feedAuth.sendPasswordResetEmail(email,{url:location.origin+location.pathname,handleCodeInApp:false});feedtaminSetMessage('Password reset email sent. Check your inbox and spam folder.')}catch(e){feedtaminSetMessage(e.code==='auth/user-not-found'?'No account was found for that email address.':(e.message||'Could not send reset email.'),true)}}
 async function feedtaminResendVerification(){try{const user=feedAuth.currentUser;if(!user)throw new Error('Please log in again.');await user.sendEmailVerification({url:location.origin+location.pathname,handleCodeInApp:false});feedtaminSetMessage('A new verification email has been sent.')}catch(e){feedtaminSetMessage(e.message||'Could not resend verification email.',true)}}
 async function feedtaminCheckVerification(){try{const user=feedAuth.currentUser;if(!user)throw new Error('Please log in again.');await user.reload();if(!feedAuth.currentUser.emailVerified){feedtaminSetMessage('Email not verified yet. Open the link in your inbox, then try again.',true);return}feedUser=feedAuth.currentUser;await feedtaminLoadCloudPet()}catch(e){feedtaminSetMessage(e.message||'Could not check verification.',true)}}
-async function feedtaminLoadCloudPet(){if(!feedUser)return;feedtaminSetMessage('Loading your pet from the cloud…');try{const ref=feedDb.collection('feedtamin_saves').doc(feedUser.uid);const snap=await ref.get();let p=null;if(snap.exists){const data=snap.data();p=data&&data.pet;}else{try{const localOwner=localStorage.getItem('feedtamin-local-owner-v1');if(!localOwner||localOwner===feedUser.uid)p=JSON.parse(localStorage.getItem('feedtamin-save-v1'))}catch(e){p=null}}
- if(p&&p.adopted&&defaults[p.kind]){pet=p;const now=Date.now();const elapsed=Math.max(0,Math.min(72*3600,(now-(p.last||now))/1000));decay(elapsed);pet.last=now;}else{pet=null}
- feedCloudReady=true;$('authGate').classList.remove('show');$('accountBtn').textContent='ACCOUNT · SIGN OUT';
- if(pet){render();save();startNewMusic();}else{$('adopt').classList.add('show');feedtaminSetMessage('Account ready! Choose your new little friend.');}
- }catch(e){console.error('Cloud load failed:',e);feedCloudReady=false;feedtaminSetMessage('Could not load your cloud save. Please check your connection and Firestore rules, then try again.',true)}}
+async function feedtaminLoadCloudPet(){
+ if(!feedUser)return;
+ feedtaminSetMessage('Loading your pet from the cloud…');
+ try{
+  const validPet=x=>!!(x&&x.adopted&&defaults[x.kind]&&typeof x.name==='string');
+  const saves=feedDb.collection('feedtamin_saves');
+  const ref=saves.doc(feedUser.uid);
+  const snap=await ref.get();
+  let p=null;
+  let cloudDocExists=!!snap.exists;
+  let sourceDocId=cloudDocExists?feedUser.uid:null;
+  if(cloudDocExists){const data=snap.data();p=data&&data.pet;}
+  // Older saves may have been written under a document ID that differs from
+  // the authenticated UID, while the saved record's uid field is correct.
+  // Find that record by its uid field before ever showing the adoption screen.
+  if(!validPet(p)){
+   const matches=await saves.where('uid','==',feedUser.uid).limit(5).get();
+   if(!matches.empty){
+    for(const doc of matches.docs){
+     const data=doc.data();
+     if(data&&validPet(data.pet)){p=data.pet;sourceDocId=doc.id;cloudDocExists=true;break;}
+    }
+   }
+  }
+  // Recover this account's local copy if the cloud document is missing or
+  // contains an older/incomplete shape. Never use another account's local pet.
+  if(!validPet(p)){
+   try{
+    const localOwner=localStorage.getItem('feedtamin-local-owner-v1');
+    const localPet=JSON.parse(localStorage.getItem('feedtamin-save-v1')||'null');
+    if(validPet(localPet)&&(!localOwner||localOwner===feedUser.uid))p=localPet;
+   }catch(e){console.warn('Local pet recovery unavailable:',e);}
+  }
+  if(validPet(p)){
+   pet=p;
+   const now=Date.now();
+   const elapsed=Math.max(0,Math.min(72*3600,(now-(p.last||now))/1000));
+   decay(elapsed);pet.last=now;
+   feedCloudReady=true;
+   $('authGate').classList.remove('show');
+   $('adopt').classList.remove('show');
+   $('accountBtn').textContent='ACCOUNT · SIGN OUT';
+   render();
+   // Immediately repair/refresh the cloud record before normal autosaves.
+   const ok=await feedtaminWriteCloud(JSON.stringify(pet));
+   if(ok)feedtaminSetMessage(sourceDocId&&sourceDocId!==feedUser.uid
+    ?'☁️ Welcome back! Your pet was restored and its cloud record was repaired under your account ID.'
+    :'☁️ Welcome back! Your pet has been restored.');
+   startNewMusic();
+   return;
+  }
+  pet=null;
+  feedCloudReady=true;
+  $('authGate').classList.remove('show');
+  $('accountBtn').textContent='ACCOUNT · SIGN OUT';
+  $('adopt').classList.add('show');
+  feedtaminSetMessage(cloudDocExists
+   ?'Your account has a cloud record, but it does not contain a readable pet. We did not overwrite it. Please contact support or check the Firestore record.'
+   :'No saved pet was found for this account yet. Choose a pet to start.',!!cloudDocExists);
+ }catch(e){
+  console.error('Cloud load failed:',e);
+  feedCloudReady=false;
+  feedtaminSetMessage('Could not load your cloud save. Your pet was not replaced. Please check your connection and Firestore rules, then try again.',true);
+ }
+}
 async function feedtaminSignOut(){if(feedUser&&feedCloudReady&&pet){clearTimeout(feedSaveTimer);await feedtaminWriteCloud(JSON.stringify(pet))}try{await feedAuth.signOut();pet=null;$('adopt').classList.add('show')}catch(e){feedtaminSetMessage(e.message||'Could not sign out.',true)}}
 </script>
 
