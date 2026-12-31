@@ -851,28 +851,21 @@ document.querySelectorAll('.card-votes').forEach(card=>{
 
 
 function playGame(file, title) {
+ // Open ZENON directly as a full page, avoiding a nested homepage/iframe.
+ if (file.toLowerCase().includes("zenon")) {
+  window.location.href = file;
+  return;
+ }
+
  document.getElementById("gamesSection").style.display = "none";
  document.querySelector(".about").style.display = "none";
  document.querySelector(".counter-box").style.display = "none";
 
-
  document.getElementById("gameScreen").style.display = "block";
  document.getElementById("currentGameTitle").textContent = title;
  const gameFrame = document.getElementById("gameFrame");
- gameFrame.onload = function () {
-  // Scale only ZENON 2026: desktop 85%, mobile 92% (mobile layout remains as tested).
-  if (file.toLowerCase().includes("zenon")) {
-   try {
-    const gameScale = window.matchMedia("(max-width: 700px)").matches ? "0.92" : "0.85";
-    gameFrame.contentDocument.documentElement.style.zoom = gameScale;
-    gameFrame.contentDocument.body.style.zoom = gameScale;
-   } catch (e) {
-    // Leave the game untouched if the browser blocks access to the frame.
-   }
-  }
- };
+ gameFrame.onload = function () {};
  gameFrame.src = file;
-
 
  window.scrollTo({top: 0, behavior: "smooth"});
 }
