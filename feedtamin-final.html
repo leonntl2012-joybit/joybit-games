@@ -129,6 +129,14 @@ body{padding:10px;min-height:100dvh}.app{max-width:1280px}.top{margin-bottom:9px
 @media(max-width:760px){.vitamin-grid{max-height:240px;gap:6px}.vitamin-item{min-height:78px;padding:6px;grid-template-columns:29px minmax(0,1fr);column-gap:5px}.vitamin-icon{width:29px;height:29px;font-size:18px}.vitamin-info b{font-size:10px}.vitamin-info small{font-size:8px}.vitamin-item button{font-size:9px;padding:6px 4px}.best-value{font-size:6px;top:3px;right:4px}.vitamin-wallet{font-size:14px;padding:6px 8px}}
 @media(max-width:390px){.vitamin-grid{gap:5px}.vitamin-item{padding:5px;grid-template-columns:25px minmax(0,1fr)}.vitamin-icon{width:25px;height:25px;font-size:16px}.vitamin-info b{font-size:9px}.vitamin-info .boost{font-size:7px}.vitamin-wallet{min-width:65px}}
 
+
+/* V5.16: readable five-second welcome-back card */
+.welcome-back-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1000;width:min(88vw,440px);padding:24px 26px;border:2px solid #fff;border-radius:25px;background:linear-gradient(145deg,#fffdf5,#edf8ff);box-shadow:0 22px 70px #080d27a8;text-align:center;color:#29304f;opacity:0;pointer-events:none;animation:welcomeBackShow 5s ease forwards}
+.welcome-back-card .welcome-icon{font-size:38px;margin-bottom:8px}
+.welcome-back-card h2{margin:0 0 8px;font-size:clamp(20px,4vw,27px)}
+.welcome-back-card p{margin:0;font-size:14px;line-height:1.55;font-weight:750;color:#56617d}
+@keyframes welcomeBackShow{0%{opacity:0;transform:translate(-50%,-47%) scale(.96)}8%,88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-53%) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.welcome-back-card{animation:none;opacity:1}}
 </style>
 <style>
 .world-gateway{background:linear-gradient(145deg,#d9eaff,#c9d8ff)!important}.world-modal{max-width:680px}.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0}.world-grid button{border:2px solid #e8e8f0;border-radius:17px;background:linear-gradient(145deg,#fff,#f0f3ff);padding:13px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:25px;cursor:pointer;color:#29304f}.world-grid b{font-size:12px}.world-grid small{font-size:10px;color:#727b98}.feature-hero{font-size:58px;margin:0 0 8px;filter:drop-shadow(0 6px 5px #30305022)}.feature-reward{background:#fff0c8;border:2px dashed #e8bd59;border-radius:16px;padding:15px;margin:15px 0;font-weight:1000;color:#74551a}.feature-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:300px;overflow:auto}.feature-list button{border:1px solid #e6e8f0;border-radius:14px;padding:11px;background:#fff;font-weight:900;color:#29304f;cursor:pointer}.feature-list button small{display:block;color:#75809a;margin-top:4px}.home-preview{min-height:105px;border-radius:18px;margin:12px 0;padding:24px;background:linear-gradient(#bce9f2,#d5f1d2);font-size:35px;display:grid;place-items:center}.fishing-water{height:150px;border-radius:18px;margin:14px 0;background:linear-gradient(#a7e5ef 0 25%,#55b7d1 25% 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#174e68;font-weight:900;position:relative;overflow:hidden}.fishing-water #fishingBobber{font-size:38px}.fishing-water #fishingStatus{background:#ffffffb8;border-radius:20px;padding:7px 12px;font-size:12px}.fishing-water.bite{animation:waterBite .35s ease-in-out 3}@keyframes waterBite{50%{filter:brightness(1.25);transform:scale(1.015)}}.treasure-field{height:210px;border-radius:18px;margin:12px 0;background:radial-gradient(circle at 30% 20%,#c9efb2,transparent 30%),linear-gradient(145deg,#a4dbad,#6cba91);position:relative;overflow:hidden}.treasure-hint{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;color:#32694a}.treasure-field button{position:absolute;display:none;border:0;background:#fff9;border-radius:50%;width:58px;height:58px;font-size:30px;cursor:pointer;box-shadow:0 5px 15px #2348}.photo-canvas{display:block;width:min(100%,360px);height:auto;margin:10px auto;border-radius:18px;border:5px solid white;box-shadow:0 8px 24px #2223}.photo-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.photo-controls button{border:0;border-radius:12px;padding:11px 13px;background:#29385f;color:#fff;font-weight:900;cursor:pointer}.photo-controls .gold{background:#ffd36c;color:#29304f}.friend-level{font-weight:1000;color:#8b5a9c;font-size:18px;margin:16px 0 8px}.friend-track{height:15px;border-radius:20px;background:#ece8f2;overflow:hidden}.friend-track div{height:100%;width:0;background:linear-gradient(90deg,#ff8db4,#b7a0ff);border-radius:20px;transition:width .3s}.rare-preview{padding:24px;border-radius:18px;background:linear-gradient(130deg,#ffb4d2,#c7b4ff,#a5e9f2,#fff0a8);font-size:24px;font-weight:1000;color:#fff;text-shadow:0 2px 6px #4448;margin:14px 0}.world-decor{position:absolute;z-index:2;bottom:48px;left:15px;font-size:25px;filter:drop-shadow(0 3px 2px #3456);pointer-events:none}.pet-wrap.rare-glow{filter:drop-shadow(0 0 12px #fff) drop-shadow(0 0 18px #f3a5ff)!important}.pet-wrap.rare-glow .pet{outline:5px solid #fff9;box-shadow:0 0 22px 10px #d8aaff88,inset -13px -17px 22px #17204430,inset 9px 10px 18px #ffffff8a!important}
@@ -377,7 +385,7 @@ function choose(kind,el){chosen=kind;document.querySelectorAll('.choice').forEac
 async function adoptPet(){const n=$('nameInput').value.trim().slice(0,16)||'Friend';pet=fresh(chosen,n);save();$('adopt').classList.remove('show');render();sound=true;audioUnlocked=true;$('soundBtn').textContent='♫ MUSIC & SOUND: ON';startNewMusic();startMusic();soundFx(660);say('A new friendship begins! 💖');if(feedUser&&feedCloudReady){clearTimeout(feedSaveTimer);const saved=await feedtaminWriteCloud(JSON.stringify(pet));if(saved)feedtaminSetMessage('☁️ Your pet is saved to your account. You can log out and continue with this same pet next time.');else feedtaminSetMessage('Your pet is on this device, but the cloud save failed. Please check the Firebase/Firestore setup before logging out.',true)}}
 function decay(seconds){if(!pet||seconds<=0)return;const h=seconds/3600;pet.hunger=clamp(pet.hunger-h*3.1);pet.thirst=clamp(pet.thirst-h*4);pet.energy=clamp(pet.energy-h*2.1);pet.happy=clamp(pet.happy-h*1.5);if(pet.hunger<18||pet.thirst<15||pet.energy<10)pet.health=clamp(pet.health-h*1.2);else if(pet.hunger>55&&pet.thirst>55)pet.health=clamp(pet.health+h*.35,100);pet.age+=seconds/86400;}
 function clamp(v,max=100){return Math.max(0,Math.min(max,v))}
-function render(){if(!pet)return;const d=defaults[pet.kind];$('pet').style.setProperty('--pet',d.pet);$('pet').style.setProperty('--pet2',d.pet2);$('pet').style.setProperty('--shade',d.shade);$('pet').style.setProperty('--light',d.light);$('tuft').textContent=d.tuft;if(window.update3DPet)window.update3DPet(d);$('petName').textContent=pet.name;$('coins').textContent=pet.coins;$('shopCoins').textContent=pet.coins;document.querySelectorAll('.vitamin-item button[data-price]').forEach(b=>{b.disabled=pet.coins<Number(b.dataset.price);b.title=b.disabled?'Earn more coins by playing mini-games':'Buy this vitamin'});
+function render(){if(!pet)return;const d=defaults[pet.kind];$('pet').style.setProperty('--pet',d.pet);$('pet').style.setProperty('--pet2',d.pet2);$('pet').style.setProperty('--shade',d.shade);$('pet').style.setProperty('--light',d.light);$('tuft').textContent=d.tuft;if(window.update3DPet)window.update3DPet(d,pet.accessory||'none');$('petName').textContent=pet.name;$('coins').textContent=pet.coins;$('shopCoins').textContent=pet.coins;document.querySelectorAll('.vitamin-item button[data-price]').forEach(b=>{b.disabled=pet.coins<Number(b.dataset.price);b.title=b.disabled?'Earn more coins by playing mini-games':'Buy this vitamin'});
 [['hunger',pet.hunger],['thirst',pet.thirst],['energy',pet.energy],['happy',pet.happy],['health',pet.health]].forEach(([k,v])=>{$(k+'Bar').style.width=v+'%';$(k+'Bar').classList.toggle('low',v<30);$(k+'Val').textContent=Math.round(v)});
 let face='😊',line='I love spending time with you!';if(pet.health<35){face='🥺';line='I need some extra care, please.'}else if(pet.hunger<28){face='🤤';line='My tummy is rumbling!'}else if(pet.thirst<25){face='🥵';line='Could I have a drink?'}else if(pet.energy<25){face='😴';line='A little nap would be lovely.'}else if(pet.happy<28){face='😢';line='I miss playing with you.'}else if(pet.happy>80){face='🥰';line='You make me so happy!'}$('mood').textContent=face;$('caption').textContent=line;$('notice').textContent=`${pet.name} · ${Math.floor(pet.age)} day${Math.floor(pet.age)===1?'':'s'} old`;}
 function say(msg){$('notice').textContent=msg;}
@@ -485,7 +493,7 @@ const environmentCatalog=[{id:'garden',emoji:'🌼',name:'Sunny Garden',cost:0},
 let miniTimer=null,miniScore=0,miniLeft=15,miniActive=false,miniMode='stars';
 function ensureAdventure(){if(!pet)return;pet.owned=Array.isArray(pet.owned)?pet.owned:['none'];if(!pet.owned.includes('none'))pet.owned.unshift('none');pet.accessory=pet.accessory||'none';pet.unlockedEnvironments=Array.isArray(pet.unlockedEnvironments)?pet.unlockedEnvironments:['garden'];if(!pet.unlockedEnvironments.includes('garden'))pet.unlockedEnvironments.unshift('garden');pet.environment=pet.environment||'garden';pet.missions=pet.missions||{play:0,care:0,mini:0};pet.achievements=Array.isArray(pet.achievements)?pet.achievements:[];const today=new Date().toISOString().slice(0,10);if(pet.missionsDate!==today){pet.missions={play:0,care:0,mini:0};pet.missionsDate=today;} }
 function stageName(){return !pet?'BABY':pet.age>=7?'ADULT':pet.age>=3?'TEEN':'BABY'}
-function renderAdventure(){if(!pet)return;ensureAdventure();const stage=stageName();if(stage!=='BABY')awardAchievement('growing',stage==='TEEN'?'Your little one is growing into a teen! 🐤':'Your pet has reached adulthood! 🐥');$('stageBadge').textContent=stage+' · '+(stage==='BABY'?'🐣':stage==='TEEN'?'🐤':'🐥');$('petWrap').classList.toggle('stage-teen',stage==='TEEN');$('petWrap').classList.toggle('stage-adult',stage==='ADULT');$('petAccessory').textContent=(accessoryCatalog.find(x=>x.id===pet.accessory)||accessoryCatalog[0]).emoji==='✨'?'':(accessoryCatalog.find(x=>x.id===pet.accessory)||accessoryCatalog[0]).emoji;$('scene').className='scene env-'+pet.environment;$('dailyLabel').textContent=pet.dailyDate===new Date().toISOString().slice(0,10)?'Come back tomorrow':'A surprise is waiting!';const quests=[['play','🎾','Play together',3],['care','💗','Care actions',3],['mini','🌟','Mini-game wins',1]];$('questList').innerHTML=quests.map(([k,e,n,t])=>`<div class="quest ${pet.missions[k]>=t?'done':''}"><span>${e}</span><span>${n}</span><em>${Math.min(pet.missions[k],t)}/${t} ${pet.missions[k]>=t?'✓':''}</em></div>`).join('');const ach=[['firstplay','🎾 First Play'],['starcatcher','🌟 Star Catcher'],['fashion','👒 Fashion Friend'],['explorer','🌍 Explorer'],['growing','🐣 Growing Up']];$('achievementList').innerHTML=ach.map(([id,label])=>`<span style="display:inline-block;margin:3px 5px 3px 0;padding:5px 8px;border-radius:12px;background:${pet.achievements.includes(id)?'#fff0c8':'#eef0f5'};color:${pet.achievements.includes(id)?'#80601d':'#8990a4'}">${label} ${pet.achievements.includes(id)?'✓':'🔒'}</span>`).join('');}
+function renderAdventure(){if(!pet)return;ensureAdventure();const stage=stageName();if(stage!=='BABY')awardAchievement('growing',stage==='TEEN'?'Your little one is growing into a teen! 🐤':'Your pet has reached adulthood! 🐥');$('stageBadge').textContent=stage+' · '+(stage==='BABY'?'🐣':stage==='TEEN'?'🐤':'🐥');$('petWrap').classList.toggle('stage-teen',stage==='TEEN');$('petWrap').classList.toggle('stage-adult',stage==='ADULT');$('petAccessory').textContent='';$('scene').className='scene env-'+pet.environment;$('dailyLabel').textContent=pet.dailyDate===new Date().toISOString().slice(0,10)?'Come back tomorrow':'A surprise is waiting!';const quests=[['play','🎾','Play together',3],['care','💗','Care actions',3],['mini','🌟','Mini-game wins',1]];$('questList').innerHTML=quests.map(([k,e,n,t])=>`<div class="quest ${pet.missions[k]>=t?'done':''}"><span>${e}</span><span>${n}</span><em>${Math.min(pet.missions[k],t)}/${t} ${pet.missions[k]>=t?'✓':''}</em></div>`).join('');const ach=[['firstplay','🎾 First Play'],['starcatcher','🌟 Star Catcher'],['fashion','👒 Fashion Friend'],['explorer','🌍 Explorer'],['growing','🐣 Growing Up']];$('achievementList').innerHTML=ach.map(([id,label])=>`<span style="display:inline-block;margin:3px 5px 3px 0;padding:5px 8px;border-radius:12px;background:${pet.achievements.includes(id)?'#fff0c8':'#eef0f5'};color:${pet.achievements.includes(id)?'#80601d':'#8990a4'}">${label} ${pet.achievements.includes(id)?'✓':'🔒'}</span>`).join('');}
 const oldRender=render;render=function(){oldRender();renderAdventure()};
 function awardAchievement(id,msg){if(!pet.achievements.includes(id)){pet.achievements.push(id);say(msg);soundFx(990)}}
 function progressMission(kind){if(!pet)return;ensureAdventure();if(kind==='play')pet.missions.play++;if(kind==='care')pet.missions.care++;if(kind==='mini')pet.missions.mini++;const limits={play:3,care:3,mini:1};if(Object.keys(limits).every(k=>pet.missions[k]>=limits[k])&&!pet.achievements.includes('missions')){pet.coins+=25;awardAchievement('missions','All daily missions complete! Bonus 25 coins! 🏆')}save();renderAdventure();}
@@ -631,11 +639,68 @@ $('scene').className='scene';
   mesh.scale.setScalar(.48-n*.07);mesh.visible=false;scene.add(mesh);return mesh;
  });
  const baseBodyY=0,baseRotationZ=0;
- function applyColors(d){
+ // Real 3D wardrobe pieces are attached to the pet group, so they follow
+ // every bounce, turn and gesture and remain visible from the camera angle.
+ const wardrobeGroup=new THREE.Group();wardrobeGroup.name='Worn 3D accessories';petGroup.add(wardrobeGroup);
+ let wardrobeKey='';
+ function clearWardrobe(){while(wardrobeGroup.children.length){const o=wardrobeGroup.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}}}
+ function wearMesh(geo,material,pos,scale,rotZ=0){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.scale.set(...scale);m.rotation.z=rotZ;m.castShadow=true;m.receiveShadow=true;wardrobeGroup.add(m);return m;}
+ function wearSphere(pos,scale,color,rough=.42){return wearMesh(new THREE.SphereGeometry(1,32,24),mat(color,rough),pos,scale);}
+ function wearTorus(pos,r,tube,color,rotX=Math.PI/2){const m=wearMesh(new THREE.TorusGeometry(r,tube,12,48),mat(color,.35),pos,[1,1,1]);m.rotation.x=rotX;return m;}
+ function buildWardrobe(id){
+   if(id===wardrobeKey)return;clearWardrobe();wardrobeKey=id||'none';if(!id||id==='none')return;
+   const entry=(typeof accessoryCatalog!=='undefined'?accessoryCatalog.find(a=>a.id===id):null);
+   const label=((entry&&entry.name)||id).toLowerCase();
+   const gold='#f5c64c',silver='#c9d9ed',pink='#f58eb7',blue='#6bbfe8',darkFrame='#3d3657';
+   const isWing=/wing|cape|mantle|feather|tulle|butterfly/.test(label);
+   const isGlasses=/glass|shade|visor|monocle|mask|goggle/.test(label);
+   const isNeck=/scarf|collar|necklace|bow tie|bandana|medal/.test(label);
+   const isAntenna=/antenna|antler|horn|ear|bee|reindeer/.test(label);
+   const isHalo=/halo|aura|ring|planet/.test(label);
+   const isCrown=/crown|tiara|circlet|crest|headpiece|pin|clip|hairpin/.test(label);
+   const isHat=/hat|cap|helmet|beret|hood|topper|chef|sailor|pirate|wizard/.test(label);
+   if(isGlasses){
+     const lensMat=mat('#7ed5e8',.22);lensMat.transparent=true;lensMat.opacity=.82;
+     wearTorus([-.39,.18,.91],.205,.045,darkFrame);wearTorus([.39,.18,.91],.205,.045,darkFrame);
+     wearMesh(new THREE.BoxGeometry(.30,.055,.055),mat(gold,.3),[0,.18,.91],[1,1,1]);
+     wearSphere([-.39,.18,.91],[.17,.17,.025],'#8eddf0',.18);wearSphere([.39,.18,.91],[.17,.17,.025],'#8eddf0',.18);
+   }else if(isNeck){
+     const scarfColor=id.includes('aurora')?'#8a78df':id.includes('bandana')?'#e85e68':pink;
+     wearTorus([0,-.78,.52],.47,.115,scarfColor);
+     wearSphere([.34,-.94,.72],[.13,.34,.11],scarfColor,.55).rotation.z=-.2;
+     if(/necklace|medal/.test(label)){wearTorus([0,-.76,.66],.40,.035,gold);wearSphere([0,-1.10,.77],[.12,.15,.07],gold);}
+   }else if(isWing){
+     const wc=/rainbow|prism|crystal/.test(label)?'#a88bea':/night|nebula|moon/.test(label)?'#5265b7':'#9edcf0';
+     for(const side of [-1,1]){const w=wearSphere([side*.88,.12,-.64],[.58,.72,.16],wc);w.rotation.z=side*-.42;const feather=wearSphere([side*1.12,.42,-.49],[.23,.48,.12],'#f4d8ff');feather.rotation.z=side*-.48;}
+   }else if(isHalo){
+     const ring=wearTorus([0,1.63,.02],.48,.065,id.includes('ice')?'#a8e8ff':gold,.12);ring.rotation.x=.18;
+     for(let i=0;i<5;i++){const a=i*Math.PI*2/5;wearSphere([Math.cos(a)*.48,1.63+Math.sin(a)*.48,.02],[.09,.09,.09],i%2?'#fff1a8':'#fff');}
+   }else if(isAntenna){
+     for(const side of [-1,1]){const stem=wearMesh(new THREE.CylinderGeometry(.035,.05,.46,12),mat(gold),[side*.35,1.68,.02],[1,1,1],side*-.2);wearSphere([side*.42,1.92,.02],[.17,.17,.17],pink);}
+   }else if(isHat||isCrown||id==='bow'||id==='flower'||id==='flowercrown'){
+     if(isHat){
+       const hc=/wizard|magic|top hat/.test(label)?'#554a8e':/chef|sailor/.test(label)?'#fff5e7':/ice|glacier/.test(label)?'#9de4f4':'#e9a94c';
+       wearMesh(new THREE.CylinderGeometry(.54,.54,.10,48),mat(hc),[0,1.39,.02]);
+       wearMesh(new THREE.CylinderGeometry(.34,.42,.48,40),mat(hc),[0,1.64,.02]);
+       wearSphere([0,1.89,.02],[.36,.10,.34],mat(hc).color.getStyle());
+       if(/wizard|magic/.test(label))wearSphere([.03,1.98,.02],[.12,.12,.12],gold);
+     }else{
+       const cc=/ice|diamond|crystal|star|gem/.test(label)?'#8bd8ef':gold;
+       wearTorus([0,1.39,.03],.48,.075,cc,.1);
+       for(let i=0;i<7;i++){const x=-.48+i*.16;const y=1.43+(i%2)*.08;wearSphere([x,y,.04],[.09,.13,.09],i%2?'#fff0a8':cc);}
+     }
+     if(id==='bow'||/bow/.test(label)){wearSphere([-.72,1.02,.08],[.20,.14,.08],pink).rotation.z=-.45;wearSphere([-.92,1.02,.08],[.16,.11,.07],pink).rotation.z=.45;}
+     if(id==='flower'||/flower clip/.test(label)){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;wearSphere([-.73+Math.cos(a)*.12,1.15+Math.sin(a)*.12,.18],[.10,.10,.08],pink);}wearSphere([-.73,1.15,.25],[.07,.07,.06],gold);}
+   }else{
+     // Remaining catalogue pieces get a physical, polished wearable charm.
+     wearTorus([0,1.40,.04],.47,.045,silver,.12);wearSphere([0,1.52,.12],[.18,.22,.13],/dragon|fire|phoenix/.test(label)?'#ef805b':'#9e8be8');
+   }
+ }
+ function applyColors(d,accessory='none'){
    colors=d;bodyMat.color.set(d.pet);bellyMat.color.set(d.pet2);
    ears.forEach(x=>x.material=bodyMat);tail.material=bodyMat;
-   // Back patch is a soft, contrasting marking.
    backPatch.material=mat(d.pet2);
+   buildWardrobe(accessory);
  }
  window.update3DPet=applyColors;
  if(typeof pet!=='undefined' && pet && typeof defaults!=='undefined') applyColors(defaults[pet.kind]);
@@ -1093,6 +1158,12 @@ async function feedtaminSubmitAuth(){if(feedAuthBusy)return;const email=$('authE
 async function feedtaminResetPassword(){const email=$('authEmail').value.trim();if(!email){feedtaminSetMessage('Enter your email address first, then choose Forgot your password.',true);return}try{await feedAuth.sendPasswordResetEmail(email,{url:location.origin+location.pathname,handleCodeInApp:false});feedtaminSetMessage('Password reset email sent. Check your inbox and spam folder.')}catch(e){feedtaminSetMessage(e.code==='auth/user-not-found'?'No account was found for that email address.':(e.message||'Could not send reset email.'),true)}}
 async function feedtaminResendVerification(){try{const user=feedAuth.currentUser;if(!user)throw new Error('Please log in again.');await user.sendEmailVerification({url:location.origin+location.pathname,handleCodeInApp:false});feedtaminSetMessage('A new verification email has been sent.')}catch(e){feedtaminSetMessage(e.message||'Could not resend verification email.',true)}}
 async function feedtaminCheckVerification(){try{const user=feedAuth.currentUser;if(!user)throw new Error('Please log in again.');await user.reload();if(!feedAuth.currentUser.emailVerified){feedtaminSetMessage('Email not verified yet. Open the link in your inbox, then try again.',true);return}feedUser=feedAuth.currentUser;await feedtaminLoadCloudPet()}catch(e){feedtaminSetMessage(e.message||'Could not check verification.',true)}}
+function feedtaminShowWelcomeBack(message){
+ const old=document.getElementById('feedtaminWelcomeBack');if(old)old.remove();
+ const card=document.createElement('div');card.id='feedtaminWelcomeBack';card.className='welcome-back-card';card.setAttribute('role','status');card.setAttribute('aria-live','polite');
+ card.innerHTML='<div class="welcome-icon">🐾💗</div><h2>Welcome back!</h2><p></p>';card.querySelector('p').textContent=message||'Your pet is home and ready to play.';
+ document.body.appendChild(card);setTimeout(()=>card.remove(),5100);
+}
 async function feedtaminLoadCloudPet(){
  if(!feedUser)return;
  feedtaminSetMessage('Loading your pet from the cloud…');
@@ -1141,6 +1212,7 @@ async function feedtaminLoadCloudPet(){
    if(ok)feedtaminSetMessage(sourceDocId&&sourceDocId!==feedUser.uid
     ?'☁️ Welcome back! Your pet was restored and its cloud record was repaired under your account ID.'
     :'☁️ Welcome back! Your pet has been restored.');
+   feedtaminShowWelcomeBack('Bubble is home! Your pet and progress have been restored.');
    startNewMusic();
    return;
   }
