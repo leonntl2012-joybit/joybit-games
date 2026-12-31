@@ -147,6 +147,135 @@ m.strokeStyle='#e8c95a';m.lineWidth=4;m.setLineDash([24,20]);
 for(const x of RX){m.beginPath();m.moveTo(x,0);m.lineTo(x,H);m.stroke()}for(const y of RY){m.beginPath();m.moveTo(0,y);m.lineTo(W,y);m.stroke()}
 for(const x of RX)for(const y of RY){box(x-60,y-60,120,120,'#565b63',0);for(let k=-52;k<52;k+=18){box(x+k,y-84,10,22,'#eee',1);box(x+k,y+62,10,22,'#eee',1);box(x-84,y+k,22,10,'#eee',1);box(x+62,y+k,22,10,'#eee',1)}}
 
+
+/* Clean Eastwood visual polish: richer streets, buildings and park details.
+   Rendering-only additions; gameplay, collisions, controls and scoring are unchanged. */
+{
+  // Subtle street surface texture and reflective lane edges.
+  for (let y=0; y<H; y+=34) for (let x=0; x<W; x+=46) {
+    const n=((x*7+y*13)%17);
+    m.fillStyle = n<5 ? '#ffffff0b' : '#11182708';
+    m.fillRect(x+((y/34|0)%2)*12,y,2+(n%3),2);
+  }
+  for (const x of RX) {
+    m.fillStyle='#ffffff22'; m.fillRect(x-57,0,3,H); m.fillRect(x+54,0,3,H);
+    m.fillStyle='#11182722'; m.fillRect(x-62,0,2,H); m.fillRect(x+60,0,2,H);
+  }
+  for (const y of RY) {
+    m.fillStyle='#ffffff22'; m.fillRect(0,y-57,W,3); m.fillRect(0,y+54,W,3);
+    m.fillStyle='#11182722'; m.fillRect(0,y-62,W,2); m.fillRect(0,y+60,W,2);
+  }
+  // Give each block a little more depth: roof highlights, signage, awnings and plants.
+  for (const [bx,by,bw] of solids) {
+    m.save();
+    m.fillStyle='#00000018'; m.fillRect(bx+8,by+8,bw-16,8);
+    m.fillStyle='#ffffff22'; m.fillRect(bx+5,by+5,bw-10,3);
+    m.fillStyle='#f7e7c4'; m.fillRect(bx+bw*.36,by+bw-24,bw*.28,5);
+    for(let k=0;k<3;k++){
+      const wx=bx+18+k*42, wy=by+24;
+      m.fillStyle='#ffffff35'; m.fillRect(wx,wy,22,3);
+    }
+    // Small planter pots at building corners.
+    for(const [px,py] of [[bx+18,by+bw-18],[bx+bw-18,by+bw-18]]){
+      m.fillStyle='#9b6040'; m.fillRect(px-6,py-5,12,8);
+      m.fillStyle='#4d9b55'; m.beginPath(); m.arc(px,py-8,8,0,TAU); m.fill();
+      m.fillStyle='#8bcf70'; m.beginPath(); m.arc(px-3,py-11,4,0,TAU); m.fill();
+    }
+    m.restore();
+  }
+  // Decorative park details: winding paths, flower beds and benches.
+  for(let i=0;i<NX-1;i++) for(let j=0;j<NY-1;j++) if((i*3+j*2)%7==1){
+    const x=RX[i]+104,y=RY[j]+104,sz=S-208;
+    m.fillStyle='#d9c99c'; m.fillRect(x+sz*.18,y+sz*.47,sz*.64,7);
+    m.fillStyle='#7d583d'; m.fillRect(x+sz*.24,y+sz*.28,34,7);
+    m.fillStyle='#d7a35a'; m.fillRect(x+sz*.24,y+sz*.26,34,3);
+    for(let k=0;k<9;k++){
+      const fx=x+24+(k*37)%(sz-48), fy=y+sz*.72+(k%2)*18;
+      m.fillStyle=['#f7d45b','#f18b9b','#fff0d0'][k%3];
+      m.beginPath();m.arc(fx,fy,3.5,0,TAU);m.fill();
+      m.fillStyle='#e7b94c';m.beginPath();m.arc(fx,fy,1.5,0,TAU);m.fill();
+    }
+  }
+  // Soft curb highlights make the intersections easier to read.
+  for(const x of RX) for(const y of RY){
+    m.fillStyle='#ffffff30';
+    m.fillRect(x-60,y-60,120,4); m.fillRect(x-60,y+56,120,4);
+    m.fillRect(x-60,y-60,4,120); m.fillRect(x+56,y-60,4,120);
+  }
+}
+
+
+/* V3 visual pass: richer western-town architecture, lighting and street dressing.
+   Decorative map-only drawing; no gameplay, collision, controls or scoring changes. */
+{
+  // Warm sunset wash and subtle atmospheric bands over the town.
+  const sky=m.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#f4c77a'); sky.addColorStop(.42,'#e7b77d');
+  sky.addColorStop(1,'#c7a77e');
+  m.save(); m.globalAlpha=.12; m.fillStyle=sky; m.fillRect(0,0,W,H); m.restore();
+
+  // Layered sidewalks and curb shadows around every road.
+  for(const x of RX){
+    m.fillStyle='#d5c7a9'; m.fillRect(x-68,0,8,H); m.fillRect(x+60,0,8,H);
+    m.fillStyle='#fff4d0'; m.fillRect(x-68,0,2,H); m.fillRect(x+66,0,2,H);
+  }
+  for(const y of RY){
+    m.fillStyle='#d5c7a9'; m.fillRect(0,y-68,W,8); m.fillRect(0,y+60,W,8);
+    m.fillStyle='#fff4d0'; m.fillRect(0,y-68,W,2); m.fillRect(0,y+66,W,2);
+  }
+
+  // More convincing shopfronts: framed windows, signs, door handles and roof trim.
+  for(const [bx,by,bw] of solids){
+    const roofY=by+bw-62;
+    m.save();
+    m.fillStyle='#00000020'; m.fillRect(bx+8,by+8,bw-16,9);
+    m.fillStyle='#f6dfb4'; m.fillRect(bx+8,by+10,bw-16,5);
+    m.fillStyle='#754b35'; m.fillRect(bx+12,roofY+7,bw-24,4);
+    for(let k=0;k<3;k++){
+      const wx=bx+18+k*42, wy=roofY+15;
+      m.fillStyle='#684d3c'; m.fillRect(wx-3,wy-3,28,25);
+      const glass=m.createLinearGradient(wx,wy,wx+22,wy+20);
+      glass.addColorStop(0,'#e5f7f5');glass.addColorStop(1,'#6da9b7');
+      m.fillStyle=glass;m.fillRect(wx,wy,22,19);
+      m.fillStyle='#fff9';m.fillRect(wx+3,wy+2,3,14);
+      m.fillStyle='#684d3c';m.fillRect(wx+10,wy,3,19);m.fillRect(wx,wy+8,22,3);
+    }
+    // Small hanging shop sign with a warm wood frame.
+    m.fillStyle='#573a2b';m.fillRect(bx+bw/2-29,by+42,58,25);
+    m.fillStyle='#f3d28a';m.fillRect(bx+bw/2-26,by+45,52,19);
+    m.fillStyle='#583b2a';m.font='bold 10px Georgia';m.textAlign='center';
+    m.fillText(pick(['SHOP','CAFE','HOTEL','BANK','BAR']),bx+bw/2,by+58);
+    // Door inset and brass knob.
+    m.fillStyle='#3c2b25';m.fillRect(bx+bw/2-11,by+bw-50,22,43);
+    m.fillStyle='#b9853d';m.beginPath();m.arc(bx+bw/2+6,by+bw-29,2.5,0,TAU);m.fill();
+    m.restore();
+  }
+
+  // Park furniture and layered shrubs add depth to green spaces.
+  for(let i=0;i<NX-1;i++)for(let j=0;j<NY-1;j++)if((i*3+j*2)%7==1){
+    const x=RX[i]+104,y=RY[j]+104,sz=S-208;
+    for(let k=0;k<5;k++){
+      const px=x+32+k*65,py=y+sz-35-(k%2)*10;
+      m.fillStyle='#315f3d';m.beginPath();m.arc(px+2,py+3,14,0,TAU);m.fill();
+      m.fillStyle=k%2?'#4e9a50':'#65ad58';m.beginPath();m.arc(px,py,13,0,TAU);m.fill();
+      m.fillStyle='#a5d77a';m.beginPath();m.arc(px-4,py-5,5,0,TAU);m.fill();
+    }
+    // Bench with slats and iron legs.
+    const bx=x+sz*.64,by=y+sz*.3;
+    m.fillStyle='#49382d';m.fillRect(bx,by,42,5);m.fillRect(bx,by+8,42,5);
+    m.fillStyle='#252a2b';m.fillRect(bx+5,by+4,3,16);m.fillRect(bx+34,by+4,3,16);
+  }
+
+  // Decorative lampposts beside selected intersections.
+  for(let i=1;i<NX-1;i+=2)for(let j=1;j<NY-1;j+=2){
+    const x=RX[i]+92,y=RY[j]+92;
+    m.fillStyle='#343638';m.fillRect(x-2,y-22,4,22);
+    m.fillStyle='#25292b';m.fillRect(x-8,y-25,16,6);
+    m.fillStyle='#ffe3a0';m.beginPath();m.arc(x,y-28,5,0,TAU);m.fill();
+    m.fillStyle='#fff2c0';m.beginPath();m.arc(x-1,y-29,2,0,TAU);m.fill();
+  }
+}
+
 /* people */
 const K=.72,JX=100,JY=()=>innerHeight-115;
 function person(g,x,y,a,sex,type,step,moon,look){
