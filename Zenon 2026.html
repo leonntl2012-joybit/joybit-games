@@ -50,12 +50,12 @@ button:active{background:#3267a0}
 @media(max-width:700px){
  body{padding:6px}
  #zenon{width:100%;max-width:none}
- .game-wrap,.status-panel{width:98vw;max-width:990px}
- canvas{max-height:none}
+ .game-wrap,.status-panel{width:min(94vw,calc((82vh - 135px) * .629));max-width:420px}
+ canvas{width:100%;height:auto;max-height:calc(82vh - 135px);aspect-ratio:780/1240}
 }
 @media(min-width:701px){
- .game-wrap,.status-panel{width:min(420px,44vw,calc((100vh - 190px) * .629))}
- canvas{width:100%;height:auto;max-height:calc(100vh - 190px);aspect-ratio:780/1240}
+ .game-wrap,.status-panel{width:min(420px,44vw,calc((86vh - 135px) * .629))}
+ canvas{width:100%;height:auto;max-height:calc(86vh - 135px);aspect-ratio:780/1240}
 }
 
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
