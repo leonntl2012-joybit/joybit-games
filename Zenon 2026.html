@@ -56,10 +56,10 @@ button:active{background:#3267a0}
 @media(min-width:701px){
  #zenon{width:100%;max-width:none}
  .game-wrap,.status-panel{width:min(598px,92vw,calc((85vh - 90px) * .629));max-width:100%}
- .game-wrap{position:relative;margin-left:auto;margin-right:auto}
- .game-wrap canvas{display:block;width:100%;height:auto;max-height:calc(85vh - 90px);aspect-ratio:390/620}
- .game-controls{left:10px;right:10px;bottom:10px;width:auto;box-sizing:border-box;justify-content:space-between;flex-wrap:nowrap}
- .game-controls button{flex:0 1 auto;min-width:0;padding:7px 8px}
+ .game-wrap{position:relative;margin-left:auto;margin-right:auto;aspect-ratio:390/620;overflow:hidden}
+ .game-wrap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;box-sizing:border-box}
+ .game-wrap .game-controls{position:absolute;left:10px;right:10px;bottom:10px;width:auto;box-sizing:border-box;justify-content:space-between;flex-wrap:nowrap;z-index:3}
+ .game-wrap .game-controls button{flex:0 1 auto;min-width:0;padding:7px 8px}
 }
 
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
