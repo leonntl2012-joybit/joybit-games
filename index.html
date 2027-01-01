@@ -262,14 +262,31 @@ h2 {
  text-align: center;
 }
 
-/* Keep the portrait ZENON game in a compact player on desktop.
-   Other games retain the normal wide player. */
+/* ZENON: give the portrait game a player close to its natural size,
+   instead of stretching a wide homepage frame around it. */
 #gameScreen.is-zenon {
- width: min(calc(100vw - 40px), 700px);
- max-width: 700px;
+ width: min(560px, calc(100vw - 24px));
+ max-width: 560px;
 }
 #gameScreen.is-zenon #gameFrame {
+ display: block;
  width: 100%;
+ height: min(88vh, 850px);
+ min-height: 620px;
+ max-height: 850px;
+ margin: 0 auto;
+}
+@media (max-width: 600px) {
+ #gameScreen.is-zenon {
+  width: calc(100vw - 16px);
+  max-width: none;
+ }
+ #gameScreen.is-zenon #gameFrame {
+  width: 100%;
+  height: 86vh;
+  min-height: 560px;
+  max-height: none;
+ }
 }
 
 
