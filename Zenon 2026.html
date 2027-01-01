@@ -111,19 +111,12 @@ button:active{background:#3267a0}
 }
 
 
-/* PC ONLY: slightly smaller control labels and top HUD text. */
+/* PC ONLY: match HUD and button text to the in-game enemy counter, slightly larger. */
 @media (hover:hover) and (pointer:fine){
-  .game-controls button{
-    font-size:8px !important;
-  }
-  .status-panel .hud{
-    font-size:8px !important;
-  }
-  .status-panel .bar{
-    font-size:8px !important;
-  }
-  .status-panel .bar span:first-child{
-    width:38px !important;
+  #zenon .status-panel .hud,
+  #zenon .status-panel .bar,
+  #zenon .game-controls button{
+    font-size:11px !important;
   }
 }
 
