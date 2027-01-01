@@ -96,6 +96,15 @@ button:disabled{opacity:.35}
 .mapInfoKey{width:28px;height:26px;flex:none;display:grid;place-items:center;border-radius:5px;font:bold 13px Arial;color:#101212}
 .mapInfoNote{font:11px/1.45 Arial;color:#b9ae9a}
 
+
+/* Desktop-only layout fit: keep the complete game interface visible.
+   The existing mobile rules below are intentionally left unchanged. */
+@media (min-width:561px){
+ #app{min-height:0;height:100dvh;overflow:hidden}
+ #viewWrap{flex:1 1 0%;height:auto;min-height:0;max-height:none;width:100%;margin-left:0}
+ #view{min-height:0}
+}
+
 @media (max-width:560px){
  #app{padding:5px;gap:5px}
  header{height:29px}
