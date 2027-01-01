@@ -262,22 +262,6 @@ h2 {
  text-align: center;
 }
 
-/* Keep the portrait ZENON game in a compact player on desktop.
-   Other games retain the normal wide player. */
-#gameScreen.is-zenon {
- width: min(calc(100vw - 24px), 560px);
- max-width: 560px;
-}
-#gameScreen.is-zenon #gameFrame {
- display: block;
- width: 100%;
- height: 94vh;
- min-height: 0;
- max-height: none;
- overflow: hidden;
-}
-
-
 .game-topbar {
  display: flex;
  justify-content: space-between;
@@ -307,17 +291,19 @@ h2 {
 
 #gameFrame {
  display: block;
- width: 90%;
- height: 77.4vh;
- min-height: 558px;
- max-height: 774px;
+ width: 100%;
+ height: calc(100dvh - 160px);
+ min-height: 0;
+ max-height: none;
  margin: 0 auto;
  border: 2px solid var(--border);
  border-radius: 12px;
  background: #080e20;
 }
+/* Keep the existing mobile player dimensions unchanged. */
 @media (max-width: 600px) {
  #gameFrame {
+  width: 90%;
   height: 84.6vh;
   min-height: 612px;
   max-height: none;
@@ -769,7 +755,7 @@ footer {
  </div>
 
 
- <iframe id="gameFrame" title="JOYBIT Game" allowfullscreen scrolling="no"></iframe>
+ <iframe id="gameFrame" title="JOYBIT Game" allowfullscreen></iframe>
 
 
  <button class="back-button" onclick="backToGames()" style="margin-top:10px">
@@ -887,7 +873,6 @@ function playGame(file, title) {
 
  const gameScreen = document.getElementById("gameScreen");
  gameScreen.style.display = "block";
- gameScreen.classList.toggle("is-zenon", title === "ZENON 2026");
  document.getElementById("currentGameTitle").textContent = title;
  const gameFrame = document.getElementById("gameFrame");
  gameFrame.onload = function () {
@@ -902,7 +887,6 @@ function playGame(file, title) {
 
 function backToGames() {
  document.getElementById("gameFrame").src = "about:blank";
- document.getElementById("gameScreen").classList.remove("is-zenon");
  document.getElementById("gameScreen").style.display = "none";
  document.getElementById("gamesSection").style.display = "block";
  document.querySelector(".about").style.display = "block";
