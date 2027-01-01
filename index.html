@@ -253,9 +253,13 @@ h2 {
 
 #gameScreen {
  display: none;
- margin: 5px auto 25px;
- width: 100%;
+ position: relative;
+ left: 50%;
+ transform: translateX(-50%);
+ margin: 5px 0 25px;
+ width: min(calc(100vw - 40px), 1260px);
  max-width: 1260px;
+ text-align: center;
 }
 
 
