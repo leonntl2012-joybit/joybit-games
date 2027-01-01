@@ -262,6 +262,16 @@ h2 {
  text-align: center;
 }
 
+/* Keep the portrait ZENON game in a compact player on desktop.
+   Other games retain the normal wide player. */
+#gameScreen.is-zenon {
+ width: min(calc(100vw - 40px), 700px);
+ max-width: 700px;
+}
+#gameScreen.is-zenon #gameFrame {
+ width: 100%;
+}
+
 
 .game-topbar {
  display: flex;
@@ -870,7 +880,9 @@ function playGame(file, title) {
  document.querySelector(".counter-box").style.display = "none";
 
 
- document.getElementById("gameScreen").style.display = "block";
+ const gameScreen = document.getElementById("gameScreen");
+ gameScreen.style.display = "block";
+ gameScreen.classList.toggle("is-zenon", title === "ZENON 2026");
  document.getElementById("currentGameTitle").textContent = title;
  const gameFrame = document.getElementById("gameFrame");
  gameFrame.onload = function () {
@@ -885,6 +897,7 @@ function playGame(file, title) {
 
 function backToGames() {
  document.getElementById("gameFrame").src = "about:blank";
+ document.getElementById("gameScreen").classList.remove("is-zenon");
  document.getElementById("gameScreen").style.display = "none";
  document.getElementById("gamesSection").style.display = "block";
  document.querySelector(".about").style.display = "block";
