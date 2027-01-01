@@ -303,10 +303,14 @@ h2 {
 /* Keep the existing mobile player dimensions unchanged. */
 @media (max-width: 600px) {
  #gameFrame {
-  width: 100%;
-  height: 94dvh;
+  width: 100vw;
+  max-width: 100vw;
+  height: calc(100vw * 1.6);
   min-height: 0;
   max-height: none;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
  }
 }
 
