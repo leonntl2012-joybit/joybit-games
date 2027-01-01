@@ -13,13 +13,13 @@ html,body{width:100%;height:100%;overflow:hidden}body{margin:0;padding:10px;back
 .fill{height:100%;width:100%;transition:width .12s}
 .bar{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold}
 .bar span:first-child{width:58px}
-.game-wrap{position:relative;width:min(990px,96vw);max-width:none;margin:0 auto}
-.status-panel{position:relative;width:min(990px,96vw);max-width:none;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
+.game-wrap{position:relative;width:min(520px,92vw);max-width:none;margin:0 auto}
+.status-panel{position:relative;width:min(520px,92vw);max-width:none;margin:0 auto 5px;z-index:2;display:flex;flex-direction:column;gap:3px;padding:4px 7px;background:rgba(5,12,30,.92);border:1px solid rgba(105,145,205,.38);border-radius:7px;pointer-events:none}
 .status-panel .hud{font-size:clamp(8px,1.2vw,10px);line-height:1.15}
 .status-panel .bar{font-size:clamp(8px,1.15vw,10px);gap:5px;line-height:1.1}
 .status-panel .bar span:first-child{width:42px}
 .status-panel .meter{height:7px}
-canvas{width:100%;height:auto;max-height:none;margin:0 auto;aspect-ratio:780/1240;display:block;background:#05091a;border:1px solid #344d75;border-radius:10px;touch-action:none}
+canvas{width:100%;height:auto;max-height:74vh;margin:0 auto;aspect-ratio:390/620;display:block;background:#05091a;border:1px solid #344d75;border-radius:10px;touch-action:none}
 .game-controls{position:absolute;left:8px;right:8px;bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .game-controls button{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:7px 10px;font-size:clamp(10px,1.5vw,13px);white-space:nowrap;background:rgba(13,34,65,.9);border:1px solid rgba(135,180,235,.8);box-shadow:0 2px 10px #0009}
 .game-controls .control-icon{font-size:clamp(15px,2.1vw,20px);line-height:1}
@@ -50,13 +50,12 @@ button:active{background:#3267a0}
 @media(max-width:700px){
  body{padding:6px}
  #zenon{width:100%;max-width:none}
- .game-wrap,.status-panel{width:min(96vw,560px);max-width:560px}
- canvas{width:100%;height:auto;max-height:none;aspect-ratio:780/1240}
+ .game-wrap,.status-panel{width:94vw;max-width:520px}
+ canvas{max-height:70vh}
 }
 @media(min-width:701px){
- .game-wrap,.status-panel{width:min(448.5px,44.85vw,calc((78.2vh - 138px) * .723));max-width:100%}
- .game-wrap{margin-left:auto;margin-right:auto}
- .game-wrap canvas{display:block;width:100%;height:auto;max-height:none;aspect-ratio:780/1240}
+ .game-wrap,.status-panel{width:min(520px,76vw)}
+ canvas{max-height:74vh}
 }
 
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:9px 0;text-align:left;font-size:12px}
@@ -146,10 +145,10 @@ function refreshTitleLeaderboard(){refreshLeaderboardDisplays();}
 
 async function loadGlobalHighScores(){
  if(!firebaseDb)throw new Error("Firestore is not initialized");
- const snapshot=await firebaseDb.collection(SCORE_COLLECTION).get();
+ const snapshot=await firebaseDb.collection(SCORE_COLLECTION)
+  .orderBy("score","desc").limit(10).get();
  globalHighScores=snapshot.docs.map(doc=>doc.data())
-  .filter(row=>row&&row.gameId==="zenon-2026"&&typeof row.name==="string"&&Number.isFinite(Number(row.score)))
-  .sort((a,b)=>Number(b.score)-Number(a.score)).slice(0,10);
+  .filter(row=>row&&row.gameId==="zenon-2026"&&typeof row.name==="string"&&Number.isFinite(Number(row.score)));
  leaderboardReady=true;leaderboardError="";
  refreshLeaderboardDisplays();
 }
@@ -1113,15 +1112,13 @@ $('audioToggle').onclick=()=>{
  }
 };
 
-let controlTarget=null;let controlKeys={left:false,right:false,up:false,down:false};
+let controlTarget=null;
 function move(e){let r=c.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;controlTarget={x:Math.max(35,Math.min(W-35,x)),y:Math.max(220,Math.min(H-55,y))};}
 c.addEventListener('pointerdown',e=>{drag=true;c.setPointerCapture(e.pointerId);move(e);});
 c.addEventListener('pointermove',e=>{if(drag)move(e);});c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&musicOn&&audioCtx&&audioCtx.state==='running'&&!musicTimer)musicTick();});
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='p'){togglePause();return;}if(paused)return;if(k==='b'){bomb();return;}if(k==='m'){missile();return;}if(k==='arrowleft'||k==='a'){controlKeys.left=true;controlTarget=null;}if(k==='arrowright'||k==='d'){controlKeys.right=true;controlTarget=null;}if(k==='arrowup'||k==='w'){controlKeys.up=true;controlTarget=null;}if(k==='arrowdown'||k==='s'){controlKeys.down=true;controlTarget=null;}});
-window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')controlKeys.left=false;if(k==='arrowright'||k==='d')controlKeys.right=false;if(k==='arrowup'||k==='w')controlKeys.up=false;if(k==='arrowdown'||k==='s')controlKeys.down=false;});
-window.addEventListener('blur',()=>{controlKeys={left:false,right:false,up:false,down:false};});
-let speedAccumulator=0;let lastLoopTime=0;function loop(now){if(!lastLoopTime)lastLoopTime=now;const frameDelta=Math.min(40,Math.max(0,now-lastLoopTime));lastLoopTime=now;if(!paused){const steerDt=frameDelta/16.667;if(controlTarget){const ease=1-Math.exp(-steerDt*1.65);const dx=controlTarget.x-player.x,dy=controlTarget.y-player.y;player.x+=Math.abs(dx)<1.2?dx:dx*ease;player.y+=Math.abs(dy)<1.2?dy:dy*ease;}else{const keySpeed=7.5*steerDt;if(controlKeys.left)player.x-=keySpeed;if(controlKeys.right)player.x+=keySpeed;if(controlKeys.up)player.y-=keySpeed;if(controlKeys.down)player.y+=keySpeed;}player.x=Math.max(35,Math.min(W-35,player.x));player.y=Math.max(220,Math.min(H-55,player.y));speedAccumulator+=frameDelta*(1.673595*1.10)/(1000/60);let steps=0;while(speedAccumulator>=1&&steps<3){update();speedAccumulator-=1;steps++;}if(steps===3&&speedAccumulator>3)speedAccumulator=3;}render();requestAnimationFrame(loop);}hud();requestAnimationFrame(loop);
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='p'){togglePause();return;}if(paused)return;if(k==='arrowleft'||k==='a'||k==='arrowright'||k==='d'||k==='arrowup'||k==='w'||k==='arrowdown'||k==='s')controlTarget=null;if(k==='b')bomb();if(k==='m')missile();if(k==='arrowleft'||k==='a')player.x-=36;if(k==='arrowright'||k==='d')player.x+=36;if(k==='arrowup'||k==='w')player.y=Math.max(220,player.y-36);if(k==='arrowdown'||k==='s')player.y+=36;});
+let speedAccumulator=0;let lastLoopTime=0;function loop(now){if(!lastLoopTime)lastLoopTime=now;const frameDelta=Math.min(40,Math.max(0,now-lastLoopTime));lastLoopTime=now;if(!paused){if(controlTarget){player.x+=(controlTarget.x-player.x)*.28;player.y+=(controlTarget.y-player.y)*.28;}speedAccumulator+=frameDelta*(1.673595*1.10)/(1000/60);let steps=0;while(speedAccumulator>=1&&steps<3){update();speedAccumulator-=1;steps++;}if(steps===3&&speedAccumulator>3)speedAccumulator=3;}render();requestAnimationFrame(loop);}hud();requestAnimationFrame(loop);
 })();
 </script>
 
