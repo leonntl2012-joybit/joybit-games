@@ -54,7 +54,7 @@ button:active{background:#3267a0}
  canvas{max-height:70vh}
 }
 @media(min-width:701px){
- .game-wrap,.status-panel{width:min(520px,76vw)}
+ .game-wrap,.status-panel{width:min(598px,87.4vw,calc((74vh) * .629))}
  canvas{max-height:74vh}
 }
 
@@ -145,10 +145,10 @@ function refreshTitleLeaderboard(){refreshLeaderboardDisplays();}
 
 async function loadGlobalHighScores(){
  if(!firebaseDb)throw new Error("Firestore is not initialized");
- const snapshot=await firebaseDb.collection(SCORE_COLLECTION)
-  .orderBy("score","desc").limit(10).get();
+ const snapshot=await firebaseDb.collection(SCORE_COLLECTION).get();
  globalHighScores=snapshot.docs.map(doc=>doc.data())
-  .filter(row=>row&&row.gameId==="zenon-2026"&&typeof row.name==="string"&&Number.isFinite(Number(row.score)));
+  .filter(row=>row&&row.gameId==="zenon-2026"&&typeof row.name==="string"&&Number.isFinite(Number(row.score)))
+  .sort((a,b)=>Number(b.score)-Number(a.score)).slice(0,10);
  leaderboardReady=true;leaderboardError="";
  refreshLeaderboardDisplays();
 }
