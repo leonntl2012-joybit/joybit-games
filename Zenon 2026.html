@@ -130,6 +130,32 @@ button:active{background:#3267a0}
   }
 }
 
+
+/* PC ONLY: lighter, smaller HUD and button typography; keep labels on one line. */
+@media (hover:hover) and (pointer:fine){
+  #zenon .status-panel .hud,
+  #zenon .status-panel .bar,
+  #zenon .game-controls button{
+    font-size:8px !important;
+    font-weight:500 !important;
+    letter-spacing:0 !important;
+  }
+  #zenon .status-panel .bar span:first-child{
+    width:48px !important;
+    flex:0 0 48px !important;
+    white-space:nowrap !important;
+  }
+  #zenon .status-panel .bar b{
+    font-size:8px !important;
+    font-weight:600 !important;
+    white-space:nowrap !important;
+  }
+  #zenon .game-controls button{
+    padding:3px 1px !important;
+    gap:1px !important;
+  }
+}
+
 /* White-box fit only: scale the complete game interface as one centred unit. */
 html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
